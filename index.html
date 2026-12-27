@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-725OWnSqlQZI5SmPGPTO56YONw/qTwQoQxUxQDKFe5c='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gsSP7JwbSlD4aZDiySycJgnKnCRGGnC6RdqalZ5yqZs='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -63,7 +63,6 @@
 [data-kacheln=gross] .kachel:not(.breit,.voll){flex-direction:column;align-items:flex-start;flex-wrap:nowrap;min-height:124px}[data-kacheln=gross] .kachel:not(.breit,.voll) .info{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 14px 13px}
 [data-kacheln=gross] .kachel.breit{min-height:88px}
 
-.haus .fenster.faehrt i{transition:height 3.2s linear}
 .kachel.faehrt:after,.haus.puls:after{content:"";position:absolute;pointer-events:none;background:linear-gradient(90deg,transparent,var(--akzent),transparent)}
 .kachel.faehrt:after{left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background-size:50% 100%;background-repeat:no-repeat;animation:laeuft 1.5s ease-in-out infinite alternate}@keyframes laeuft{from{background-position:0 0}to{background-position:100% 0}}
 [data-paket=hologramm] .haus.puls:after{left:4%;right:2%;height:2px;box-shadow:0 0 22px 6px rgba(111,227,255,.45);animation:puls .8s ease-in-out both}.haus.puls:after{height:0}@keyframes puls{from{top:12%;opacity:1}to{top:100%;opacity:0}}
@@ -106,7 +105,7 @@ h1{font:var(--titel-dicke) 34px/1.1 var(--titel);margin:0;letter-spacing:-.01em;
 .haus{position:relative;width:100%;max-width:480px;aspect-ratio:390/250;margin:6px auto 0}.haus>svg{position:absolute;inset:0;width:100%;height:100%}.haus button{position:absolute}
 .fenster{position:relative;overflow:hidden;background:var(--glas);border:3px solid var(--dach);border-radius:2px}
 .fenster:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 3px),transparent 0)}
-.fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(var(--rollo1) 0 4px,var(--rollo2) 4px 5px);border-bottom:2px solid var(--rollo3)}.fenster i[style*="height: 0%"]{border:0}
+.fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(var(--rollo1) 0 4px,var(--rollo2) 4px 5px);box-shadow:inset 0 -2px var(--rollo3)}
 .fenster.unbekannt{opacity:.45}.haus .fenster{width:16.9%;height:18%;box-shadow:0 3px 0 -1px var(--dach),var(--schein)}
 #hausTor{left:8.2%;top:72%;width:21%;height:28%;overflow:hidden;background:linear-gradient(#f1d79a,#d9b978)}#hausTor i{position:absolute;inset:0 0 auto;height:100%;background:repeating-linear-gradient(var(--tor1) 0 12px,var(--tor2) 12px 14px)}
 #hausTor svg{position:absolute;left:10%;bottom:-4%;width:80%;height:auto;color:#3c4750}#hausTor.unklar{opacity:.45}
@@ -152,7 +151,7 @@ dialog:focus{outline:none}#blatt::backdrop{background:#0009;opacity:var(--dunkel
 #popup{position:fixed;margin:0;border:0;padding:6px;width:270px;max-width:calc(100vw - 24px);max-height:80vh;overflow:auto;border-radius:calc(var(--r) + 2px);background:var(--menue);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 14px 44px #0008,inset 0 0 0 1px rgba(var(--w),.14)}#popup[open]{animation:auf .18s ease-out}@keyframes auf{from{transform:scale(.9);opacity:0}}#popup::backdrop{background:#0004}
 .punkte button{width:100%;min-height:46px;padding:6px 14px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.punkte svg{width:20px;height:20px;flex:none}.punkte button:active{background:rgba(var(--w),.14);transform:none}.punkte hr{border:0;border-top:1px solid rgba(var(--w),.15);margin:5px 12px}.punkte .gefahr{color:var(--rot-text)}
 .gross{position:relative;width:min(80vw,310px);height:min(32vh,220px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}.gross .fenster{position:absolute;inset:0;border-width:8px;border-radius:6px}.gross .fenster:before{background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 9px),transparent 0)}
-.gross .fenster i{transition:none;background:repeating-linear-gradient(var(--rollo1) 0 14px,var(--rollo2) 14px 16px);border-bottom:8px solid var(--rollo3)}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
+.gross .fenster i{transition:none;background:repeating-linear-gradient(var(--rollo1) 0 14px,var(--rollo2) 14px 16px);box-shadow:inset 0 -8px var(--rollo3)}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
 output{display:block;text-align:center;font:var(--titel-dicke) var(--zahl)/1.1 var(--titel);font-variant-numeric:tabular-nums}#blatt>.hinweis{text-align:center;margin:2px 0 18px}
 .akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px 12px;border-radius:calc(var(--r)*.83);background:rgba(var(--w),.13);font-weight:600}.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .akt button:not(.leer){box-shadow:none}.akt .haupt{background:var(--hell);color:var(--tinte)}.akt .gefahr{background:var(--rot);color:var(--tinte)}.akt .leer{background:none;color:var(--leise)}
@@ -463,7 +462,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "24";
+const VERSION = "25";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -705,6 +704,53 @@ async function pruefeNeu() {
   if (gesperrt || frisch) ladeNeu();
 }
 
+// ---------- Fahrt der Rollläden im Bild ----------
+// Shelly meldet die Position unterwegs nur alle paar Sekunden oder erst am Ende. Dazwischen rechnet die App.
+const LAUFZEIT = 25, fahrten = {}; // Sekunden von ganz zu bis ganz auf, solange nichts gelernt oder eingestellt ist
+const laufzeit = (id) => { const m = c.heim.geraete[id] || {}; return m.zeit || m.auto || LAUFZEIT; };
+const klemm = (p) => Math.max(0, Math.min(100, p));
+const fahrtRest = (f) => Math.max(0, f.start + Math.abs(f.nach - f.von) * f.tempo - Date.now());
+const fahrtPos = (f) => fahrtRest(f) ? f.von + Math.sign(f.nach - f.von) * (Date.now() - f.start) / f.tempo : f.nach;
+function starteFahrt(id, nach, selbst = true) {
+  const alt = fahrten[id], ist = alt ? fahrtPos(alt) : s && s.pos[id]; delete fahrten[id];
+  if (nach === "stop") { if (alt && s) s.pos[id] = Math.round(ist); return; }
+  if (typeof ist !== "number" || Math.abs(klemm(nach) - ist) < 1) return;
+  // tempo: Millisekunden je Prozent
+  fahrten[id] = { von: ist, nach: klemm(nach), start: Date.now(), beginn: Date.now(), anfang: ist, tempo: laufzeit(id) * 10, selbst, luecke: false, blick: Date.now() };
+}
+// Nach jeder Abfrage mit dem abgleichen, was Shelly wirklich meldet.
+function pruefeFahrten(neu) {
+  const jetzt = Date.now(); let gelernt = false;
+  for (const { id } of c.rollladen) {
+    const zustand = neu.faehrt[id], p = neu.pos[id]; let f = fahrten[id];
+    if (neu.online[id] === false) { delete fahrten[id]; continue; }
+    if (zustand) {
+      const hoch = zustand === "opening";
+      if (!f || (hoch !== f.nach > f.von && jetzt - f.beginn > 4000)) { delete fahrten[id]; if (typeof p === "number") { if (s) s.pos[id] = p; else s = neu; starteFahrt(id, hoch ? 100 : 0, false); } continue; }
+      // Zwischenstand von Shelly: nur bei deutlicher Abweichung übernehmen
+      if (typeof p === "number" && Math.abs(p - f.anfang) > 2 && p !== f.gemeldet && Math.abs(p - fahrtPos(f)) > 12) { f.von = p; f.start = jetzt; }
+      f.gemeldet = p; f.fuhr = true;
+    } else if (f) {
+      const da = Math.abs(p - f.nach) <= 2, weg = Math.abs(f.nach - f.anfang), ms = jetzt - f.beginn;
+      if (!f.fuhr && !da && ms < 8000 && Math.abs(p - f.anfang) <= 2) { f.blick = jetzt; continue; } // Shelly hat den Start noch nicht gemeldet
+      // Aus einer langen, durchgehend beobachteten Fahrt die Fahrzeit lernen
+      const voll = Math.round((ms - (jetzt - f.blick) / 2) / weg / 10), m = c.heim.geraete[id];
+      if (da && f.selbst && f.fuhr && !f.luecke && weg >= 50 && jetzt - f.blick < 6000 && voll >= 5 && voll <= 120 && m) { const n = m.auto ? Math.round((m.auto + voll) / 2) : voll; if (n !== m.auto) { m.auto = n; gelernt = true; } }
+      delete fahrten[id]; continue;
+    }
+    if (f) { if (jetzt - f.blick > 6000) f.luecke = true; f.blick = jetzt; }
+  }
+  return gelernt;
+}
+// Bewegt den Rollladen im Bild bis zum Ziel. Läuft er schon, bleibt er ungestört.
+function zeigFahrt(x, g) {
+  const i = x.firstChild, f = fahrten[g.k], bild = f && !ruhig() ? [g.k, f.nach, f.start, f.von].join("|") : "";
+  if (bild && x.bild === bild) return;
+  // Eine laufende Bewegung erst anhalten, sonst führe sie im alten Tempo weiter.
+  if (x.bild) { const jetzt = getComputedStyle(i).height; i.style.transition = "none"; i.style.height = jetzt; i.offsetHeight; }
+  x.bild = bild; i.style.transition = ""; if (!bild) return stell(x, f ? f.nach : g.pos);
+  i.style.transition = "none"; stell(x, fahrtPos(f)); i.offsetHeight; i.style.transition = "height " + fahrtRest(f) + "ms linear"; stell(x, f.nach);
+}
 // ---------- Garagentor ----------
 
 // Das Tor hat keinen Sensor. Der Stand wird deshalb mitgezählt: Jeder Start wechselt zwischen zu und offen.
@@ -777,8 +823,8 @@ function geraete() {
   const h = c.heim, l = [];
   const dazu = (k, art, name, kat, icon, x) => { const m = h.geraete[k] || {}; l.push({ k, art, name, kat, icon: m.icon || icon, raum: raumVon(m.raum) ? m.raum : "", an: false, ...x }); };
   for (const g of c.rollladen) {
-    const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined, pos = p === undefined ? null : p;
-    dazu(g.id, "rollo", kurzName(g.name), "rollo", "rollo", { pos, an: pos > 0, faehrt: !!(s && s.faehrt[g.id]), text: sendet.has(g.id) ? "Wird gesendet …" : s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" });
+    const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined, f = p === undefined ? null : fahrten[g.id], pos = p === undefined ? null : f ? Math.round(fahrtPos(f)) : p;
+    dazu(g.id, "rollo", kurzName(g.name), "rollo", "rollo", { pos, an: pos > 0, faehrt: !!(f || (s && s.faehrt[g.id])), text: sendet.has(g.id) ? "Wird gesendet …" : f ? (f.nach > f.von ? "Fährt hoch" : "Fährt runter") + (f.selbst && f.nach > 0 && f.nach < 100 ? " auf " + f.nach + " %" : "") : s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" });
   }
   if (c.garage) { const t = torAnsicht(c), weg = s && s.online[c.garage.id] === false; dazu("garage", "tor", h.garagenName || "Garagentor", "sicher", "garage", { an: t.offen || t.unklar, warn: t.unklar || t.offen, faehrt: torFaehrt(c), text: weg ? "Offline" : t.text }); }
   for (const g of h.shelly) {
@@ -815,10 +861,11 @@ async function hole() {
     const neu = await holeStand(c);
     if (meine !== runde || !c) return;
     if (!neu.shellyOk && s) { neu.pos = s.pos; neu.online = s.online; neu.zeit = s.zeit; neu.werte = s.werte; }
-    s = neu; male();
+    const gelernt = neu.shellyOk && pruefeFahrten(neu);
+    s = neu; if (gelernt) speichere().catch(() => {}); else male();
   } finally {
     holt = false;
-    naechste = Date.now() + ((s && Object.keys(s.faehrt).length) || Date.now() < schnellBis ? 3000 : 20000);
+    naechste = Date.now() + ((s && Object.keys(s.faehrt).length) || Object.keys(fahrten).length || Date.now() < schnellBis ? 3000 : 20000);
   }
 }
 const bald = () => { schnellBis = Date.now() + 8000; naechste = Date.now() + 1500; };
@@ -836,8 +883,9 @@ async function fahreZiele(ziele, titel, text, icon) {
   for (const [g] of ziele) { meine[g.id] = auftrag[g.id] = {}; sendet.add(g.id); }
   male();
   for (const [g, p] of ziele) {
-    if (auftrag[g.id] === meine[g.id] && c === cfg) fehler.push(...await fahre(cfg, [{ id: g.id, name: kurzName(g.name) }], p));
+    if (auftrag[g.id] === meine[g.id] && c === cfg) { const e = await fahre(cfg, [{ id: g.id, name: kurzName(g.name) }], p); fehler.push(...e); if (!e.length && c === cfg) starteFahrt(g.id, p); }
     if (auftrag[g.id] === meine[g.id]) sendet.delete(g.id);
+    if (c === cfg) { bald(); male(); }
   }
   if (c !== cfg) return false;
   melde(fehler.length ? fehler.join(" ") : titel + ": " + text, fehler.length);
@@ -1107,7 +1155,7 @@ function male(sofort) {
   $("startKnoepfe").replaceChildren(...(bearbeiten ? [knopf("Fertig", "fertig", () => { bearbeiten = false; male(true); })] : [symKnopf("plus", "Hinzufügen", "rund", plusMenue), symKnopf("mehr", "Mehr", "rund", mehrMenue)]));
   const f = $("fenster"), r = l.filter((g) => g.art === "rollo").slice(0, 4), PLATZ = [[40.5, 29], [64.3, 29], [40.5, 60], [64.3, 60]];
   while (f.children.length > r.length) f.lastChild.remove();
-  r.forEach((g, n) => { let x = f.children[n]; if (!x) { x = el("button", "fenster"); x.append(el("i")); x.style.left = PLATZ[n][0] + "%"; x.style.top = PLATZ[n][1] + "%"; f.append(x); } x.onclick = () => rolloBlatt(g.k); x.setAttribute("aria-label", "Rollladen " + g.name + ", " + g.text); x.classList.toggle("faehrt", g.faehrt); stell(x, g.pos); });
+  r.forEach((g, n) => { let x = f.children[n]; if (!x) { x = el("button", "fenster"); x.append(el("i")); x.style.left = PLATZ[n][0] + "%"; x.style.top = PLATZ[n][1] + "%"; f.append(x); } x.onclick = () => rolloBlatt(g.k); x.setAttribute("aria-label", "Rollladen " + g.name + ", " + g.text); zeigFahrt(x, g); });
   const ht = $("hausTor"); ht.hidden = !tor; if (tor) { ht.className = tor.unklar ? "unklar" : tor.offen ? "offen" : ""; ht.setAttribute("aria-label", "Garagentor, " + tor.text); if (!ht.firstChild) ht.append(sym("auto"), el("i")); zeigTor(ht.lastChild, torStand(c)); ht.onclick = torBlatt; }
   const chips = document.querySelector(".chips"), quer = chips ? chips.scrollLeft : 0;
   $("sicht").replaceChildren(...ANSICHT[sicht.t](l)); const neu = document.querySelector(".chips"); if (neu) neu.scrollLeft = quer;
@@ -1137,17 +1185,19 @@ function geraetEinstellen(k) {
   const name = eingabe(g.name, "Name"), icon = symbolWahl(g.icon), raum = auswahl(raumWerte(), g.raum), fav = schalter(h.favoriten.includes(k)), breit = schalter(h.breit.includes(k)), i = c.rollladen.findIndex((x) => x.id === k), n = Math.min(4, c.rollladen.length);
   const platz = g.art === "rollo" && c.rollladen.length > 1 ? auswahl([...ORTE.slice(0, n).map((o, j) => [j, o]), ...(i >= n ? [[i, "Nicht im Bild"]] : [])], i) : null;
   const kat = g.art === "schalter" ? auswahl(["licht", "andere", "klima", "sicher"].map((x) => [x, KATEGORIEN[x][0]]), g.kat) : null;
-  auf(g.name, "", gruppe("", zeile("Name", name), zeile("Raum", raum), kat && zeile("Kategorie", kat), platz && zeile("Fenster im Bild", platz)), gruppe("Startseite", zeile("In Favoriten", fav), zeile("Große Kachel", breit)), gruppe("Symbol", icon),
+  const m = h.geraete[k] || {}, dauer = g.art === "rollo" ? eingabe(m.zeit ? String(m.zeit) : "", (m.auto ? "gelernt: " + m.auto : LAUFZEIT) + " s") : null; if (dauer) dauer.inputMode = "numeric";
+  auf(g.name, "", gruppe("", zeile("Name", name), zeile("Raum", raum), dauer && zeile("Fahrzeit", dauer), kat && zeile("Kategorie", kat), platz && zeile("Fenster im Bild", platz)), gruppe("Startseite", zeile("In Favoriten", fav), zeile("Große Kachel", breit)), gruppe("Symbol", icon),
     fertigReihe(() => {
-      const t = name.value.trim() || g.name;
+      const t = name.value.trim() || g.name, sek = dauer ? dauer.value.trim() : "";
+      if (sek && !(/^\d{1,3}$/.test(sek) && +sek >= 5 && +sek <= 120)) return melde2("Bitte eine Fahrzeit von 5 bis 120 Sekunden eingeben oder das Feld leer lassen.");
       if (g.art === "rollo") { c.rollladen[i].name = t; if (platz && +platz.value !== i) { const l = c.rollladen, j = +platz.value; [l[i], l[j]] = [l[j], l[i]]; } } else if (g.art === "tor") h.garagenName = t; else { g.roh.name = t; if (kat) g.roh.kat = kat.value; }
-      merkeGeraet(k, raum.value, icon.wert, fav.checked, breit.checked); zu(); speichere();
+      merkeGeraet(k, raum.value, icon.wert, fav.checked, breit.checked); if (dauer) h.geraete[k].zeit = +sek || 0; zu(); speichere();
     }, knopf("Aus der App entfernen", "", () => frage(g.name + " entfernen?", "Das Gerät selbst bleibt unverändert. Du kannst es über „Shelly-Gerät suchen“ wieder hinzufügen.", [["Entfernen", "gefahr", () => { entferne(k); speichere(); }]]))));
 }
 const ORTE = ["Oben links", "Oben rechts", "Unten links", "Unten rechts"];
 function merkeGeraet(k, raum, icon, fav, breit) {
   const h = c.heim, setz = (l, an) => an ? l.includes(k) ? l : [...l, k] : l.filter((x) => x !== k);
-  h.geraete[k] = { raum, icon }; h.favoriten = setz(h.favoriten, fav); h.breit = setz(h.breit, breit);
+  h.geraete[k] = { ...h.geraete[k], raum, icon }; h.favoriten = setz(h.favoriten, fav); h.breit = setz(h.breit, breit);
 }
 function entferne(k) {
   const h = c.heim;
@@ -1295,7 +1345,7 @@ function pruefeEinrichtung(text) {
   if (!x || x.art !== "zuhause" || !x.heim) throw new Error();
   const h = x.heim, geraet = (g) => ({ id: id(g.id), name: str(g.name) || "Gerät" }), n = { rollladen: liste(x.rollladen).map(geraet).filter((g) => g.id), garage: x.garage && id(x.garage.id) ? geraet(x.garage) : null };
   const raeume = liste(h.raeume).map((r) => ({ id: id(r.id), name: str(r.name) || "Raum", etage: str(r.etage) || "Erdgeschoss", icon: icon(r.icon) || "haus" })).filter((r) => r.id);
-  const meta = {}; for (const [k, m] of Object.entries(h.geraete || {}).slice(0, 200)) if (id(k) && k !== "__proto__") meta[k] = { raum: id((m || {}).raum), icon: icon((m || {}).icon) };
+  const meta = {}; for (const [k, m] of Object.entries(h.geraete || {}).slice(0, 200)) if (id(k) && k !== "__proto__") { const sek = (v) => v >= 5 && v <= 120 ? +v : 0; meta[k] = { raum: id((m || {}).raum), icon: icon((m || {}).icon), zeit: sek((m || {}).zeit), auto: sek((m || {}).auto) }; }
   n.heim = { name: str(h.name) || "Zuhause", etagen: [...new Set([...liste(h.etagen, 20).map((e) => str(e)), ...raeume.map((r) => r.etage)])].filter(Boolean), raeume, geraete: meta,
     apps: liste(h.apps).map((a) => ({ id: id(a.id), name: str(a.name) || "App", kat: kat(a.kat), ziel: ziel(a.ziel), an: ziel(a.an), aus: ziel(a.aus) })).filter((a) => a.id),
     shelly: liste(h.shelly).map((g) => ({ ...geraet(g), art: ["schalter", "licht", "sensor"].includes(g.art) ? g.art : "sensor", kanal: Math.min(9, Math.max(0, g.kanal | 0)), ...(g.kat ? { kat: kat(g.kat) } : {}) })).filter((g) => g.id && !(n.garage && g.id === n.garage.id && g.art === "schalter" && !g.kanal)),
@@ -1313,7 +1363,7 @@ function ladenBlatt() {
 }
 
 // ---------- Sperren, Starten ----------
-function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
+function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
 function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
 async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
 function start() {
