@@ -1,167 +1,213 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yzt4jS5tPp+TUPmE/JVBuWp57JYbwiJ0zP/Nn1ZmST8='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UAA+lG/gCaenmOnRe+mBcfhGA298DxyWiU0I6XWOqac='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Zuhause</title>
 <style>
-:root{--boden:#222426;--flaeche:#303336;--linie:#43474b;--leise:#b2b8bd;--hell:#f4f3ef;--tinte:#1b2126;--rot:#ff7a78;--rund:ui-rounded,-apple-system,system-ui,sans-serif}
-/* Himmel und Hauswand je nach Tageszeit */
-body{--himmel:linear-gradient(#8fbad6,#dcebf0);--schrift:#14222c;--gestirn:#fff6d6;--wand:#f4f1ea;--wand2:#dcd9d2;--dach:#3c4750;--glas:linear-gradient(#a9cfe2,#e6f2f5);--sterne:0}
-body[data-zeit=morgen]{--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--wand2:#cfc2bb;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
-body[data-zeit=abend]{--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--wand2:#a4929a;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
-body[data-zeit=nacht]{--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--wand2:#58657c;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
+:root{--hell:#f7f6f3;--tinte:#17202a;--rot:#ff6961;--glas-flaeche:rgba(255,255,255,.15);--glas-fest:rgba(38,48,60,.82);--leise:rgba(255,255,255,.7);--blau:#4aa8ff;--rund:ui-rounded,-apple-system,system-ui,sans-serif;
+--f-rollo:#17a3b8;--f-sicher:#1f9d7a;--f-licht:#ffc531;--f-kamera:#3f83f8;--f-klima:#ef6c3c;--f-andere:#8b6be8}
+body{--g1:#36627c;--g2:#1f3a50;--himmel:linear-gradient(#7fb2d3,#dcebf0);--schrift:#0f2230;--gestirn:#fff6d6;--wand:#f4f1ea;--dach:#3c4750;--glas:linear-gradient(#a9cfe2,#e6f2f5);--sterne:0}
+body[data-zeit=morgen]{--g1:#6a5670;--g2:#33304c;--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
+body[data-zeit=abend]{--g1:#5d3f5f;--g2:#251f3d;--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
+body[data-zeit=nacht]{--g1:#22314d;--g2:#0d1526;--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
+body[data-grund=meer]{--g1:#0d7d8c;--g2:#0b2f4e}body[data-grund=wald]{--g1:#3f7a57;--g2:#14312b}body[data-grund=beere]{--g1:#8d3f6b;--g2:#321a45}body[data-grund=schiefer]{--g1:#4a545e;--g2:#1d2227}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html{background:var(--boden);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--boden);color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{background:var(--g2,#1f3a50);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#grund{position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--g1),var(--g2))}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,opacity .15s}
-button:active{transform:scale(.97);opacity:.8}button:focus-visible{outline:3px solid #6db7ff;outline-offset:3px}
+button:active{transform:scale(.96);opacity:.85}:is(button,input,select,textarea):focus-visible{outline:3px solid #7cc0ff;outline-offset:2px}
 svg{fill:currentColor;display:block}
-.himmel{position:relative;overflow:hidden;background:var(--himmel);color:var(--schrift);padding-top:calc(18px + env(safe-area-inset-top))}
-.kopf{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 20px;max-width:560px;margin:auto}
-h1{font:700 34px/1.1 var(--rund);margin:0;letter-spacing:-.01em}
-#stand{margin-top:5px;font-size:17px}#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
-.kopf nav{display:flex;gap:4px;margin:-3px -10px 0 0}.kopf nav button{width:44px;height:44px;display:grid;place-items:center}.kopf nav svg{width:25px;height:25px}
+h1{font:700 34px/1.1 var(--rund);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}h2{font:700 25px/1.2 var(--rund);margin:0;overflow-wrap:anywhere}
+.himmel{position:relative;overflow:hidden;background:var(--himmel);color:var(--schrift);padding-top:calc(14px + env(safe-area-inset-top))}
+.kopf{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 20px;max-width:640px;margin:auto}
+.kopf p{margin:5px 0 0}.kopf nav{display:flex;gap:8px;flex:none}
+#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
+.rund{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.rund svg{width:21px;height:21px}
+.fertig{min-height:44px;padding:0 20px;border-radius:22px;background:var(--hell);color:var(--tinte);font-weight:600}
 #gestirn{position:absolute;top:calc(112px + env(safe-area-inset-top));left:9%;width:46px;height:46px;border-radius:50%;background:var(--gestirn)}
 .sterne{position:absolute;inset:0;opacity:var(--sterne);width:100%;height:100%;fill:#fff}
-.haus{position:relative;width:100%;max-width:480px;aspect-ratio:390/250;margin:6px auto 0}
-.haus>svg{position:absolute;inset:0;width:100%;height:100%}
-.haus button{position:absolute}
+.haus{position:relative;width:100%;max-width:480px;aspect-ratio:390/250;margin:6px auto 0}.haus>svg{position:absolute;inset:0;width:100%;height:100%}.haus button{position:absolute}
 .fenster{position:relative;overflow:hidden;background:var(--glas);border:3px solid var(--dach);border-radius:2px}
 .fenster:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 3px),transparent 0)}
-.fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(#cdd1d5 0 4px,#a3aab1 4px 5px);border-bottom:2px solid #6d767e}
-.fenster i[style*="height: 0%"]{border:0}
-.fenster.unbekannt{opacity:.45}.haus .fenster{width:16.900%;height:18%;box-shadow:0 3px 0 -1px var(--dach)}
-#hausTor{left:8.200%;top:72%;width:21%;height:28%;background:repeating-linear-gradient(#5d6973 0 12px,#47525b 12px 14px)}
-main{max-width:560px;margin:auto;padding:20px 20px calc(34px + env(safe-area-inset-bottom));position:relative}
-#garage{width:100%;min-height:66px;border-radius:22px;background:var(--hell);color:var(--tinte);display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1.2 var(--rund)}#garage svg{width:32px;height:32px}
-#garage>span{text-align:left}#garage small{display:block;font:500 14px/1.3 -apple-system,system-ui,sans-serif;color:#4d565d}
-#hausTor.offen{background:linear-gradient(#5d6973 0 10%,#2f383f 10% 13%,#f1d79a 13%)}#hausTor svg{position:absolute;left:12%;bottom:0;width:76%;height:auto;color:#3c4750;display:none}#hausTor.offen svg{display:block}#hausTor.unklar{opacity:.45}
-.schnell{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0 30px}
-.schnell button{display:grid;justify-items:center;gap:8px;font-size:13px;overflow-wrap:anywhere}
-.schnell i{width:62px;height:62px;border-radius:50%;background:var(--flaeche);display:grid;place-items:center}.schnell svg{width:27px;height:27px}.schnell .warn i{background:var(--rot);color:var(--tinte)}
-.titel{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}h2{font:700 21px/1.2 var(--rund);margin:0}
-#alle{min-height:44px;padding:0 4px;font-weight:600;color:#8cc8ff}
-.liste{background:var(--flaeche);border-radius:20px;overflow:hidden;margin-bottom:30px}
-.liste button{width:100%;min-height:58px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
-.liste button+button{border-top:1px solid var(--linie)}.liste button:active{transform:none;background:var(--linie)}
-.liste b{font-weight:500;min-width:0;overflow-wrap:anywhere}.liste span{color:var(--leise);text-align:right;flex:none;max-width:60%}
-dialog{border:0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:94vh;background:#292c2e;color:#fff;border-radius:30px 30px 0 0;overflow:auto;overscroll-behavior:contain}
-dialog[open]{animation:hoch .32s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{from{transform:translateY(100%)}}
-dialog:focus{outline:none}dialog::backdrop{background:#000a;opacity:var(--dunkel,1)}dialog:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#6a7075;margin:0 auto 18px}
-dialog h2{font-size:25px}dialog p{color:var(--leise);margin:6px 0 20px}dialog .liste{margin:0}
-.gross{position:relative;width:min(80vw,310px);height:min(32vh,220px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}
-.gross .fenster{position:absolute;inset:0;border-width:8px;border-radius:6px}.gross .fenster:before{background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 9px),transparent 0)}
-.gross .fenster i{transition:none;background:repeating-linear-gradient(#cdd1d5 0 14px,#a3aab1 14px 16px);border-bottom:8px solid #6d767e}
-.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #6db7ff;outline-offset:4px;border-radius:8px}
-output{display:block;text-align:center;font:700 40px/1.1 var(--rund);font-variant-numeric:tabular-nums}.hinweis{text-align:center;margin:2px 0 18px}
-.akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px;border-radius:18px;background:#3a3e41;font-weight:600}
-.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(#cdd1d5 0 4px,#a3aab1 4px 5px);border-bottom:2px solid #6d767e}.fenster i[style*="height: 0%"]{border:0}
+.fenster.unbekannt{opacity:.45}.haus .fenster{width:16.9%;height:18%;box-shadow:0 3px 0 -1px var(--dach)}
+#hausTor{left:8.2%;top:72%;width:21%;height:28%;background:repeating-linear-gradient(#5d6973 0 12px,#47525b 12px 14px)}
+#hausTor.offen{background:linear-gradient(#5d6973 0 10%,#2f383f 10% 13%,#f1d79a 13%)}#hausTor svg{position:absolute;left:10%;bottom:-4%;width:80%;height:auto;color:#3c4750;display:none}#hausTor.offen svg{display:block}#hausTor.unklar{opacity:.45}
+main{max-width:640px;margin:auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
+main.tief{padding-top:calc(14px + env(safe-area-inset-top))}main .kopf{padding:0 4px;margin-bottom:22px}main .kopf>div{min-width:0}main .kopf p{color:var(--leise)}
+.rueck{margin-bottom:16px}
+main.vor{animation:vor .3s cubic-bezier(.2,.9,.3,1)}@keyframes vor{from{transform:translateX(38%);opacity:0}}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 24px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 16px 5px 7px;border-radius:25px;background:var(--glas-flaeche);text-align:left;font-size:15px;font-weight:600;line-height:1.15}.chip small{display:block;font-size:13px;font-weight:400;color:var(--leise)}
+.kreis{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff}.kreis svg{width:22px;height:22px}
+.farbig .kreis,.chip .kreis,.zeile .kreis{background:var(--f)}[data-f=licht].farbig .kreis,.chip[data-f=licht] .kreis{color:var(--tinte)}
+[data-f=rollo]{--f:var(--f-rollo)}[data-f=sicher]{--f:var(--f-sicher)}[data-f=licht]{--f:var(--f-licht)}[data-f=kamera]{--f:var(--f-kamera)}[data-f=klima]{--f:var(--f-klima)}[data-f=andere]{--f:var(--f-andere)}
+.teil{margin-bottom:28px}.teil>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 4px 8px}.teil h2{font-size:21px}.teil h3{font:600 15px/1.2 var(--rund);margin:16px 4px 8px;color:var(--leise)}.teil h3:first-child{margin-top:0}
+.weiter{display:inline-flex;align-items:center;gap:5px;min-height:32px;font:inherit;text-align:left}.weiter svg{width:15px;height:15px;opacity:.6}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:600px){.kacheln{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kachel{position:relative;display:flex;flex-wrap:wrap;align-items:center;min-width:0;min-height:68px;border-radius:24px;background:var(--glas-flaeche)}
+.kachel.farbig{background:var(--hell);color:var(--tinte)}.kachel .ikone{padding:13px 4px 13px 13px}.kachel .info{flex:1;min-width:0;align-self:stretch;padding:10px 12px 10px 6px;text-align:left}
+.kachel b,.kachel small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.kachel b{font-size:15px;font-weight:600;line-height:1.2}.kachel small{font-size:13px;color:var(--leise);line-height:1.25;margin-top:1px}.kachel.farbig small{color:#56616b}
+.kachel.breit{grid-column:1/-1}.kachel.breit b{font-size:17px}.kachel.breit small{font-size:14px}
+.tasten{display:flex;gap:8px;width:100%;padding:0 12px 12px}.kachel.breit:not(.voll) .tasten{width:auto;padding:0 12px 0 0}.tasten button{flex:1;min-width:46px;min-height:44px;padding:0 10px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.17);font-weight:600;font-size:15px}.tasten svg{width:20px;height:20px}.farbig .tasten button{background:rgba(20,35,50,.09)}
+.kachel.warn small{color:#a63a00}
+.szene{min-height:58px;border-radius:24px;background:var(--glas-flaeche);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 9px;text-align:left;font-weight:600;font-size:15px;min-width:0;position:relative}.szene span:last-of-type{overflow-wrap:anywhere;min-width:0}.szene .kreis{background:var(--f-andere)}.szene.laeuft{background:var(--hell);color:var(--tinte)}
+.raeume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.raum{position:relative;min-height:104px;border-radius:24px;background:var(--glas-flaeche);display:flex;flex-direction:column;justify-content:space-between;padding:13px;text-align:left;min-width:0}.raum svg{width:27px;height:27px}.raum b{display:block;font-size:15px;font-weight:600;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.raum small{font-size:12.5px;color:var(--leise)}
+.ordnen>*{touch-action:none;animation:wackel .28s ease-in-out infinite alternate}.ordnen>:nth-child(even){animation-delay:-.14s}@keyframes wackel{from{rotate:-.5deg}to{rotate:.5deg}}.gezogen{z-index:3;animation:none!important;opacity:.92;box-shadow:0 12px 30px #0006}
+.ordnen button:not(.eck){pointer-events:none}.eck{position:absolute;z-index:2;top:-9px;width:32px;height:32px;border-radius:50%;background:var(--hell);color:var(--tinte);display:grid;place-items:center;box-shadow:0 2px 8px #0005}.eck svg{width:15px;height:15px}.eck.l{left:-7px}.eck.r{right:-7px}.ordnen{row-gap:16px}
+.leer-text{color:var(--leise);margin:0 4px}
+.gruppe{margin-bottom:22px}.gruppe h3{font:600 14px/1.2 -apple-system,system-ui,sans-serif;color:var(--leise);margin:0 16px 8px}.karte{border-radius:22px;background:var(--glas-flaeche);overflow:hidden}
+.zeile{width:100%;min-height:54px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}.karte>*+*{border-top:1px solid rgba(255,255,255,.13)}
+.zeile>span:first-child{min-width:0}.zeile small{display:block;color:var(--leise);font-size:14px}.zeile .wert{color:var(--leise);text-align:right;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;min-width:0}.zeile .wert svg{width:14px;height:14px;flex:none;opacity:.7}.zeile .mit{display:flex;align-items:center;gap:12px}.zeile .kreis{width:34px;height:34px}.zeile .kreis svg{width:19px;height:19px}.zeile.rot{color:#ffaaa5}
+.zeile input:not(.schalter),.zeile select{flex:1;min-width:0;min-height:40px;border:0;background:none;color:#fff;font:inherit;text-align:right;-webkit-user-select:text;user-select:text}.zeile select{max-width:62%;text-align-last:right;-webkit-appearance:none;appearance:none}.zeile select option{color:#111}.zeile input::placeholder{color:rgba(255,255,255,.45)}
+.schalter{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:rgba(255,255,255,.25);position:relative;transition:background .2s}.schalter:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0005}.schalter:checked{background:#34c759}.schalter:checked:after{transform:translateX(20px)}
+textarea{display:block;width:100%;min-height:130px;border:0;border-radius:18px;padding:14px;background:rgba(255,255,255,.13);color:#fff;font:14px/1.35 ui-monospace,monospace;-webkit-user-select:text;user-select:text;margin-bottom:14px}
+.regler{padding:10px 16px 14px}.regler>label{display:flex;justify-content:space-between;align-items:center;min-height:36px}.regler input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--blau)}
+.symbole{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,46px);grid-auto-columns:50px;gap:6px;padding:12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.symbole::-webkit-scrollbar{display:none}.symbole button{height:46px;border-radius:14px;display:grid;place-items:center}.symbole svg{width:25px;height:25px}.symbole .an{background:var(--hell);color:var(--tinte)}
+.karte ol{margin:0;padding:14px 18px 16px 36px}.karte li+li{margin-top:7px}.karte .text{padding:14px 16px;margin:0;color:var(--leise)}
+#leiste{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom)*.6);display:flex;padding:4px;border-radius:32px;background:rgba(48,60,74,.62);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 8px 28px #0005,inset 0 0 0 1px rgba(255,255,255,.16)}
+#leiste button{width:104px;min-height:54px;border-radius:28px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:11.5px;font-weight:600}#leiste svg{width:25px;height:25px}#leiste [aria-current=page]{background:rgba(255,255,255,.2);color:#8fcbff}
+dialog{color:#fff}#blatt{border:0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:640px;max-height:92vh;background:#26303b;border-radius:34px 34px 0 0;overflow:auto;overscroll-behavior:contain}
+#blatt[open]{animation:hoch .32s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{from{transform:translateY(100%)}}
+dialog:focus{outline:none}#blatt::backdrop{background:#0009;opacity:var(--dunkel,1)}#blatt:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#73808c;margin:0 auto 18px}
+#blatt>.meldung{background:var(--hell);color:var(--tinte);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+#blatt>p{color:var(--leise);margin:6px 0 20px}#blatt>h2{padding-right:52px;margin-bottom:6px}#blatt>.einst{position:absolute;right:16px;top:22px;background:rgba(255,255,255,.13)}#blatt>h2+.gruppe,#blatt>h2+.akt{margin-top:16px}
+#popup{position:fixed;margin:0;border:0;padding:6px;width:270px;max-width:calc(100vw - 24px);max-height:80vh;overflow:auto;border-radius:26px;background:rgba(44,55,68,.86);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 14px 44px #0008,inset 0 0 0 1px rgba(255,255,255,.14)}#popup[open]{animation:auf .18s ease-out}@keyframes auf{from{transform:scale(.9);opacity:0}}#popup::backdrop{background:#0004}
+.punkte button{width:100%;min-height:46px;padding:6px 14px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.punkte svg{width:20px;height:20px;flex:none}.punkte button:active{background:rgba(255,255,255,.14);transform:none}.punkte hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:5px 12px}.punkte .gefahr{color:#ffaaa5}
+.gross{position:relative;width:min(80vw,310px);height:min(32vh,220px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}.gross .fenster{position:absolute;inset:0;border-width:8px;border-radius:6px}.gross .fenster:before{background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 9px),transparent 0)}
+.gross .fenster i{transition:none;background:repeating-linear-gradient(#cdd1d5 0 14px,#a3aab1 14px 16px);border-bottom:8px solid #6d767e}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
+output{display:block;text-align:center;font:700 40px/1.1 var(--rund);font-variant-numeric:tabular-nums}#blatt>.hinweis{text-align:center;margin:2px 0 18px}
+.akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px 12px;border-radius:20px;background:rgba(255,255,255,.13);font-weight:600}.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .akt .haupt{background:var(--hell);color:var(--tinte)}.akt .gefahr{background:var(--rot);color:var(--tinte)}.akt .leer{background:none;color:var(--leise)}
-#toast{position:fixed;z-index:9;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:15px 20px;border-radius:20px;background:var(--hell);color:var(--tinte);font-weight:500;opacity:0;transform:translateY(16px);transition:.25s;pointer-events:none;box-shadow:0 8px 30px #0008}
-#toast.an{opacity:1;transform:none}#toast.f{background:var(--rot)}
-@media(max-width:350px){.schnell i{width:54px;height:54px}.schnell button{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#toast{position:fixed;z-index:9;left:20px;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:480px;margin:auto;padding:14px 20px;border-radius:24px;background:var(--hell);color:var(--tinte);font-weight:500;opacity:0;transform:translateY(16px);transition:.25s;pointer-events:none;box-shadow:0 8px 30px #0007}#toast.an{opacity:1;transform:none}#toast.f{background:var(--rot)}
 #wand{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--himmel);color:var(--schrift)}
 .innen{max-width:460px;min-height:100%;margin:auto;padding:calc(56px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))}
 .innen p{margin:10px 0 24px}.innen label{display:block;font-weight:600;margin-bottom:16px}.innen ol{padding-left:22px}.innen li{margin-bottom:12px}
-.innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:16px;background:#fff;color:var(--tinte);font:17px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
-.innen fieldset{border:0;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:#0003;min-width:0}.innen legend{float:left;width:100%;font-weight:700;margin-bottom:10px}.innen fieldset label{clear:both}.innen small{display:block;margin-top:8px;overflow-wrap:anywhere}
-dialog label{display:block;font-weight:600;margin-bottom:4px}dialog select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:16px;background:#3a3e41;color:#fff;font:17px -apple-system,system-ui,sans-serif}
-.innen .akt{margin:8px 0 18px}.innen .akt button{color:var(--tinte);background:var(--hell)}.innen .akt .leer{background:none;color:inherit}.innen .akt button:disabled{opacity:.5}
-.innen .fehler:not(:empty){background:var(--rot);color:var(--tinte);border-radius:14px;padding:12px 16px}
+.innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--tinte);font:17px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.innen fieldset{border:0;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:#0003;min-width:0}.innen legend{float:left;width:100%;font-weight:700;margin-bottom:10px}.innen fieldset label{clear:both}.innen small{display:block;margin-top:8px;overflow-wrap:anywhere}
+.innen .akt{margin:8px 0 18px}.innen .akt button{color:var(--tinte);background:var(--hell)}.innen .akt .leer{background:none;color:inherit}.innen .akt button:disabled{opacity:.5}.innen .fehler:not(:empty){background:var(--rot);color:var(--tinte);border-radius:16px;padding:12px 16px}
+@media(max-width:350px){#leiste button{width:88px}.raeume{grid-template-columns:repeat(2,minmax(0,1fr))}.kachel .info{padding-right:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
+<div id="grund"></div>
 <div class="himmel"><svg class="sterne" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="38" cy="112" r="1.500"/><circle cx="96" cy="136" r="1"/><circle cx="168" cy="98" r="1.300"/><circle cx="232" cy="124" r="1"/><circle cx="276" cy="92" r="1.500"/><circle cx="372" cy="168" r="1.200"/><circle cx="24" cy="186" r="1"/><circle cx="318" cy="196" r="1"/><circle cx="212" cy="20" r="1.200"/><circle cx="250" cy="52" r="1"/></svg><div id="gestirn"></div>
-<div class="kopf"><div><h1>Zuhause</h1><div id="stand" role="status"></div></div><nav>
-<button id="neu" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M12 4.500a7.500 7.500 0 1 0 7.300 9.200h-2.100A5.500 5.500 0 1 1 12 6.500c1.500 0 2.900.600 3.900 1.600L13 11h7V4l-2.700 2.700A7.500 7.500 0 0 0 12 4.500z"/></svg></button>
-<button id="mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h8.200a3 3 0 0 1 5.600 0H20v2h-2.200a3 3 0 0 1-5.600 0H4zm0 8h2.200a3 3 0 0 1 5.600 0H20v2h-8.200a3 3 0 0 1-5.600 0H4z"/></svg></button></nav></div>
+<div class="kopf"><div><h1 id="hausName">Zuhause</h1><p id="stand" role="status"></p></div><nav id="startKnoepfe"></nav></div>
 <div class="haus"><svg viewBox="0 0 390 250" aria-hidden="true"><path d="M26 171h92v79H26z" fill="var(--dach)"/>
 <path d="M118 44h244v206H118z" fill="var(--wand)"/><path d="M118 226l244-3v27H118z" fill="var(--dach)"/><g fill="var(--dach)"><path d="M134 46h7v8h-7z"/><path d="M158 46h7v8h-7z"/><path d="M182 46h7v8h-7z"/><path d="M206 46h7v8h-7z"/><path d="M230 46h7v8h-7z"/><path d="M254 46h7v8h-7z"/><path d="M278 46h7v8h-7z"/><path d="M302 46h7v8h-7z"/><path d="M326 46h7v8h-7z"/><path d="M350 46h7v8h-7z"/></g>
 <path d="M102 37l274 4v6l-274-3z" fill="var(--dach)"/><path d="M100 34l278 4v4L100 38z" fill="#9ba5ab"/><path d="M116 42h5v204h-5z" fill="#9ba5ab"/></svg>
-<div id="fenster"></div><button id="hausTor" aria-label="Garagentor"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg></button></div></div>
-<main><button id="garage"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg><span><span id="garageText">Garagentor</span><small id="torText" hidden></small></span></button>
-<div class="schnell">
-<button id="tuer"><i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h.500A1.500 1.500 0 0 1 19 11.500v8a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 19.500v-8A1.500 1.500 0 0 1 6.500 10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></i><span id="tuerText">Haustür</span></button>
-<button id="nacht"><i><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></i><span>Gute Nacht</span></button>
-<button id="licht"><i><svg viewBox="0 0 24 24"><path d="M12 2.500a7 7 0 0 0-4 12.700V17h8v-1.800a7 7 0 0 0-4-12.700zM8.500 18.500h7V20h-7zM10 21h4v1.200h-4z"/></svg></i><span>Nachtlicht</span></button>
-<button id="kette"><i><svg viewBox="0 0 24 24"><path d="M10 3l1.900 5.600L17.500 10.500l-5.600 1.900L10 18l-1.900-5.600L2.500 10.500l5.600-1.900zM18 14l1 2.900 2.900 1-2.900 1-1 2.900-1-2.900-2.900-1 2.900-1z"/></svg></i><span>Lichterkette</span></button></div>
-<div id="rollo"><div class="titel"><h2>Rollläden</h2><button id="alle">Alle</button></div><div class="liste" id="liste"></div></div>
-<div id="sprung"><div class="titel"><h2>Klingel und Kameras</h2></div><div class="liste" style="margin-top:8px"><button data-app="klingel"><b>Klingel</b><span></span></button><button data-app="kameras"><b>Kameras</b><span></span></button></div></div>
-</main><dialog id="blatt" tabindex="-1"></dialog><div id="toast" role="status"></div>
+<div id="fenster"></div><button id="hausTor" aria-label="Garagentor"></button></div></div>
+<main id="sicht"></main><nav id="leiste" aria-label="Bereiche"></nav>
+<dialog id="blatt" tabindex="-1"></dialog><dialog id="popup" tabindex="-1"></dialog><div id="toast" role="status"></div>
 <script>
-const $=(i)=>document.getElementById(i),blatt=$("blatt");let v=null,letzte="",toastUhr=0;const schlange=[];
+// Symbole: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT-Lizenz
+const SYMBOLE = {"bett":"M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Z","bad":"M240,96H216a8,8,0,0,0-8-8H136a8,8,0,0,0-8,8H64V52A12,12,0,0,1,76,40a12.44,12.44,0,0,1,12.16,9.59,8,8,0,0,0,15.68-3.18A28.32,28.32,0,0,0,76,24,28,28,0,0,0,48,52V96H16a8,8,0,0,0-8,8v40a56.06,56.06,0,0,0,56,56v16a8,8,0,0,0,16,0V200h96v16a8,8,0,0,0,16,0V200a56.06,56.06,0,0,0,56-56V104A8,8,0,0,0,240,96Zm-40,8v40H144V104Z","dusche":"M64,236a12,12,0,1,1-12-12A12,12,0,0,1,64,236Zm20-44a12,12,0,1,0,12,12A12,12,0,0,0,84,192Zm-64,0a12,12,0,1,0,12,12A12,12,0,0,0,20,192Zm32-32a12,12,0,1,0,12,12A12,12,0,0,0,52,160ZM248,32H216a8,8,0,0,0-5.66,2.34l-30.2,30.2L53.38,86.19a16,16,0,0,0-8.69,27.1l98,98a16,16,0,0,0,27.09-8.66L191.46,75.86,219.31,48H248a8,8,0,0,0,0-16Z","wc":"M60,88H196a4,4,0,0,0,4-4V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V84A4,4,0,0,0,60,88ZM88,48h15.73A8.18,8.18,0,0,1,112,55.47,8,8,0,0,1,104,64H88.27A8.18,8.18,0,0,1,80,56.53,8,8,0,0,1,88,48Zm136,64.06a8,8,0,0,0-8-8.06H40a8,8,0,0,0-8,8.06,96.1,96.1,0,0,0,51.68,85.08l-3.47,24.27a16.43,16.43,0,0,0,1.63,10A16,16,0,0,0,96,240h63.66a16.52,16.52,0,0,0,9.72-3,16,16,0,0,0,6.46-15.23l-3.52-24.6A96.1,96.1,0,0,0,224,112.06ZM96,224l2.93-20.5a96.15,96.15,0,0,0,58.14,0L160,224Z","sofa":"M16,100V72A16,16,0,0,1,32,56h84a4,4,0,0,1,4,4v76H64a32,32,0,0,0-32-32H20A4,4,0,0,1,16,100Zm208,4h12a4,4,0,0,0,4-4V72a16,16,0,0,0-16-16H140a4,4,0,0,0-4,4v76h56A32,32,0,0,1,224,104Zm8,16h-8a16,16,0,0,0-16,16v8a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8v-8a16,16,0,0,0-16-16H24A16,16,0,0,0,8,136v32a16,16,0,0,0,16,16h8v15.73A8.18,8.18,0,0,0,39.47,208,8,8,0,0,0,48,200V184H208v15.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V184h8a16,16,0,0,0,16-16V136A16,16,0,0,0,232,120Z","auto":"M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z","garage":"M240,192h-8V98.67a16,16,0,0,0-7.12-13.31l-88-58.67a16,16,0,0,0-17.75,0l-88,58.67A16,16,0,0,0,24,98.67V192H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM136,128h56v24H136Zm-16,24H64V128h56ZM64,168h56v24H64Zm72,0h56v24H136Z","tuer":"M232,216H208V40a16,16,0,0,0-16-16H64A16,16,0,0,0,48,40V216H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16Zm-68-72a12,12,0,1,1,12-12A12,12,0,0,1,164,144Z","schloss":"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z","lampe":"M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z","stehlampe":"M246.68,156.4A8,8,0,0,1,240,160H208v32a8,8,0,0,1-16,0V160H136v48h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V160H16a8,8,0,0,1-7.35-11.15l48-112A8,8,0,0,1,64,32H192a8,8,0,0,1,7.35,4.85l48,112A8,8,0,0,1,246.68,156.4Z","haengelampe":"M176,74.78V72a16,16,0,0,0-16-16H136V16a8,8,0,0,0-16,0V56H96A16,16,0,0,0,80,72v2.78A111.73,111.73,0,0,0,16,176a8,8,0,0,0,8,8H88a40,40,0,0,0,80,0h64a8,8,0,0,0,8-8A111.73,111.73,0,0,0,176,74.78ZM128,208a24,24,0,0,1-24-24h48A24,24,0,0,1,128,208Z","sonne":"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z","morgen":"M248,160a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H56.45a73.54,73.54,0,0,1-.45-8,72,72,0,0,1,144,0,73.54,73.54,0,0,1-.45,8H240A8,8,0,0,1,248,160Zm-40,32H48a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16ZM80.84,59.58a8,8,0,0,0,14.32-7.16l-8-16a8,8,0,0,0-14.32,7.16ZM20.42,103.16l16,8a8,8,0,1,0,7.16-14.31l-16-8a8,8,0,1,0-7.16,14.31ZM216,112a8,8,0,0,0,3.57-.84l16-8a8,8,0,1,0-7.16-14.31l-16,8A8,8,0,0,0,216,112ZM164.42,63.16a8,8,0,0,0,10.74-3.58l8-16a8,8,0,0,0-14.32-7.16l-8,16A8,8,0,0,0,164.42,63.16Z","mond":"M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm65.14,94.33A88.07,88.07,0,0,1,105.67,46.86a8,8,0,0,0-10.6-9.06A96,96,0,1,0,218.2,160.93a8,8,0,0,0-9.06-10.6Z","kamera":"M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z","ueberwachung":"M248,136a8,8,0,0,0-8,8v16H195.31L177,141.66l50.34-50.35a16,16,0,0,0,0-22.62L189.66,31h0L171.31,12.69a16,16,0,0,0-22.63,0L2.92,158.94A10,10,0,0,0,10,176H49.37l35.32,35.31a16,16,0,0,0,22.62,0L165.66,153,184,171.31A15.86,15.86,0,0,0,195.31,176H240v16a8,8,0,0,0,16,0V144A8,8,0,0,0,248,136ZM160,24l12.69,12.69L49.37,160H24.46Z","klingel":"M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0Z","haus":"M240,208H224V136l2.34,2.34A8,8,0,0,0,237.66,127L139.31,28.68a16,16,0,0,0-22.62,0L18.34,127a8,8,0,0,0,11.32,11.31L32,136v72H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16Zm-88,0H104V160a4,4,0,0,1,4-4h40a4,4,0,0,1,4,4Z","verlauf":"M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z","uhr":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z","zahnrad":"M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","stern":"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z","kleider":"M241.57,171.2,141.33,96l23.46-17.6A8,8,0,0,0,168,72a40,40,0,1,0-80,0,8,8,0,0,0,16,0,24,24,0,0,1,47.69-3.78L14.43,171.2A16,16,0,0,0,24,200H232a16,16,0,0,0,9.6-28.8ZM32.73,184C53.6,170.59,89.49,152,128,152s74.4,18.59,95.27,32Z","waesche":"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,184a56,56,0,1,1,56-56A56,56,0,0,1,128,184ZM188,80a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-54.34,29.66-32,32a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,11.32Zm32-3.32a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32l48-48A8,8,0,0,1,165.66,106.34Z","kueche":"M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm94.4,35.2a8,8,0,0,0-11.2-1.6L224,104V80a8,8,0,0,0-8-8H40a8,8,0,0,0-8,8v24L12.8,89.6a8,8,0,0,0-9.6,12.8L32,124v60a32,32,0,0,0,32,32H192a32,32,0,0,0,32-32V124l28.8-21.6A8,8,0,0,0,254.4,91.2Z","ofen":"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM172,56a12,12,0,1,1-12,12A12,12,0,0,1,172,56Zm-44,0a12,12,0,1,1-12,12A12,12,0,0,1,128,56ZM84,56A12,12,0,1,1,72,68,12,12,0,0,1,84,56ZM192,192H64V104H192Z","funkeln":"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z","schild":"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z","blitz":"M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z","baum":"M128,187.85a72.44,72.44,0,0,0,8,4.62V232a8,8,0,0,1-16,0V192.47A72.44,72.44,0,0,0,128,187.85ZM198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.22,72.22,0,0,0,120,192.47V156.94L76.42,135.16a8,8,0,1,1,7.16-14.32L120,139.06V88a8,8,0,0,1,16,0v27.06l36.42-18.22a8,8,0,1,1,7.16,14.32L136,132.94v59.53A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59Z","pflanze":"M205.41,159.07a60.9,60.9,0,0,1-31.83,8.86,71.71,71.71,0,0,1-27.36-5.66A55.55,55.55,0,0,0,136,194.51V224a8,8,0,0,1-8.53,8,8.18,8.18,0,0,1-7.47-8.25V211.31L81.38,172.69A52.5,52.5,0,0,1,63.44,176a45.82,45.82,0,0,1-23.92-6.67C17.73,156.09,6,125.62,8.27,87.79a8,8,0,0,1,7.52-7.52c37.83-2.23,68.3,9.46,81.5,31.25A46,46,0,0,1,103.74,140a4,4,0,0,1-6.89,2.43l-19.2-20.1a8,8,0,0,0-11.31,11.31l53.88,55.25c.06-.78.13-1.56.21-2.33a68.56,68.56,0,0,1,18.64-39.46l50.59-53.46a8,8,0,0,0-11.31-11.32l-49,51.82a4,4,0,0,1-6.78-1.74c-4.74-17.48-2.65-34.88,6.4-49.82,17.86-29.48,59.42-45.26,111.18-42.22a8,8,0,0,1,7.52,7.52C250.67,99.65,234.89,141.21,205.41,159.07Z","tisch":"M248,64H8A8,8,0,0,0,8,80h8V192a8,8,0,0,0,16,0V144H224v48a8,8,0,0,0,16,0V80h8a8,8,0,0,0,0-16ZM80,112H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm56,8a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Zm64-8H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16Z","kind":"M134.16,24.1a4,4,0,0,0-3.56,1.81C120.3,41.48,120,55.79,120,56a8,8,0,0,0,9.68,7.79A8.24,8.24,0,0,0,136,55.68,8,8,0,0,1,144.8,48a8.14,8.14,0,0,1,7.2,8.23,24,24,0,0,1-48-.27c0-.63.09-10.78,5.44-24a4,4,0,0,0-4.59-5.39A104.16,104.16,0,0,0,24.07,131.66C26,186.72,71.23,231,126.32,231.9a104,104,0,0,0,7.84-207.8ZM80,127.91a12,12,0,1,1,12,12A12,12,0,0,1,80,127.91Zm80.27,54.77a61,61,0,0,1-64.54,0,8,8,0,0,1,8.54-13.54,45,45,0,0,0,47.46,0,8,8,0,0,1,8.54,13.54ZM164,139.91a12,12,0,1,1,12-12A12,12,0,0,1,164,139.91Z","essen":"M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z","gehen":"M120,48a32,32,0,1,1,32,32A32,32,0,0,1,120,48Zm88,88c-28.64,0-41.81-13.3-55.75-27.37-3.53-3.57-7.18-7.26-11-10.58-37-32.14-96.22,22.73-98.72,25.08a8,8,0,0,0,10.95,11.66A163.88,163.88,0,0,1,84,113c13.78-7.38,25.39-10.23,34.7-8.58L64.66,228.81a8,8,0,0,0,4.15,10.52A7.84,7.84,0,0,0,72,240a8,8,0,0,0,7.34-4.81l33.59-77.27L144,180.12V232a8,8,0,0,0,16,0V176a8,8,0,0,0-3.35-6.51l-37.2-26.57L132.88,112c2.64,2.44,5.26,5.07,8,7.84C155.05,134.19,172.69,152,208,152a8,8,0,0,0,0-16Z","weg":"M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40A8,8,0,0,0,176,88v32H112a8,8,0,0,0,0,16h64v32a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,229.66,122.34Z","tv":"M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H160V80h56V200Zm-16-84a12,12,0,1,1-12-12A12,12,0,0,1,200,116Zm0,48a12,12,0,1,1-12-12A12,12,0,0,1,200,164Z","werkzeug":"M232,96a72,72,0,0,1-100.94,66L79,222.22c-.12.14-.26.29-.39.42a32,32,0,0,1-45.26-45.26c.14-.13.28-.27.43-.39L94,124.94a72.07,72.07,0,0,1,83.54-98.78,8,8,0,0,1,3.93,13.19L144,80l5.66,26.35L176,112l40.65-37.52a8,8,0,0,1,13.19,3.93A72.6,72.6,0,0,1,232,96Z","treppe":"M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24Zm-40,80h40v24H160Zm-48,40h88v24H112Zm88,72H56V184H200v32Z","bereiche":"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z","zauber":"M248,152a8,8,0,0,1-8,8H224v16a8,8,0,0,1-16,0V160H192a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,248,152ZM56,72H72V88a8,8,0,0,0,16,0V72h16a8,8,0,0,0,0-16H88V40a8,8,0,0,0-16,0V56H56a8,8,0,0,0,0,16ZM184,192h-8v-8a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM219.31,80,80,219.31a16,16,0,0,1-22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,22.63,0l20.68,20.68A16,16,0,0,1,219.31,80ZM208,68.69,187.31,48l-32,32L176,100.69Z","kaffee":"M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z","buch":"M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z","film":"M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z","tropfen":"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75Zm9.85,105.59a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z","wind":"M120,104H24a8,8,0,0,1-8-8.53A8.17,8.17,0,0,1,24.27,88H112a8,8,0,0,0,8-8.53A8.17,8.17,0,0,0,111.73,72H92.29a4,4,0,0,1-4-4.58A32,32,0,1,1,120,104Zm119.92-2.29a32,32,0,0,0-63.59-2.29,4,4,0,0,0,4,4.58h19.44a8.17,8.17,0,0,1,8.25,7.47,8,8,0,0,1-8,8.53H32.27A8.17,8.17,0,0,0,24,127.47,8,8,0,0,0,32,136H208A32,32,0,0,0,239.92,101.71ZM152,152H40.27A8.17,8.17,0,0,0,32,159.47,8,8,0,0,0,40,168H143.73a8.17,8.17,0,0,1,8.25,7.47,8,8,0,0,1-8,8.53H124.29a4,4,0,0,0-4,4.58A32,32,0,1,0,152,152Z","roboter":"M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z","ort":"M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z","app":"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM68,96A12,12,0,1,1,80,84,12,12,0,0,1,68,96Zm40,0a12,12,0,1,1,12-12A12,12,0,0,1,108,96Z","musik":"M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z","herz":"M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z","steckdose":"M237.66,77.66,203.31,112l26.35,26.34a8,8,0,0,1-11.32,11.32L212,143.31l-53,53a40,40,0,0,1-56.57,0L86.75,180.57,37.66,229.66a8,8,0,0,1-11.32-11.32l49.09-49.09L59.72,153.54a40,40,0,0,1,0-56.57l53-53-6.35-6.34a8,8,0,0,1,11.32-11.32L144,52.69l34.34-34.35a8,8,0,1,1,11.32,11.32L155.31,64,192,100.69l34.34-34.35a8,8,0,0,1,11.32,11.32Z","thermo":"M160,146.08V40a32,32,0,0,0-64,0V146.08a56,56,0,1,0,64,0ZM128,24a16,16,0,0,1,16,16v64H112V40A16,16,0,0,1,128,24Z","auge":"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","schluessel":"M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM180,92a16,16,0,1,1,16-16A16,16,0,0,1,180,92Z","teilen":"M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96h64v48a8,8,0,0,0,16,0V96h64A16,16,0,0,1,216,112ZM136,43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66L120,43.31V96h16Z","pinsel":"M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89ZM84,168a12,12,0,1,1,12-12A12,12,0,0,1,84,168Zm0-56a12,12,0,1,1,12-12A12,12,0,0,1,84,112Zm44-24a12,12,0,1,1,12-12A12,12,0,0,1,128,88Zm44,24a12,12,0,1,1,12-12A12,12,0,0,1,172,112Z","muell":"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z","lupe":"M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z","stift":"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z","hoch":"M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z","runter":"M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z","vor":"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z","zurueck":"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z","plus":"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z","mehr":"M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z","ok":"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z","kreuz":"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z","minus":"M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z","groesse":"M220,48V96a12,12,0,0,1-24,0V77l-39.51,39.52a12,12,0,0,1-17-17L179,60H160a12,12,0,0,1,0-24h48A12,12,0,0,1,220,48ZM99.51,139.51,60,179V160a12,12,0,0,0-24,0v48a12,12,0,0,0,12,12H96a12,12,0,0,0,0-24H77l39.52-39.51a12,12,0,0,0-17-17Z","griff":"M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z","neu":"M244,56v48a12,12,0,0,1-12,12H184a12,12,0,1,1,0-24H201.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76,76,0,1,0,127,204h1a75.53,75.53,0,0,0,52.15-20.72,12,12,0,0,1,16.49,17.45A99.45,99.45,0,0,1,128,228h-1.37A100,100,0,1,1,198.51,57.06L220,76.72V56a12,12,0,0,1,24,0Z","rollo":"M36 32h184a12 12 0 0 1 12 12v16a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V44a12 12 0 0 1 12-12zM40 84h176v24H40zM40 120h176v24H40zM40 156h176v16a8 8 0 0 1-8 8h-68v20a12 12 0 1 1-24 0v-20H48a8 8 0 0 1-8-8z","stopp":"M72 64h112a8 8 0 0 1 8 8v112a8 8 0 0 1-8 8H72a8 8 0 0 1-8-8V72a8 8 0 0 1 8-8z"};
+// Bausteine der Oberfläche: Himmel, Blatt, Menü, Hinweis.
+const $ = (i) => document.getElementById(i), blatt = $("blatt"), popup = $("popup");
+function el(n, k, t) { const e = document.createElement(n); if (k) e.className = k; if (t !== undefined) e.textContent = t; return e; }
+function sym(n) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 256 256"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", SYMBOLE[n] || SYMBOLE.app); s.append(p); return s; }
+function knopf(t, k, f) { const b = el("button", k, t); b.onclick = f; return b; }
+function symKnopf(n, name, k, f) { const b = el("button", k); b.append(sym(n)); b.setAttribute("aria-label", name); b.onclick = f; return b; }
+
+let toastUhr = 0;
+function toast(m) { const t = $("toast"); t.textContent = m.text; t.className = m.fehler ? "an f" : "an"; clearTimeout(toastUhr); toastUhr = setTimeout(() => { t.className = m.fehler ? "f" : ""; }, m.fehler ? 7000 : 3200); }
+const melde = (text, fehler) => toast({ text, fehler: !!fehler });
+
 // Sonnenstand grob für Deutschland, in Stunden nach Weltzeit
-function zeitart(d){const tag=(d-new Date(d.getFullYear(),0,1))/864e5,k=Math.cos(2*Math.PI*(tag+10)/365),h=d.getUTCHours()+d.getUTCMinutes()/60,auf=5.6+1.9*k,unter=17.4-2*k;
-  return h<auf-.7||h>unter+.8?"nacht":h<auf+1?"morgen":h<unter-.8?"tag":"abend"}
-function himmel(){const z=zeitart(new Date());document.body.dataset.zeit=z;
-  // Die Statusleiste übernimmt die Farbe des Himmels.
-  const f={tag:"#8fbad6",morgen:"#47607f",abend:"#28304f",nacht:"#0f1930"}[z],m=document.querySelector("meta[name=theme-color]");document.documentElement.style.backgroundColor=f;if(m)m.content=f}himmel();setInterval(himmel,60000);
-function sende(b){schlange.push(b)}
-// Scriptable ruft das mehrmals pro Sekunde auf und holt dabei neue Befehle ab.
-function tausch(p){if(p){zeichne(p.ansicht);for(const m of p.post)toast(m)}return JSON.stringify(schlange.splice(0))}
-function el(n,k,t){const e=document.createElement(n);if(k)e.className=k;if(t!==undefined)e.textContent=t;return e}
-function toast(m){const t=$("toast");t.textContent=m.text;t.className=m.fehler?"an f":"an";clearTimeout(toastUhr);toastUhr=setTimeout(()=>t.className=m.fehler?"f":"",m.fehler?7000:3500)}
-function stell(f,p){f.classList.toggle("unbekannt",p===null);f.firstChild.style.height=(p===null?0:100-p)+"%"}
-function lage(a){const r=a.rollladen,b=r.filter((x)=>x.pos!==null),zu=b.filter((x)=>x.pos<=1).length,auf=b.filter((x)=>x.pos>=99).length;
-  if(!r.length)return"";if(!b.length)return a.laedt?"Lädt …":"Positionen unbekannt";
-  const f=r.filter((x)=>/^Fährt/.test(x.text));if(f.length)return f.length===1?f[0].name+" fährt":f.length+" Rollläden fahren";
-  if(zu===r.length)return"Alle Rollläden sind zu";if(auf===r.length)return"Alle Rollläden sind offen";
-  return zu?zu+" von "+r.length+" Rollläden zu":"Kein Rollladen ganz zu"}
-const platz=[[40.500,29],[64.300,29],[40.500,60],[64.300,60]];
-function zeichne(a){const t=JSON.stringify(a);if(t===letzte)return;letzte=t;v=a;
-  $("stand").textContent=a.fehler||lage(a);$("stand").className=a.fehler?"f":"";
-  $("garage").hidden=$("hausTor").hidden=!a.garage;$("garageText").textContent=a.garageOffline?"Garagentor offline":"Garagentor";
-  const g=a.tor;$("torText").hidden=!g;$("torText").textContent=g?g.text:"";$("hausTor").className=!g?"":g.unklar?"unklar":g.offen?"offen":"";$("hausTor").setAttribute("aria-label","Garagentor"+(g?", "+g.text:""));
-  $("tuerText").textContent=a.riegel?a.tuer:"Haustür";$("tuer").className=a.tuerWarnung?"warn":"";$("rollo").hidden=!a.rollladen.length;
-  const l=$("liste"),h=$("fenster");while(l.children.length>a.rollladen.length)l.lastChild.remove();while(h.children.length>a.rollladen.length)h.lastChild.remove();
-  a.rollladen.forEach((r,n)=>{let k=l.children[n];if(!k){k=el("button");k.append(el("b"),el("span"));l.append(k)}
-    k.onclick=()=>rollo(r.id);k.firstChild.textContent=r.name;k.lastChild.textContent=r.text;
-    if(n>=platz.length)return;let f=h.children[n];if(!f){f=el("button","fenster");f.append(el("i"));f.style.left=platz[n][0]+"%";f.style.top=platz[n][1]+"%";h.append(f)}
-    f.onclick=()=>rollo(r.id);f.setAttribute("aria-label","Rollladen "+r.name+", "+r.text);stell(f,r.pos)})}
-function auf(titel,text,...teile){blatt.replaceChildren(el("h2","",titel),el("p","",text),...teile);blatt.setAttribute("aria-label",titel);clearTimeout(zuUhr);ruhe();if(!blatt.open)blatt.showModal();blatt.focus()}
-function knopf(t,k,f){const b=el("button",k,t);b.onclick=f;return b}
+function zeitart(d) {
+  const tag = (d - new Date(d.getFullYear(), 0, 1)) / 864e5, k = Math.cos(2 * Math.PI * (tag + 10) / 365), h = d.getUTCHours() + d.getUTCMinutes() / 60, auf = 5.6 + 1.9 * k, unter = 17.4 - 2 * k;
+  return h < auf - .7 || h > unter + .8 ? "nacht" : h < auf + 1 ? "morgen" : h < unter - .8 ? "tag" : "abend";
+}
+const himmel = () => { document.body.dataset.zeit = zeitart(new Date()); };
+himmel(); setInterval(himmel, 60000);
+
+function stell(f, p) { f.classList.toggle("unbekannt", p === null); f.firstChild.style.height = (p === null ? 0 : 100 - p) + "%"; }
+
+// ---------- Blatt von unten ----------
+let zuUhr = 0, zug = null, fahrUhr = 0;
+function auf(titel, text, ...teile) {
+  clearTimeout(zuUhr); clearTimeout(fahrUhr); ruhe();
+  blatt.replaceChildren(el("h2", "", titel), ...(text ? [el("p", "", text)] : []), ...teile); blatt.setAttribute("aria-label", titel);
+  if (!blatt.open) blatt.showModal();
+  blatt.scrollTop = 0; blatt.focus();
+}
+const reihe = (...k) => { const g = el("div", "akt"); g.append(...k); return g; };
+function frage(titel, text, wahl) { auf(titel, text, reihe(...wahl.map(([t, k, f]) => knopf(t, k, () => { zu(); f(); })), knopf("Abbrechen", "leer", zu))); }
 // Das Blatt gleitet nach unten weg. Währenddessen nimmt es keine weiteren Tipps an.
-let zuUhr=0,zug=null,fahrUhr=0;
-function ruhe(){blatt.inert=false;blatt.removeAttribute("style")}
-function schiebe(y,ms){blatt.style.animation="none";blatt.style.transition=ms?"transform "+ms+"ms ease-out":"none";blatt.style.transform="translateY("+y+"px)";blatt.style.setProperty("--dunkel",Math.max(0,1-y/blatt.offsetHeight))}
-function zu(){clearTimeout(fahrUhr);if(!blatt.open||blatt.inert)return;blatt.inert=true;schiebe(blatt.offsetHeight,220);clearTimeout(zuUhr);zuUhr=setTimeout(()=>blatt.close(),matchMedia("(prefers-reduced-motion:reduce)").matches?0:220)}
-blatt.addEventListener("close",()=>{clearTimeout(zuUhr);clearTimeout(fahrUhr);zug=null;ruhe()});
-// Nach unten wischen schließt. Der große Rollladen behält seine eigene Ziehbewegung.
-blatt.addEventListener("touchstart",(e)=>{const t=e.touches[0];zug=e.touches.length>1||blatt.inert||e.target.closest(".gross,select,input")||t.clientY<blatt.getBoundingClientRect().top?null:{x:t.clientX,y:t.clientY,dy:0,an:false,tempo:0,zeit:e.timeStamp}},{passive:true});
-blatt.addEventListener("touchmove",(e)=>{if(!zug)return;const t=e.touches[0],dy=t.clientY-zug.y,dx=Math.abs(t.clientX-zug.x);
-  if(!zug.an){if(Math.abs(dy)<4&&dx<4)return;if(dy<=dx||blatt.scrollTop>0||!e.cancelable){zug=null;return}zug.an=true}
-  e.preventDefault();const y=Math.max(0,dy),ms=Math.max(1,e.timeStamp-zug.zeit);zug.tempo=(y-zug.dy)/ms;zug.dy=y;zug.zeit=e.timeStamp;schiebe(y,0)},{passive:false});
-function los(e){const g=zug;zug=null;if(!g||!g.an)return;const schnell=e.type==="touchend"&&e.timeStamp-g.zeit<80?g.tempo:0;
-  if(e.type==="touchend"&&(schnell>.5||g.dy>Math.min(160,blatt.offsetHeight*.3)&&schnell>-.2))zu();else schiebe(0,200)}
-blatt.addEventListener("touchend",los);blatt.addEventListener("touchcancel",los);
-function frage(titel,text,wahl){const g=el("div","akt");for(const [t,k,b] of wahl)g.append(knopf(t,k,()=>{zu();sende(b)}));g.append(knopf("Abbrechen","leer",zu));auf(titel,text,g)}
-function rollo(id){const alle=id==="alle",r=alle?null:v.rollladen.find((x)=>x.id===id),bekannt=v.rollladen.map((x)=>x.pos).filter((x)=>x!==null);
-  const start=alle?(bekannt.length?Math.round(bekannt.reduce((x,y)=>x+y,0)/bekannt.length):50):r.pos===null?50:r.pos;
-  const w=el("div","gross"),f=el("div","fenster"),o=el("output"),s=el("input"),g=el("div","akt"),d=el("div","drei"),h=el("p","hinweis");
-  const fahr=(p)=>{zu();sende({a:"rollladen",id,p})};f.append(el("i"));w.append(f,s);
-  s.type="range";s.min=0;s.max=100;s.step=1;s.value=start;s.setAttribute("aria-label","Position in Prozent");
-  const zeig=()=>{stell(f,+s.value);o.textContent=s.value+" %"},ruht=()=>{clearTimeout(fahrUhr);h.textContent="Ziehen und loslassen"};zeig();ruht();
-  // Kurz nach dem Loslassen fährt der Rollladen von selbst. Neu anfassen oder Schließen bricht das ab.
-  let bewegt=false;const gleich=()=>{ruht();if(!bewegt)return;h.textContent="Fährt gleich auf "+s.value+" %";fahrUhr=setTimeout(()=>fahr(+s.value),700)};
-  s.oninput=()=>{bewegt=true;zeig();ruht()};s.onchange=gleich;
-  // Rollladen direkt mit dem Finger ziehen, in Schritten von 5 %.
-  let zieht=null;w.onpointerdown=(e)=>{ruht();zieht={y:e.clientY,p:+s.value};w.setPointerCapture(e.pointerId)};
-  w.onpointermove=(e)=>{if(!zieht)return;if(Math.abs(e.clientY-zieht.y)>5)bewegt=true;const p=zieht.p-(e.clientY-zieht.y)/w.clientHeight*100;s.value=Math.round(Math.max(0,Math.min(100,p))/5)*5;zeig()};
-  w.onpointerup=()=>{if(zieht){zieht=null;gleich()}};w.onpointercancel=()=>{zieht=null;bewegt=false;s.value=start;zeig();ruht()};
-  d.append(knopf("Ganz auf","",()=>fahr(100)),knopf("Stopp","",()=>{ruht();sende({a:"rollladen",id,p:"stop"})}),knopf("Ganz zu","",()=>fahr(0)));
-  g.append(d,knopf("Abbrechen","leer",zu));auf(alle?"Alle Rollläden":r.name,alle?"Die Position gilt für alle zusammen.":"Jetzt: "+r.text,w,o,h,g)}
-const tor=()=>{const g=v.tor,los=["Auslösen","gefahr",{a:"garage"}],ist=(o)=>["Nur Anzeige umstellen auf „"+(o?"offen":"zu")+"“","",{a:"torstand",offen:o}];
-  if(!g)return frage("Garagentor auslösen?","Das Tor fährt auf oder zu. Ob es gerade offen ist, weiß ich nicht. Ist die Einfahrt frei?",[los]);
-  frage("Garagentor auslösen?",(g.unklar?"Ob das Tor offen oder zu ist, ist gerade unklar. Bitte nachsehen.":"Das Tor ist vermutlich "+(g.offen?"offen und müsste jetzt zufahren.":"zu und müsste jetzt auffahren."))+" Ist die Einfahrt frei? "+g.zaehler,[los,...(g.unklar?[ist(false),ist(true)]:[ist(!g.offen)])])};
-$("garage").onclick=$("hausTor").onclick=tor;
-$("nacht").onclick=()=>frage("Gute Nacht?",v.riegel?"Alle Rollläden fahren runter und die Haustür wird abgeschlossen.":"Alle Rollläden fahren runter. Die Haustür schließt du selbst ab.",[["Starten","haupt",{a:"nacht"}]]);
-$("licht").onclick=()=>frage("Nachtlicht","Beide Lampen zusammen",[["An","haupt",{a:"app",n:"Nachtlicht an"}],["Aus","",{a:"app",n:"Nachtlicht aus"}]]);
-$("kette").onclick=()=>sende({a:"app",n:"lichterkette"});$("tuer").onclick=()=>sende({a:"tuer"});$("alle").onclick=()=>rollo("alle");
-$("neu").onclick=()=>{sende({a:"neu"});toast({text:"Wird aktualisiert"})};
-$("mehr").onclick=()=>{const l=el("div","liste"),g=el("div","akt");for(const [t,b] of v.menue){const k=knopf("","",()=>{zu();sende(b)});k.append(el("b","",t));l.append(k)}
-  g.append(knopf("Schließen","leer",zu));auf("Einstellungen",v.stand+", Version "+v.version,l,g)};
-document.querySelectorAll("[data-app]").forEach((b)=>b.onclick=()=>sende({a:"app",n:b.dataset.app}));
-blatt.onclick=(e)=>{if(e.target===blatt&&e.clientY<blatt.getBoundingClientRect().top)zu()};
+function ruhe() { blatt.inert = false; blatt.removeAttribute("style"); }
+function schiebe(y, ms) { blatt.style.animation = "none"; blatt.style.transition = ms ? "transform " + ms + "ms ease-out" : "none"; blatt.style.transform = "translateY(" + y + "px)"; blatt.style.setProperty("--dunkel", Math.max(0, 1 - y / blatt.offsetHeight)); }
+const ruhig = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+function zu() { clearTimeout(fahrUhr); if (!blatt.open || blatt.inert) return; blatt.inert = true; schiebe(blatt.offsetHeight, 220); clearTimeout(zuUhr); zuUhr = setTimeout(() => blatt.close(), ruhig() ? 0 : 220); }
+blatt.addEventListener("close", () => { clearTimeout(zuUhr); clearTimeout(fahrUhr); zug = null; ruhe(); });
+blatt.addEventListener("click", (e) => { if (e.target === blatt && e.clientY < blatt.getBoundingClientRect().top) zu(); });
+// Nach unten wischen schließt. Regler, Felder und der große Rollladen behalten ihre eigene Ziehbewegung.
+blatt.addEventListener("touchstart", (e) => { const t = e.touches[0]; zug = e.touches.length > 1 || blatt.inert || e.target.closest(".gross,.griff,select,input,textarea") || t.clientY < blatt.getBoundingClientRect().top ? null : { x: t.clientX, y: t.clientY, dy: 0, an: false, tempo: 0, zeit: e.timeStamp }; }, { passive: true });
+blatt.addEventListener("touchmove", (e) => {
+  if (!zug) return;
+  const t = e.touches[0], dy = t.clientY - zug.y, dx = Math.abs(t.clientX - zug.x);
+  if (!zug.an) { if (Math.abs(dy) < 4 && dx < 4) return; if (dy <= dx || blatt.scrollTop > 0 || !e.cancelable) { zug = null; return; } zug.an = true; }
+  e.preventDefault();
+  const y = Math.max(0, dy), ms = Math.max(1, e.timeStamp - zug.zeit); zug.tempo = (y - zug.dy) / ms; zug.dy = y; zug.zeit = e.timeStamp; schiebe(y, 0);
+}, { passive: false });
+function losgelassen(e) {
+  const g = zug; zug = null; if (!g || !g.an) return;
+  const schnell = e.type === "touchend" && e.timeStamp - g.zeit < 80 ? g.tempo : 0;
+  if (e.type === "touchend" && (schnell > .5 || g.dy > Math.min(160, blatt.offsetHeight * .3) && schnell > -.2)) zu(); else schiebe(0, 200);
+}
+blatt.addEventListener("touchend", losgelassen); blatt.addEventListener("touchcancel", losgelassen);
+
+// ---------- Kleines Menü an einem Knopf oder einer Kachel ----------
+// punkte: [Text, Symbol, Funktion, "gefahr"?] oder null als Trennlinie
+function menue(anker, punkte) {
+  const l = el("div", "punkte");
+  for (const x of punkte) {
+    if (!x) { l.append(el("hr")); continue; }
+    const b = knopf("", x[3] || "", () => { popup.close(); x[2](); }); b.append(el("span", "", x[0]), sym(x[1])); l.append(b);
+  }
+  popup.replaceChildren(l); popup.showModal();
+  const a = anker.getBoundingClientRect(), b = { width: popup.offsetWidth, height: popup.offsetHeight }, rand = 12, oben = a.bottom + 8 + b.height > innerHeight - rand ? Math.max(rand, a.top - 8 - b.height) : a.bottom + 8;
+  popup.style.top = oben + "px"; popup.style.left = Math.max(rand, Math.min(innerWidth - b.width - rand, a.left + a.width / 2 > innerWidth / 2 ? a.right - b.width : a.left)) + "px";
+  popup.focus();
+}
+popup.addEventListener("click", (e) => { if (e.target === popup) popup.close(); });
+
+// ---------- Felder in Blättern ----------
+const gruppe = (titel, ...z) => { const s = el("section", "gruppe"), l = el("div", "karte"); if (titel) s.append(el("h3", "", titel)); l.append(...z.filter(Boolean)); s.append(l); return s; };
+function zeile(name, feld) { const l = el("label", "zeile"); l.append(el("span", "", name), feld); if (name) feld.setAttribute("aria-label", name); return l; }
+function eingabe(wert, platz) { const i = el("input"); i.type = "text"; i.value = wert || ""; i.placeholder = platz || ""; i.autocomplete = "off"; i.maxLength = 200; i.enterKeyHint = "done"; i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); }; return i; }
+function auswahl(werte, wert) { const w = el("select"); for (const [v, t] of werte) { const o = el("option", "", t); o.value = v; w.append(o); } w.value = wert; if (w.selectedIndex < 0) w.selectedIndex = 0; return w; }
+function schalter(an, f) { const i = el("input", "schalter"); i.type = "checkbox"; i.setAttribute("role", "switch"); i.checked = !!an; if (f) i.onchange = () => f(i.checked); return i; }
+function symbolWahl(wert) {
+  const g = el("div", "symbole"); g.wert = wert; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Symbol");
+  for (const n of WAHLSYMBOLE) { const b = symKnopf(n, "Symbol " + n, n === wert ? "an" : "", () => { g.wert = n; for (const x of g.children) { x.classList.toggle("an", x === b); x.setAttribute("aria-pressed", x === b); } }); b.setAttribute("aria-pressed", n === wert); g.append(b); }
+  // Das gewählte Symbol in den sichtbaren Bereich holen
+  setTimeout(() => { const a = g.querySelector(".an"); if (a) g.scrollLeft = a.offsetLeft - g.offsetLeft - g.clientWidth / 2 + 25; }, 0);
+  return g;
+}
+const WAHLSYMBOLE = ["rollo", "garage", "auto", "tuer", "schloss", "klingel", "kamera", "ueberwachung", "lampe", "stehlampe", "haengelampe", "funkeln", "steckdose", "blitz", "bett", "sofa", "bad", "dusche", "wc", "kleider", "waesche", "kueche", "ofen", "essen", "tisch", "kind", "treppe", "haus", "baum", "pflanze", "tv", "musik", "film", "buch", "kaffee", "sonne", "morgen", "mond", "gehen", "weg", "thermo", "tropfen", "wind", "roboter", "werkzeug", "schild", "herz", "stern", "app"];
+
+// ---------- Mit dem Finger umsortieren ----------
+// Das gezogene Element bleibt im Dokument stehen, nur die anderen rücken. Sonst bricht iOS die Berührung ab.
+function sortierbar(box, wahl, griff, fertig) {
+  let d = null;
+  box.addEventListener("pointerdown", (e) => {
+    const x = e.target.closest(wahl); if (d || !x || x.parentNode !== box || !e.target.closest(griff) || e.target.closest(".eck")) return;
+    d = { x, id: e.pointerId, gx: e.clientX - x.offsetLeft, gy: e.clientY - x.offsetTop, sy: scrollY, um: false }; x.setPointerCapture(e.pointerId); x.classList.add("gezogen");
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const lege = () => { d.x.style.transform = "translate(" + (e.clientX - d.gx - d.x.offsetLeft) + "px," + (e.clientY - d.gy - d.x.offsetTop) + "px)"; };
+    lege();
+    const ziel = document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest(wahl)).find((n) => n && n !== d.x && n.parentNode === box);
+    if (!ziel || ziel === d.sperre) { if (!ziel) d.sperre = null; return; }
+    const k = [...box.querySelectorAll(":scope > " + wahl)], i = k.indexOf(d.x), j = k.indexOf(ziel);
+    if (j > i) for (const n of k.slice(i + 1, j + 1)) box.insertBefore(n, d.x); else { let nach = d.x; for (const n of k.slice(j, i)) { nach.after(n); nach = n; } }
+    d.um = true; d.sperre = ziel; lege();
+  });
+  const ende = (e) => { if (!d || e.pointerId !== d.id) return; const { x, um } = d; d = null; x.classList.remove("gezogen"); x.style.transform = ""; if (um) fertig([...box.querySelectorAll(":scope > " + wahl)].map((n) => n.dataset.k)); };
+  box.addEventListener("pointerup", ende); box.addEventListener("pointercancel", ende);
+}
 let letzteShelly = 0;
 async function anfrage(dienst, url, optionen) {
   const r = new Request(url);
@@ -270,7 +316,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "22"; 
+const VERSION = "23";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -317,17 +363,19 @@ const merker = (art, f) => new Promise((ok, nein) => {
   };
 });
 let offenBis = 0;
-const vergiss = () => { offenBis = 0; return merker("readwrite", (x) => x.delete("k")).catch(() => {}); };
+// Der Vermerk "zu" gilt sofort, auch wenn das Löschen im Speicher noch läuft.
+const vermerke = (zu) => { const t = lies(); if (t) schreib({ ...t, zu }); };
+const vergiss = () => { offenBis = 0; vermerke(true); return merker("readwrite", (x) => x.delete("k")).catch(() => {}); };
 async function merke() {
   if (!c || !c.sperren) return vergiss();
   const bis = c.sperren === "nie" ? Infinity : Date.now() + TAG;
   await merker("readwrite", (x) => x.put({ schluessel: haupt, bis }, "k"));
-  offenBis = bis;
+  vermerke(false); offenBis = bis;
 }
 async function oeffneGemerkt() {
   try {
     const m = await merker("readonly", (x) => x.get("k"));
-    if (!m) return false;
+    if (!m || lies().zu) return false;
     if (Date.now() >= m.bis) { await vergiss(); return false; }
     c = JSON.parse(dec.decode(await entschluessle(m.schluessel, lies().inhalt)));
     haupt = m.schluessel; rohKopie = null; offenBis = m.bis;
@@ -374,7 +422,8 @@ async function gesichtAnlegen() {
   const g = { id: b64(n.rawId), salz: b64(salz) };
   const k = (await ausPrf(n)) || (await gesichtFragen(g));
   if (!k) throw new Error("Dieses Gerät unterstützt das nicht.");
-  schreib({ ...lies(), gesicht: { ...g, ...(await verschluessle(k, rohKopie)) } });
+  const huelle = await verschluessle(k, rohKopie);
+  schreib({ ...lies(), gesicht: { ...g, ...huelle } });
 }
 async function gesichtFragen(g) {
   return ausPrf(await navigator.credentials.get({ publicKey: { challenge: zufall(32), allowCredentials: [{ type: "public-key", id: unb64(g.id) }], userVerification: "required", extensions: prf(unb64(g.salz)) } }));
@@ -387,11 +436,12 @@ async function oeffneMitGesicht() {
 
 // ---------- Seiten vor der App ----------
 
+const innenGesperrt = (j) => { for (const x of [".himmel", "main", "#leiste"]) document.querySelector(x).inert = j; };
 const wand = el("div"); wand.id = "wand"; document.body.append(wand);
 function seite(titel, text, ...teile) {
   const i = el("div", "innen"), f = el("p", "fehler"); f.setAttribute("role", "alert");
   i.append(el("h1", "", titel), el("p", "", text), ...teile, f);
-  wand.replaceChildren(i); wand.hidden = false; document.querySelector(".himmel").inert = document.querySelector("main").inert = true;
+  wand.replaceChildren(i); wand.hidden = false; innenGesperrt(true);
   return (t) => { f.textContent = t; };
 }
 function feld(name, art, extra) {
@@ -401,7 +451,6 @@ function feld(name, art, extra) {
 const codeFeld = (name) => feld(name, "password", { inputMode: "numeric", maxLength: 12 });
 // Knopf, der während der Arbeit gesperrt ist.
 function tuKnopf(text, art, f) { const b = knopf(text, art, async () => { b.disabled = true; try { await f(); } finally { b.disabled = false; } }); return b; }
-const reihe = (...k) => { const g = el("div", "akt"); g.append(...k); return g; };
 
 function seiteInstallieren() {
   const l = el("ol"); for (const t of ["Unten auf Teilen tippen (Quadrat mit Pfeil)", "„Zum Home-Bildschirm“ wählen", "Mit „Hinzufügen“ bestätigen", "Die App über das neue Symbol öffnen"]) l.append(el("li", "", t));
@@ -453,12 +502,12 @@ function seiteSprung(cfg) {
     seiteCode(cfg);
   })));
 }
+const codeFehler = (a, b) => !/^\d{6,12}$/.test(a) ? "Bitte 6 bis 12 Ziffern eingeben." : /^(\d)\1+$/.test(a) || "0123456789 9876543210".includes(a) ? "Dieser Code ist zu leicht zu erraten." : a !== b ? "Die beiden Codes sind verschieden." : "";
+async function neuerCode(code) { const salz = zufall(16), k = { salz: b64(salz), ...(await verschluessle(await ausCode(code, salz), rohKopie)) }; schreib({ ...lies(), code: k, falsch: 0, sperre: 0 }); }
 function seiteCode(cfg) {
   const [l1, a] = codeFeld("Neuer Code"), [l2, b] = codeFeld("Code wiederholen");
   const fehler = seite("App sperren", "Der Code schützt deinen Shelly-Schlüssel. Nimm mindestens 6 Ziffern und nicht den Code deines iPhones.", l1, l2, reihe(tuKnopf("Speichern", "haupt", async () => {
-    if (!/^\d{6,12}$/.test(a.value)) return fehler("Bitte 6 bis 12 Ziffern eingeben.");
-    if (/^(\d)\1+$/.test(a.value) || "0123456789 9876543210".includes(a.value)) return fehler("Dieser Code ist zu leicht zu erraten.");
-    if (a.value !== b.value) return fehler("Die beiden Codes sind verschieden.");
+    const grund = codeFehler(a.value, b.value); if (grund) return fehler(grund);
     await tresorAnlegen(a.value, cfg);
     if (window.PublicKeyCredential) seiteGesicht(); else start();
   })));
@@ -509,16 +558,19 @@ async function pruefeNeu() {
   if (gesperrt || frisch) ladeNeu();
 }
 
-// ---------- App ----------
+// ---------- Garagentor ----------
 
 // Das Tor hat keinen Sensor. Der Stand wird deshalb mitgezählt: Jeder Start wechselt zwischen zu und offen.
 // Handsender und Wandtaster bemerkt die App nicht, darum immer "vermutlich" und von Hand korrigierbar.
-const TOR_FAHRT = 30000; // 28 Sekunden Fahrt und etwas Reserve
+const torFahrt = (cfg) => ((cfg.heim && cfg.heim.fahrzeit) || 28) * 1000 + 2000; // Fahrzeit und etwas Reserve
 const torStand = (cfg) => cfg.tor || { offen: false, unklar: false, n: 0, zeit: 0 };
-async function speichere(cfg, schluessel) {
-  const inhalt = await verschluessle(schluessel, enc.encode(JSON.stringify(cfg))), t = lies();
-  if (t) schreib({ ...t, inhalt });
-  if (c === cfg) zeig();
+let kette = Promise.resolve();
+// Nacheinander speichern, damit nie ein älterer Stand einen neueren überschreibt.
+function speichere(cfg = c, schluessel = haupt) {
+  const lauf = kette.then(async () => { const inhalt = await verschluessle(schluessel, enc.encode(JSON.stringify(cfg))), t = lies(); if (t) schreib({ ...t, inhalt }); });
+  kette = lauf.catch(() => {});
+  if (c === cfg) male();
+  return lauf;
 }
 const merkeTor = (cfg, schluessel, tor) => { cfg.tor = tor; return speichere(cfg, schluessel); };
 async function starteTor(cfg) {
@@ -530,121 +582,595 @@ async function starteTor(cfg) {
   else if (!e.ok) await merkeTor(cfg, schluessel, { ...vorher, unklar: true, zeit: jetzt });
   else {
     // Ein zweiter Start während der Fahrt hält das Tor an oder kehrt es um.
-    const mittendrin = vorher.zeit && jetzt - vorher.zeit < TOR_FAHRT;
+    const mittendrin = vorher.zeit && jetzt - vorher.zeit < torFahrt(cfg);
     await merkeTor(cfg, schluessel, { offen: !vorher.offen, unklar: vorher.unklar || !!mittendrin, n: vorher.n + 1, zeit: jetzt });
   }
   return e;
 }
 function torAnsicht(cfg) {
   const t = torStand(cfg);
-  return { offen: t.offen, unklar: t.unklar, text: t.unklar ? "Stand unklar, bitte prüfen" : "Vermutlich " + (t.offen ? "offen" : "zu"), zaehler: "Bisher " + t.n + (t.n === 1 ? " Start" : " Starts") + " über diese App." };
+  return { offen: t.offen, unklar: t.unklar, text: t.unklar ? "Unklar, bitte prüfen" : "Vermutlich " + (t.offen ? "offen" : "zu"), zaehler: "Bisher " + t.n + (t.n === 1 ? " Start" : " Starts") + " über diese App." };
 }
 
+// ---------- Einrichtung des Zuhauses: Räume, Kacheln, Szenen ----------
+
+const kennung = () => b64(zufall(6)).replace(/[^a-z0-9]/gi, "x");
+const BEREICHE = { favoriten: "Favoriten", szenen: "Szenen", kameras: "Kameras und Klingel", raeume: "Räume" };
+const KATEGORIEN = { rollo: ["Rollläden", "rollo"], sicher: ["Sicherheit", "schild"], licht: ["Licht", "lampe"], klima: ["Klima", "thermo"], kamera: ["Kameras", "kamera"], andere: ["Weitere", "bereiche"] };
+const GRUENDE = [["", "Tageszeit"], ["schiefer", "Schiefer"], ["meer", "Meer"], ["wald", "Wald"], ["beere", "Beere"]];
+const raumSymbol = (n) => [[/schlaf|bett/i, "bett"], [/kind/i, "kind"], [/wc|toil/i, "wc"], [/bad|dusch/i, "bad"], [/kleid/i, "kleider"], [/hw|wasch|wirtschaft/i, "waesche"], [/küche/i, "kueche"], [/ess/i, "essen"], [/wohn/i, "sofa"], [/büro|arbeit/i, "tisch"], [/garage/i, "garage"], [/garten|terrasse|balkon/i, "baum"], [/flur|treppe/i, "treppe"], [/eingang/i, "tuer"]].reduce((x, [r, i]) => x || (r.test(n) && i), "") || "haus";
+const szene = (name, icon, p, x) => ({ id: kennung(), name, icon, ziele: Object.fromEntries(c.rollladen.map((g) => [g.id, p])), danach: "", start: true, frage: true, ...x });
+
+// Erster Start nach dem Umbau: aus der bisherigen Einrichtung ein Zuhause machen. Alte Angaben bleiben erhalten.
+function heimAnlegen(cfg) {
+  const h = { name: "Zuhause", etagen: ["Obergeschoss", "Erdgeschoss", "Außen"], raeume: [], geraete: {}, apps: [], shelly: [], szenen: [], folge: Object.keys(BEREICHE), aus: [], favoriten: [], breit: [], verlauf: { an: true, liste: [] }, grund: "", fahrzeit: 28, warten: 700 };
+  const raum = (name, etage) => { const r = { id: kennung(), name, etage, icon: raumSymbol(name) }; h.raeume.push(r); return r.id; };
+  cfg.rollladen.forEach((g, i) => { h.geraete[g.id] = { raum: raum(kurzName(g.name), i < 2 ? "Obergeschoss" : "Erdgeschoss") }; });
+  if (cfg.garage) h.geraete.garage = { raum: raum("Garage", "Außen") };
+  const sp = cfg.sprung || {}, app = (id, name, kat, icon, x, r) => { h.apps.push({ id, name, kat, ziel: "", an: "", aus: "", ...x }); h.geraete[id] = { raum: r || "", icon }; };
+  const eingang = sp.tuer || sp.klingel || sp.kameras ? raum("Eingang", "Außen") : "";
+  if (sp.tuer) app("tuer", "Haustür", "sicher", "schloss", { ziel: sp.tuer }, eingang);
+  app("nachtlicht", "Nachtlicht", "licht", "lampe", { an: "Nachtlicht an", aus: "Nachtlicht aus" });
+  if (sp.lichterkette) app("lichterkette", "Lichterkette", "licht", "funkeln", { ziel: sp.lichterkette });
+  if (sp.klingel) app("klingel", "Klingel", "kamera", "klingel", { ziel: sp.klingel }, eingang);
+  if (sp.kameras) app("kameras", "Kameras", "kamera", "ueberwachung", { ziel: sp.kameras }, eingang);
+  h.favoriten = [...(cfg.garage ? ["garage"] : []), ...h.apps.filter((a) => a.kat !== "kamera").map((a) => a.id), ...cfg.rollladen.map((g) => g.id)];
+  h.breit = cfg.garage ? ["garage"] : [];
+  if (cfg.rollladen.length) h.szenen = [szene("Guten Morgen", "morgen", 100), szene("Gute Nacht", "mond", 0)];
+  cfg.heim = h;
+}
+
+// ---------- Geräte, Zustand ----------
+
 let s = null, holt = false, naechste = 0, schnellBis = 0, garageLaeuft = false, wegSeit = 0, runde = 0;
-const melde = (text, fehler) => toast({ text, fehler: !!fehler });
-function zeig() {
-  zeichne({
-    version: VERSION, laedt: !s, stand: s ? "Stand " + uhrzeit(s.zeit) : "Lädt …", fehler: s && s.fehler[0] || "",
-    tor: c.garage ? torAnsicht(c) : null, garage: !!c.garage, garageOffline: !!(s && c.garage && s.online[c.garage.id] === false), riegel: false, tuer: "", tuerWarnung: false,
-    rollladen: c.rollladen.map((g) => {
-      const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined;
-      return { id: g.id, name: kurzName(g.name), pos: p === undefined ? null : p, text: s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" };
-    }),
-    menue: [...(c.rollladen.length > 1 ? [["Fenster anordnen", { a: "fenster" }]] : []), ["Wie oft entsperren?", { a: "dauer" }], ["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Nach Updates suchen", { a: "update" }], ["Neu einrichten", { a: "einrichten" }]],
-  });
+const auftrag = {}, sendet = new Set();
+const raumVon = (id) => c.heim.raeume.find((r) => r.id === id);
+function geraete() {
+  const h = c.heim, l = [];
+  const dazu = (k, art, name, kat, icon, x) => { const m = h.geraete[k] || {}; l.push({ k, art, name, kat, icon: m.icon || icon, raum: raumVon(m.raum) ? m.raum : "", an: false, ...x }); };
+  for (const g of c.rollladen) {
+    const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined, pos = p === undefined ? null : p;
+    dazu(g.id, "rollo", kurzName(g.name), "rollo", "rollo", { pos, an: pos > 0, faehrt: !!(s && s.faehrt[g.id]), text: sendet.has(g.id) ? "Wird gesendet …" : s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" });
+  }
+  if (c.garage) { const t = torAnsicht(c), weg = s && s.online[c.garage.id] === false; dazu("garage", "tor", h.garagenName || "Garagentor", "sicher", "garage", { an: t.offen || t.unklar, warn: t.unklar || t.offen, text: weg ? "Offline" : t.text }); }
+  for (const g of h.shelly) {
+    const k = g.id + ":" + g.art + ":" + g.kanal, w = (s && s.werte[k]) || {}, weg = s && s.online[g.id] === false;
+    const text = sendet.has(k) ? "Wird gesendet …" : !s ? "Lädt …" : weg ? "Offline" : g.art === "sensor" ? [w.temp !== undefined && String(w.temp).replace(".", ",") + " °C", w.feuchte !== undefined && w.feuchte + " % Feuchte"].filter(Boolean).join(", ") || "Kein Wert" : w.an === undefined ? "Unbekannt" : w.an ? "An" + (g.art === "licht" && w.hell !== undefined ? ", " + w.hell + " %" : "") + (w.watt ? ", " + Math.round(w.watt) + " W" : "") : "Aus";
+    dazu(k, g.art, g.name, g.art === "sensor" ? "klima" : g.kat || (g.art === "licht" ? "licht" : "andere"), g.art === "sensor" ? "thermo" : g.art === "licht" ? "lampe" : "steckdose", { roh: g, an: !weg && !!w.an, hell: w.hell, text });
+  }
+  for (const a of h.apps) dazu(a.id, "app", a.name, KATEGORIEN[a.kat] ? a.kat : "andere", "app", { roh: a, text: a.an ? "An oder aus" : "Öffnen" });
+  return l;
+}
+const geraet = (k) => geraete().find((g) => g.k === k);
+
+async function holeStand(cfg) {
+  const neu = await holeStatus(cfg);
+  neu.werte = {};
+  if (!neu.shellyOk) return neu;
+  try {
+    const ids = [...new Set(cfg.heim.shelly.map((g) => g.id))];
+    for (let i = 0; i < ids.length; i += 10) for (const d of (await shelly(cfg, "/v2/devices/api/get", { ids: ids.slice(i, i + 10), select: ["status"] })) || []) {
+      neu.online[d.id] = !!d.online;
+      for (const g of cfg.heim.shelly.filter((x) => x.id === d.id)) {
+        const st = d.status || {}, k = g.id + ":" + g.art + ":" + g.kanal, x = st[(g.art === "licht" ? "light:" : "switch:") + g.kanal];
+        neu.werte[k] = g.art === "sensor" ? { temp: st["temperature:" + g.kanal] && st["temperature:" + g.kanal].tC, feuchte: st["humidity:" + g.kanal] && st["humidity:" + g.kanal].rh } : x ? { an: !!x.output, hell: x.brightness, watt: x.apower } : {};
+      }
+    }
+  } catch (e) { neu.fehler.push(e.message); neu.werte = (s && s.werte) || {}; }
+  return neu;
 }
 async function hole() {
   if (holt || !c) return;
   holt = true;
   const meine = runde;
   try {
-    const neu = await holeStatus(c);
+    const neu = await holeStand(c);
     if (meine !== runde || !c) return;
-    if (!neu.shellyOk && s) { neu.pos = s.pos; neu.online = s.online; neu.zeit = s.zeit; }
-    s = neu; zeig();
+    if (!neu.shellyOk && s) { neu.pos = s.pos; neu.online = s.online; neu.zeit = s.zeit; neu.werte = s.werte; }
+    s = neu; male();
   } finally {
     holt = false;
     naechste = Date.now() + ((s && Object.keys(s.faehrt).length) || Date.now() < schnellBis ? 3000 : 20000);
   }
 }
 const bald = () => { schnellBis = Date.now() + 8000; naechste = Date.now() + 1500; };
-function springe(name) { if (name) location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(name); }
-function sperre() {
-  vergiss();
-  c = haupt = rohKopie = null; s = null; runde++; letzte = "";
-  if (blatt.open) blatt.close();
-  $("liste").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = "";
-  seiteSperre();
-  ladeNeu();
+
+// ---------- Aktionen ----------
+
+function merkVerlauf(titel, text, icon, f) {
+  const v = c && c.heim.verlauf; if (!v || !v.an) return;
+  v.liste = [{ z: Date.now(), titel, text, icon, f }, ...v.liste].filter((x) => Date.now() - x.z < 30 * TAG).slice(0, 300);
+  speichere().catch(() => {});
+}
+// ziele: [[Rollladen, Position]]. Ein neuer Befehl für denselben Rollladen ersetzt einen noch wartenden.
+async function fahreZiele(ziele, titel, text, icon) {
+  const cfg = c, meine = {}, fehler = [];
+  for (const [g] of ziele) { meine[g.id] = auftrag[g.id] = {}; sendet.add(g.id); }
+  male();
+  for (const [g, p] of ziele) {
+    if (auftrag[g.id] === meine[g.id] && c === cfg) fehler.push(...await fahre(cfg, [{ id: g.id, name: kurzName(g.name) }], p));
+    if (auftrag[g.id] === meine[g.id]) sendet.delete(g.id);
+  }
+  if (c !== cfg) return false;
+  melde(fehler.length ? fehler.join(" ") : titel + ": " + text, fehler.length);
+  merkVerlauf(titel, fehler.length ? "Nicht vollständig ausgeführt" : text, icon || "rollo", "rollo"); bald(); male();
+  return !fehler.length;
+}
+const zielText = (p) => p === "stop" ? "gestoppt" : p >= 100 ? "fährt ganz auf" : p <= 0 ? "fährt ganz zu" : "fährt auf " + p + " %";
+function fahreRollo(ids, p, titel) { const l = c.rollladen.filter((g) => ids.includes(g.id)); if (l.length) return fahreZiele(l.map((g) => [g, p]), titel || (l.length > 1 ? "Rollläden" : kurzName(l[0].name)), zielText(p)); }
+async function loeseTorAus() {
+  if (garageLaeuft) return;
+  garageLaeuft = true;
+  const cfg = c;
+  try { const e = await starteTor(cfg); if (c === cfg) { melde(e.text, !e.ok); merkVerlauf(geraet("garage").name, e.ok ? "ausgelöst, " + torAnsicht(cfg).text.toLowerCase() : e.unklar ? "Auslösen unklar" : "nicht ausgelöst", "garage", "sicher"); } } finally { garageLaeuft = false; }
+}
+function torAnzeige(offen) { if (garageLaeuft) return; merkeTor(c, haupt, { ...torStand(c), offen, unklar: false, zeit: 0 }).then(() => melde("Gemerkt: Das Tor ist " + (offen ? "offen." : "zu."))); }
+async function schalteGeraet(g, daten) {
+  if (sendet.has(g.k)) return;
+  const cfg = c; sendet.add(g.k); male();
+  try {
+    await shelly(cfg, "/v2/devices/api/set/" + (g.art === "licht" ? "light" : "switch"), { id: g.roh.id, channel: g.roh.kanal, ...daten });
+    if (c !== cfg) return;
+    if (s && s.werte[g.k]) s.werte[g.k] = { ...s.werte[g.k], an: daten.on, ...(daten.brightness ? { hell: daten.brightness } : {}) };
+    merkVerlauf(g.name, daten.on ? "eingeschaltet" + (daten.brightness ? ", " + daten.brightness + " %" : "") : "ausgeschaltet", g.icon, g.kat);
+  } catch (e) { melde(g.name + ": " + e.message, true); } finally { sendet.delete(g.k); if (c === cfg) { bald(); male(); } }
+}
+// Ziel ist der Name eines Kurzbefehls oder eine Adresse wie https://… oder app://
+const istAdresse = (t) => /^[a-z][a-z0-9+.-]*:/i.test(t);
+const erlaubt = (t) => !istAdresse(t) || (!/^(javascript|data|blob|file|vbscript|about|http|filesystem):/i.test(t) && /^[a-z][a-z0-9+.-]*:\S+$/i.test(t));
+function springe(ziel) { if (ziel && erlaubt(ziel)) location.href = istAdresse(ziel) ? ziel : "shortcuts://run-shortcut?name=" + encodeURIComponent(ziel); }
+function oeffneApp(g, ziel, text) { merkVerlauf(g.name, text || "geöffnet", g.icon, g.kat); springe(ziel); }
+function starteSzene(z) {
+  const los = async () => {
+    const l = c.rollladen.filter((g) => typeof z.ziele[g.id] === "number"), ok = l.length ? await fahreZiele(l.map((g) => [g, z.ziele[g.id]]), z.name, "ausgeführt", z.icon) : true;
+    const [k, was] = (z.danach || "").split("|"), g = k && c && geraet(k);
+    if (ok && g && g.roh) { const ziel = was ? g.roh[was] : g.roh.ziel, t = g.name + (was === "an" ? " an" : was === "aus" ? " aus" : " öffnen"); frage(z.name, "Die Rollläden sind unterwegs. Als Nächstes:", [[t, "haupt", () => oeffneApp(g, ziel, was === "an" ? "eingeschaltet" : was === "aus" ? "ausgeschaltet" : "")]]); }
+  };
+  if (!z.frage) return los();
+  const n = Object.values(z.ziele).filter((x) => typeof x === "number").length;
+  frage(z.name + "?", (n === 1 ? "Ein Rollladen bewegt" : n + " Rollläden bewegen") + " sich." + (c.garage ? " Garage und Haustür bleiben, wie sie sind." : ""), [["Starten", "haupt", los]]);
+}
+
+// Tipp auf das Symbol handelt sofort, Tipp auf den Namen zeigt die Bedienung. Das Tor fragt immer.
+function tippSymbol(g) {
+  if (g.art === "rollo") { if (sendet.has(g.k)) return; if (g.faehrt) return fahreRollo([g.k], "stop"); if (g.pos === null) return rolloBlatt(g.k); return fahreRollo([g.k], g.pos > 0 ? 0 : 100); }
+  if (g.art === "tor") return torBlatt();
+  if (g.art === "schalter" || g.art === "licht") return schalteGeraet(g, { on: !g.an });
+  tippInfo(g);
+}
+function tippInfo(g) {
+  if (g.art === "rollo") return rolloBlatt(g.k);
+  if (g.art === "tor") return torBlatt();
+  if (g.art === "app") return g.roh.an ? lichtBlatt(g) : oeffneApp(g, g.roh.ziel);
+  geraetBlatt(g);
+}
+
+// ---------- Bedienblätter ----------
+
+const einstKnopf = (k) => symKnopf("zahnrad", "Einstellungen für dieses Gerät", "rund einst", () => geraetEinstellen(k));
+function rolloBlatt(id, ids, titel) {
+  const alle = !!ids, r = alle ? null : geraet(id), bekannt = geraete().filter((g) => (alle ? ids.includes(g.k) : g.k === id) && g.pos !== null).map((g) => g.pos);
+  const start = bekannt.length ? Math.round(bekannt.reduce((x, y) => x + y, 0) / bekannt.length) : 50, wer = alle ? ids : [id];
+  const w = el("div", "gross"), f = el("div", "fenster"), o = el("output"), r2 = el("input"), h = el("p", "hinweis"), d = el("div", "drei");
+  const fahr = (p) => { zu(); fahreRollo(wer, p, titel); };
+  f.append(el("i")); w.append(f, r2);
+  r2.type = "range"; r2.min = 0; r2.max = 100; r2.step = 1; r2.value = start; r2.setAttribute("aria-label", "Position in Prozent");
+  const zeig = () => { stell(f, +r2.value); o.textContent = r2.value + " %"; }, ruht = () => { clearTimeout(fahrUhr); h.textContent = "Ziehen und loslassen"; };
+  // Kurz nach dem Loslassen fährt der Rollladen von selbst. Neu anfassen oder Schließen bricht das ab.
+  let bewegt = false, zieht = null;
+  const gleich = () => { ruht(); if (!bewegt) return; h.textContent = "Fährt gleich auf " + r2.value + " %"; fahrUhr = setTimeout(() => fahr(+r2.value), c.heim.warten || 700); };
+  r2.oninput = () => { bewegt = true; zeig(); ruht(); }; r2.onchange = gleich;
+  w.onpointerdown = (e) => { ruht(); zieht = { y: e.clientY, p: +r2.value }; w.setPointerCapture(e.pointerId); };
+  w.onpointermove = (e) => { if (!zieht) return; if (Math.abs(e.clientY - zieht.y) > 5) bewegt = true; const p = zieht.p - (e.clientY - zieht.y) / w.clientHeight * 100; r2.value = Math.round(Math.max(0, Math.min(100, p)) / 5) * 5; zeig(); };
+  w.onpointerup = () => { if (zieht) { zieht = null; gleich(); } }; w.onpointercancel = () => { zieht = null; bewegt = false; r2.value = start; zeig(); ruht(); };
+  d.append(knopf("Ganz auf", "", () => fahr(100)), knopf("Stopp", "", () => { ruht(); fahreRollo(wer, "stop", titel); }), knopf("Ganz zu", "", () => fahr(0)));
+  auf(alle ? titel : r.name, alle ? "Gilt für alle zusammen." : "Jetzt: " + r.text, ...(alle ? [] : [einstKnopf(id)]), w, o, h, reihe(d, knopf("Abbrechen", "leer", zu))); zeig(); ruht();
+}
+function torBlatt() {
+  const t = torAnsicht(c), ist = (o) => knopf("Nur Anzeige umstellen auf „" + (o ? "offen" : "zu") + "“", "", () => { zu(); torAnzeige(o); });
+  auf("Garagentor auslösen?", (t.unklar ? "Ob das Tor offen oder zu ist, ist gerade unklar. Bitte nachsehen." : "Das Tor ist vermutlich " + (t.offen ? "offen und müsste jetzt zufahren." : "zu und müsste jetzt auffahren.")) + " Ist die Einfahrt frei? " + t.zaehler, einstKnopf("garage"),
+    reihe(knopf("Auslösen", "gefahr", () => { zu(); loeseTorAus(); }), ...(t.unklar ? [ist(false), ist(true)] : [ist(!t.offen)]), knopf("Abbrechen", "leer", zu)));
+}
+function lichtBlatt(g) {
+  const los = (z, t) => () => { zu(); oeffneApp(g, z, t); };
+  auf(g.name, "Läuft über deinen Kurzbefehl. Ob es gerade an ist, sieht die App nicht.", einstKnopf(g.k), reihe(knopf("An", "haupt", los(g.roh.an, "eingeschaltet")), ...(g.roh.aus ? [knopf("Aus", "", los(g.roh.aus, "ausgeschaltet"))] : []), ...(g.roh.ziel ? [knopf("App öffnen", "", los(g.roh.ziel))] : []), knopf("Abbrechen", "leer", zu)));
+}
+function geraetBlatt(g) {
+  const teile = [einstKnopf(g.k)];
+  if (g.art === "licht" && g.hell !== undefined) teile.push(gruppe("", regler("Helligkeit", Math.max(1, g.hell), 1, (p) => { zu(); schalteGeraet(g, { on: true, brightness: p }); })));
+  teile.push(reihe(...(g.art === "sensor" ? [] : [knopf(g.an ? "Ausschalten" : "Einschalten", "haupt", () => { zu(); schalteGeraet(g, { on: !g.an }); })]), knopf("Schließen", "leer", zu)));
+  auf(g.name, "Jetzt: " + g.text, ...teile);
+}
+function regler(name, wert, min, f) {
+  const d = el("div", "regler"), l = el("label", "", name), o = el("span", "", wert + " %"), r = el("input"); r.type = "range"; r.min = min; r.max = 100; r.step = min ? 1 : 5; r.value = wert; r.setAttribute("aria-label", name);
+  r.oninput = () => { o.textContent = r.value + " %"; }; if (f) r.onchange = () => f(+r.value); l.append(o); d.append(l, r); d.wert = () => +r.value; return d;
+}
+
+// ---------- Kacheln ----------
+
+let sicht = { t: "start" }, tiefe = 0, bearbeiten = false, letzte = "", ausstehend = false, finger = 0, fingerZeit = 0, langUhr = 0, langWar = false;
+const scrolls = [];
+function kachel(g, art) {
+  const d = el("div", "kachel" + (g.an ? " farbig" : "") + (g.warn ? " warn" : "") + (art ? " " + art : "")); d.dataset.k = g.k; d.dataset.f = g.kat;
+  const i = el("button", "ikone"), kr = el("span", "kreis"), t = el("button", "info"); kr.append(sym(g.icon)); i.append(kr); t.append(el("b", "", g.name), el("small", "", g.text));
+  i.setAttribute("aria-label", g.name + (g.art === "rollo" ? g.faehrt ? " anhalten" : g.pos > 0 ? " schließen" : " öffnen" : g.art === "tor" ? " auslösen" : g.art === "app" || g.art === "sensor" ? " öffnen" : g.an ? " ausschalten" : " einschalten"));
+  i.onclick = () => tippSymbol(g); t.onclick = () => tippInfo(g); d.append(i, t);
+  if (art && g.art === "rollo") { const x = el("div", "tasten"); for (const [n, w, p] of [["hoch", "hoch", 100], ["stopp", "Stopp", "stop"], ["runter", "runter", 0]]) x.append(symKnopf(n, g.name + " " + w, "", () => fahreRollo([g.k], p))); d.append(x); }
+  if (art && g.art === "tor") { const x = el("div", "tasten"); x.append(knopf("Auslösen", "", torBlatt)); d.append(x); }
+  if (art && g.art === "app" && g.roh.an) { const x = el("div", "tasten"); x.append(knopf("An", "", () => oeffneApp(g, g.roh.an, "eingeschaltet")), ...(g.roh.aus ? [knopf("Aus", "", () => oeffneApp(g, g.roh.aus, "ausgeschaltet"))] : [])); d.append(x); }
+  return d;
+}
+const kacheln = (l, art) => { const d = el("div", "kacheln"); d.append(...l.map((g) => kachel(g, art ? (l.length === 1 ? "breit" : g.art === "rollo" ? "voll" : "") : c.heim.breit.includes(g.k) ? "breit" : ""))); return d; };
+function szenenKnopf(z) { const b = knopf("", "szene", () => starteSzene(z)), k = el("span", "kreis"); k.append(sym(z.icon)); b.append(k, el("span", "", z.name)); b.dataset.k = z.id; b.dataset.szene = 1; return b; }
+function teil(titel, inhalt, mehr) { const t = el("section", "teil"), h = el("header"), u = el("h2"); if (mehr) { const b = knopf(titel, "weiter", mehr); b.append(sym("vor")); u.append(b); } else u.textContent = titel; h.append(u); t.append(h, ...inhalt); return t; }
+
+function kachelMenue(anker, k) {
+  if (anker.dataset.szene) { const z = c.heim.szenen.find((x) => x.id === k); return menue(anker, [["Szene bearbeiten", "stift", () => szeneBlatt(z)], [z.start ? "Von Startseite entfernen" : "Auf Startseite zeigen", "haus", () => { z.start = !z.start; speichere(); }], ["Startansicht bearbeiten", "bereiche", bearbeite], null, ["Szene löschen", "muell", () => szeneWeg(z), "gefahr"]]); }
+  const g = geraet(k), h = c.heim, fav = h.favoriten.includes(k), breit = h.breit.includes(k); if (!g) return;
+  menue(anker, [["Bedienung zeigen", "auge", () => tippInfo(g)], [fav ? "Aus Favoriten entfernen" : "Zu Favoriten", "stern", () => { h.favoriten = fav ? h.favoriten.filter((x) => x !== k) : [...h.favoriten, k]; speichere(); }],
+    ...(fav && sicht.t === "start" ? [[breit ? "Kleine Kachel" : "Große Kachel", "groesse", () => groesse(k)], ["Startansicht bearbeiten", "bereiche", bearbeite]] : []), ...(g.raum && sicht.t !== "raum" ? [["Raum öffnen", raumVon(g.raum).icon, () => geh({ t: "raum", id: g.raum })]] : []), null, ["Einstellungen", "zahnrad", () => geraetEinstellen(k)]]);
+}
+const groesse = (k) => { const h = c.heim; h.breit = h.breit.includes(k) ? h.breit.filter((x) => x !== k) : [...h.breit, k]; speichere(); };
+function bearbeite() { if (sicht.t !== "start") return; bearbeiten = true; male(true); }
+
+// Langes Drücken öffnet das Menü der Kachel und unterdrückt den Tipp.
+document.addEventListener("pointerdown", (e) => {
+  finger = e.isPrimary ? 1 : finger + 1; fingerZeit = Date.now(); langWar = false; clearTimeout(langUhr);
+  const k = !bearbeiten && !blatt.open && !popup.open && e.target.closest("#sicht [data-k]"); if (!k || !c) return;
+  const x = e.clientX, y = e.clientY, weg = (m) => { if (m.type !== "pointermove" || Math.hypot(m.clientX - x, m.clientY - y) > 9) { clearTimeout(langUhr); for (const t of ["pointermove", "pointerup", "pointercancel"]) removeEventListener(t, weg, true); } };
+  for (const t of ["pointermove", "pointerup", "pointercancel"]) addEventListener(t, weg, true);
+  langUhr = setTimeout(() => { langWar = true; if (c && k.isConnected) kachelMenue(k, k.dataset.k); }, 480);
+}, true);
+for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { finger = Math.max(0, finger - 1); if (ausstehend) setTimeout(() => { if (!finger && ausstehend) male(); }, 80); }, true);
+document.addEventListener("click", (e) => { if (langWar) { langWar = false; e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input,textarea")) e.preventDefault(); });
+
+// ---------- Ansichten ----------
+
+function lage(l) {
+  const r = l.filter((g) => g.art === "rollo"), b = r.filter((g) => g.pos !== null), zuL = b.filter((g) => g.pos <= 1).length, f = r.filter((g) => g.faehrt);
+  if (!r.length) return ""; if (!b.length) return s ? "Positionen unbekannt" : "Lädt …";
+  if (f.length) return f.length === 1 ? f[0].name + " fährt" : f.length + " Rollläden fahren";
+  return zuL === r.length ? "Alle Rollläden sind zu" : b.filter((g) => g.pos >= 99).length === r.length ? "Alle Rollläden sind offen" : zuL ? zuL + " von " + r.length + " Rollläden zu" : "Kein Rollladen ganz zu";
+}
+const katText = { rollo: (l) => { const n = l.filter((g) => g.an).length; return !l.some((g) => g.pos !== null) ? "Unbekannt" : n ? n + " offen" : "Alle zu"; }, sicher: (l) => { const t = l.find((g) => g.art === "tor"); return t ? "Tor " + (torStand(c).unklar ? "unklar" : torStand(c).offen ? "offen" : "zu") : ""; }, licht: (l) => { const e = l.filter((g) => g.art !== "app"), n = e.filter((g) => g.an).length; return e.length ? n ? n + " an" : "Alle aus" : ""; }, klima: (l) => l[0].text.split(",").slice(0, 2).join(",") };
+function kopf(titel, unter, zurueck, ...kn) {
+  const d = el("div"), k = el("div", "kopf"), t = el("div"), n = el("nav");
+  if (zurueck) d.append(symKnopf("zurueck", "Zurück", "rund rueck", () => history.back()));
+  t.append(el("h1", "", titel)); if (unter) t.append(el("p", "", unter)); n.append(...kn); k.append(t, n); d.append(k); return d;
+}
+// Nach Etagen und Räumen gruppiert, Geräte ohne Raum am Ende
+function nachRaum(l, art) {
+  const teile = [], h = c.heim;
+  for (const e of h.etagen) {
+    const d = el("section", "teil"), r = h.raeume.filter((x) => x.etage === e && l.some((g) => g.raum === x.id)); if (!r.length) continue;
+    d.append(el("h2", "", e));
+    for (const x of r) { const u = el("h3"), b = knopf(x.name, "weiter", () => geh({ t: "raum", id: x.id })); b.append(sym("vor")); u.append(b); d.append(u, kacheln(l.filter((g) => g.raum === x.id), art)); }
+    teile.push(d);
+  }
+  const ohne = l.filter((g) => !g.raum); if (ohne.length) teile.push(teil(teile.length ? "Ohne Raum" : "Geräte", [kacheln(ohne, art)]));
+  return teile;
+}
+const plusMenue = (e) => menue(e.currentTarget, [["Szene hinzufügen", "zauber", szeneNeu], ["App oder Kurzbefehl", "app", () => appBlatt()], ["Shelly-Gerät suchen", "lupe", sucheGeraete], ["Raum hinzufügen", "haus", () => raumBlatt()]]);
+const mehrMenue = (e) => menue(e.currentTarget, [["Startansicht bearbeiten", "bereiche", bearbeite], ["Bereiche ordnen", "griff", bereicheBlatt], ["Aktualisieren", "neu", () => { naechste = 0; melde("Wird aktualisiert"); }], null, ...c.heim.etagen.flatMap((x) => c.heim.raeume.filter((r) => r.etage === x)).map((r) => [r.name, r.icon, () => geh({ t: "raum", id: r.id })]), null, ["Einstellungen", "zahnrad", () => geh({ t: "einst" })]]);
+const ANSICHT = {
+  start(l) {
+    const h = c.heim, aus = [];
+    if (!bearbeiten) {
+      const ch = el("div", "chips");
+      for (const [k, [name, icon]] of Object.entries(KATEGORIEN)) { const g = l.filter((x) => x.kat === k); if (!g.length) continue; const b = knopf("", "chip", () => geh({ t: "kat", id: k })), kr = el("span", "kreis"), t = el("span", "", name), u = katText[k] && katText[k](g); b.dataset.f = k; kr.append(sym(icon)); if (u) t.append(el("small", "", u)); b.append(kr, t); ch.append(b); }
+      aus.push(ch);
+    }
+    const eck = (box) => { if (!bearbeiten) return; box.classList.add("ordnen"); for (const x of box.children) { const k = x.dataset.k, sz = x.dataset.szene, halter = sz ? el("div", "szene") : x; if (sz) { halter.dataset.k = k; halter.append(...x.childNodes); x.replaceWith(halter); } halter.append(symKnopf("minus", (sz ? "Szene" : "Kachel") + " entfernen", "eck l", () => { if (sz) h.szenen.find((z) => z.id === k).start = false; else h.favoriten = h.favoriten.filter((y) => y !== k); speichere(); })); if (!sz) halter.append(symKnopf("groesse", "Größe ändern", "eck r", () => groesse(k))); } };
+    const bau = {
+      favoriten() { const f = h.favoriten.map((k) => l.find((g) => g.k === k)).filter(Boolean); if (!f.length) return null; const b = kacheln(f); eck(b); if (bearbeiten) sortierbar(b, ".kachel", ".kachel", (o) => { h.favoriten = [...o, ...h.favoriten.filter((k) => !o.includes(k))]; speichere(); }); return teil("Favoriten", [b]); },
+      szenen() { const z = h.szenen.filter((x) => x.start); if (!z.length) return null; const b = el("div", "kacheln"); b.append(...z.map(szenenKnopf)); eck(b); if (bearbeiten) sortierbar(b, ".szene", ".szene", (o) => { h.szenen.sort((x, y) => (o.indexOf(x.id) + 1 || 99) - (o.indexOf(y.id) + 1 || 99)); speichere(); }); return teil("Szenen", [b], bearbeiten ? null : () => geh({ t: "szenen" })); },
+      kameras() { const k = l.filter((g) => g.kat === "kamera"); return k.length && !bearbeiten ? teil(BEREICHE.kameras, [kacheln(k)]) : null; },
+      raeume() {
+        if (!h.raeume.length || bearbeiten) return null; const teile = [];
+        for (const e of h.etagen) { const r = h.raeume.filter((x) => x.etage === e); if (!r.length) continue; const d = el("div", "raeume"); for (const x of r) { const b = knopf("", "raum", () => geh({ t: "raum", id: x.id })), t = el("span"), g = l.filter((y) => y.raum === x.id), w = g.find((y) => y.art !== "app"); t.append(el("b", "", x.name), el("small", "", w ? w.text.replace("Vermutlich ", "") : g.length ? g.length + (g.length === 1 ? " Gerät" : " Geräte") : "Leer")); b.append(sym(x.icon), t); d.append(b); } teile.push(el("h3", "", e), d); }
+        return teil("Räume", teile, () => geh({ t: "raeume" }));
+      },
+    };
+    for (const k of h.folge) if (!h.aus.includes(k)) { const x = bau[k](); if (x) aus.push(x); }
+    return aus;
+  },
+  kat(l) {
+    const [name] = KATEGORIEN[sicht.id], g = l.filter((x) => x.kat === sicht.id), kn = sicht.id === "sicher" ? [symKnopf("verlauf", "Aktivität", "rund", () => reiter("aktiv"))] : [], aus = [kopf(name, katText[sicht.id] && g.length ? katText[sicht.id](g) : "", true, ...kn)];
+    if (sicht.id === "rollo" && g.length > 1) { const d = reihe(), x = el("div", "drei"), ids = g.map((y) => y.k); x.append(knopf("Alle auf", "", () => fahreRollo(ids, 100, "Alle Rollläden")), knopf("Stopp", "", () => fahreRollo(ids, "stop", "Alle Rollläden")), knopf("Alle zu", "", () => fahreRollo(ids, 0, "Alle Rollläden"))); d.append(x, knopf("Alle auf eine Position", "", () => rolloBlatt("", ids, "Alle Rollläden"))); d.style.marginBottom = "28px"; aus.push(d); }
+    const an = g.filter((y) => y.an && (y.art === "licht" || y.art === "schalter")); if (an.length > 1) { const d = reihe(knopf("Alle ausschalten", "", async () => { for (const y of an) await schalteGeraet(y, { on: false }); })); d.style.marginBottom = "28px"; aus.push(d); }
+    return [...aus, ...nachRaum(g, true)];
+  },
+  raum(l) {
+    const r = raumVon(sicht.id); if (!r) return ANSICHT.raeume(l);
+    const g = l.filter((x) => x.raum === r.id), aus = [kopf(r.name, r.etage, true, symKnopf("mehr", "Mehr", "rund", (e) => menue(e.currentTarget, [["Raum bearbeiten", "stift", () => raumBlatt(r)], ["App oder Kurzbefehl", "app", () => appBlatt(null, r.id)]])))];
+    for (const [k, [n]] of Object.entries(KATEGORIEN)) { const x = g.filter((y) => y.kat === k); if (x.length) aus.push(teil(n, [kacheln(x, true)])); }
+    const z = c.heim.szenen.filter((x) => g.some((y) => typeof x.ziele[y.k] === "number")); if (z.length) { const b = el("div", "kacheln"); b.append(...z.map(szenenKnopf)); aus.push(teil("Szenen", [b])); }
+    if (!g.length) aus.push(el("p", "leer-text", "Hier ist noch nichts. Ordne Geräte über ihre Einstellungen diesem Raum zu."));
+    return aus;
+  },
+  raeume() {
+    const h = c.heim, aus = [kopf("Räume", "Mit den Strichen rechts umsortieren", true, symKnopf("plus", "Raum hinzufügen", "rund", () => raumBlatt()))];
+    for (const e of h.etagen) {
+      const r = h.raeume.filter((x) => x.etage === e), g = gruppe(e, ...r.map((x) => listenZeile(x.name, "", x.icon, () => raumBlatt(x), x.id)), !r.length && el("p", "text", "Kein Raum")), k = g.querySelector(".karte");
+      const st = knopf("Etage bearbeiten", "zeile", () => etageBlatt(e)); st.style.color = "var(--leise)"; g.append(st);
+      sortierbar(k, ".zeile", ".griff", (o) => { h.raeume = [...h.raeume.filter((x) => x.etage !== e), ...o.map(raumVon)]; speichere(); }); aus.push(g);
+    }
+    aus.push(reihe(knopf("Etage hinzufügen", "", () => etageBlatt())));
+    return aus;
+  },
+  szenen() {
+    const z = c.heim.szenen, b = el("div", "kacheln"); b.append(...z.map(szenenKnopf));
+    return [kopf("Szenen", "Lange drücken zum Bearbeiten", true, symKnopf("plus", "Szene hinzufügen", "rund", szeneNeu)), z.length ? b : el("p", "leer-text", "Noch keine Szenen. Tippe auf Plus.")];
+  },
+  geraete(l) { const aus = [kopf("Geräte und Apps", "Antippen zum Einstellen", true, symKnopf("plus", "Hinzufügen", "rund", plusMenue))]; for (const [k, [n]] of Object.entries(KATEGORIEN)) { const g = l.filter((x) => x.kat === k); if (g.length) aus.push(gruppe(n, ...g.map((x) => infoZeile(x.name, x.raum ? raumVon(x.raum).name : "Kein Raum", x.icon, () => geraetEinstellen(x.k), "", k)))); } return aus; },
+  auto() {
+    const schritte = (...t) => { const o = el("ol"); o.append(...t.map((x) => el("li", "", x))); return o; };
+    return [kopf("Automation", "Läuft auch, wenn die App zu ist"),
+      gruppe("Nach Uhrzeit, Sonnenaufgang oder Sonnenuntergang", el("p", "text", "Das übernimmt der Shelly selbst. Er braucht dafür weder dein iPhone noch diese App."), schritte("Shelly-App öffnen und den Rollladen antippen", "Zeitplan wählen und einen neuen anlegen", "Uhrzeit oder Sonnenstand, Tage und Position einstellen"), infoZeile("Shelly-App öffnen", c.heim.shellyApp ? "" : "Kurzbefehl festlegen", "uhr", () => c.heim.shellyApp ? springe(c.heim.shellyApp) : textBlatt("Shelly-App", "Name des Kurzbefehls, der die Shelly-App öffnet, oder eine Adresse.", "", (t) => { c.heim.shellyApp = t; }, erlaubt), "", "rollo")),
+      gruppe("Wenn du ankommst, gehst oder einen NFC-Sticker berührst", el("p", "text", "Das übernimmt die App Kurzbefehle auf deinem iPhone."), schritte("Kurzbefehle öffnen und unten Automation wählen", "Auf Plus tippen, dann Ankommen, Verlassen oder NFC wählen", "Den gewünschten Kurzbefehl auswählen, zum Beispiel für dein Licht"), infoZeile("Kurzbefehle öffnen", "", "gehen", () => springe("shortcuts://"), "", "andere")),
+      gruppe("Mit einem Tipp", el("p", "text", "Szenen bewegen mehrere Rollläden zusammen. Du startest sie selbst."), infoZeile("Szenen", String(c.heim.szenen.length), "zauber", () => geh({ t: "szenen" }), "", "andere")),
+      el("p", "leer-text", "Eine Web-App darf im Hintergrund nichts ausführen. Apple Home braucht für Automationen deshalb eine Steuerzentrale, bei dir erledigen das Shelly und das iPhone.")];
+  },
+  aktiv() {
+    const v = c.heim.verlauf, tag = (z) => { const d = new Date(z), h = new Date(), g = new Date(Date.now() - TAG); return d.toDateString() === h.toDateString() ? "Heute" : d.toDateString() === g.toDateString() ? "Gestern" : d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); };
+    const aus = [kopf("Aktivität", v.an ? "Die letzten 30 Tage, nur über diese App" : "Ausgeschaltet", false, symKnopf("mehr", "Mehr", "rund", (e) => menue(e.currentTarget, [[v.an ? "Aufzeichnung ausschalten" : "Aufzeichnung einschalten", "verlauf", () => verlaufAn(!v.an)], ["Aktivität löschen", "muell", () => frage("Aktivität löschen?", "Die Liste wird von diesem Gerät gelöscht.", [["Löschen", "gefahr", () => { v.liste = []; speichere(); }]]), "gefahr"]])))];
+    if (!v.liste.length) aus.push(el("p", "leer-text", v.an ? "Noch nichts passiert. Sobald du etwas steuerst, steht es hier." : "Schalte die Aufzeichnung über die drei Punkte ein."));
+    let t = "", karte = [];
+    for (const x of v.liste) { if (tag(x.z) !== t) { if (karte.length) aus.push(gruppe(t, ...karte)); karte = []; t = tag(x.z); } karte.push(infoZeile(x.titel, uhrzeit(new Date(x.z)), x.icon, null, x.text, x.f)); }
+    if (karte.length) aus.push(gruppe(t, ...karte));
+    return aus;
+  },
+  einst() {
+    const h = c.heim, t = lies() || {}, DAUER = { "": "Jedes Mal", tag: "Einmal am Tag", nie: "Nie" };
+    return [kopf("Einstellungen", "", true),
+      gruppe("Zuhause", infoZeile("Name", h.name, "haus", () => textBlatt("Name des Zuhauses", "", h.name, (x) => { h.name = x || "Zuhause"; })), infoZeile("Räume und Etagen", String(h.raeume.length), "treppe", () => geh({ t: "raeume" })), infoZeile("Geräte und Apps", String(geraete().length), "bereiche", () => geh({ t: "geraete" })), infoZeile("Szenen", String(h.szenen.length), "zauber", () => geh({ t: "szenen" }))),
+      gruppe("Aussehen", infoZeile("Hintergrund", GRUENDE.find((x) => x[0] === (h.grund || ""))[1], "pinsel", () => wahlBlatt("Hintergrund", "", GRUENDE, h.grund || "", (w) => { h.grund = w; })), infoZeile("Bereiche ordnen", "", "griff", bereicheBlatt), c.rollladen.length > 1 && infoZeile("Fenster anordnen", "", "rollo", fensterBlatt)),
+      gruppe("Hinzufügen", infoZeile("Shelly-Gerät suchen", "", "lupe", sucheGeraete), infoZeile("App oder Kurzbefehl", "", "app", () => appBlatt())),
+      gruppe("Bedienung", c.rollladen.length && infoZeile("Start nach dem Loslassen", String((h.warten || 700) / 1000).replace(".", ",") + " s", "rollo", () => wahlBlatt("Start nach dem Loslassen", "So lange wartet der Rollladen, bevor er losfährt.", [[300, "0,3 Sekunden"], [500, "0,5 Sekunden"], [700, "0,7 Sekunden"], [1000, "1 Sekunde"], [2000, "2 Sekunden"]], h.warten || 700, (w) => { h.warten = +w; })), c.garage && infoZeile("Fahrzeit des Garagentors", (h.fahrzeit || 28) + " s", "garage", () => textBlatt("Fahrzeit des Garagentors", "In Sekunden. Löst du währenddessen noch einmal aus, zeigt die App „Unklar“.", String(h.fahrzeit || 28), (x) => { h.fahrzeit = +x; }, (x) => /^\d{1,3}$/.test(x) && +x >= 5 && +x <= 120)), schaltZeile("Aktivität aufzeichnen", h.verlauf.an, verlaufAn)),
+      gruppe("Sicherheit", infoZeile("Wie oft entsperren?", DAUER[c.sperren || ""], "uhr", dauerBlatt), window.PublicKeyCredential && schaltZeile("Face ID", !!t.gesicht, gesichtUm), infoZeile("Code ändern", "", "schluessel", codeBlatt), infoZeile("Jetzt sperren", "", "schloss", sperre)),
+      gruppe("Shelly", infoZeile("Server und Schlüssel", c.server.replace("https://", ""), "wind", zugangBlatt), infoZeile("Letzter Stand", s ? uhrzeit(s.zeit) : "Lädt …", "verlauf", () => { naechste = 0; melde("Wird aktualisiert"); })),
+      gruppe("App", infoZeile("Nach Updates suchen", "Version " + VERSION, "neu", sucheUpdate), infoZeile("Einrichtung sichern", "", "teilen", sichernBlatt), infoZeile("Einrichtung laden", "", "buch", ladenBlatt), infoZeile("Neu einrichten", "", "muell", () => frage("Neu einrichten?", "Schlüssel, Geräte, Räume, Szenen und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", allesWeg]]))),
+      el("p", "leer-text", "Symbole: Phosphor Icons, MIT-Lizenz")];
+  },
+};
+function infoZeile(name, wert, icon, f, unter, kat) {
+  const b = el(f ? "button" : "div", "zeile"), l = el("span", "mit"), t = el("span", "", name), w = el("span", "wert", wert || ""); if (kat) b.dataset.f = kat;
+  if (unter) t.append(el("small", "", unter)); if (kat) { const k = el("span", "kreis"); k.append(sym(icon)); l.append(k); } else l.append(sym(icon)); l.firstChild.style.flex = "none"; if (!kat) { l.firstChild.style.width = l.firstChild.style.height = "22px"; }
+  l.append(t); if (f) { b.onclick = f; w.append(sym("vor")); } b.append(l, w); return b;
+}
+function listenZeile(name, wert, icon, f, k) { const d = el("div", "zeile"), b = knopf("", "mit", f), g = el("span", "griff"); b.append(sym(icon), el("span", "", name)); b.style.cssText = "flex:1;min-height:44px;text-align:left"; b.firstChild.style.cssText = "width:24px;height:24px;flex:none"; g.append(sym("griff")); g.style.cssText = "touch-action:none;padding:12px"; g.firstChild.style.cssText = "width:20px;height:20px;opacity:.6"; d.dataset.k = k; d.append(b, g); return d; }
+function schaltZeile(name, an, f) { return zeile(name, schalter(an, f)); }
+
+// Zeichnet nur neu, wenn sich etwas geändert hat, und nie unter dem Finger weg.
+function male(sofort) {
+  if (!c || !c.heim) return;
+  if (!sofort && (document.querySelector(".gezogen") || (finger && Date.now() - fingerZeit < 4000))) { ausstehend = true; return; }
+  ausstehend = false;
+  const l = geraete(), h = c.heim, fehler = (s && s.fehler[0]) || "", stand = JSON.stringify([sicht, bearbeiten, h, l, fehler, c.sperren, c.server, c.tor, sicht.t === "einst" && [s && uhrzeit(s.zeit), !!(lies() || {}).gesicht]]);
+  if (stand === letzte) return;
+  letzte = stand;
+  const start = sicht.t === "start", tor = c.garage && torAnsicht(c);
+  document.body.dataset.grund = h.grund || ""; document.querySelector(".himmel").hidden = !start; $("sicht").classList.toggle("tief", !start);
+  $("hausName").textContent = h.name; $("stand").textContent = fehler || lage(l); $("stand").className = fehler ? "f" : "";
+  $("startKnoepfe").replaceChildren(...(bearbeiten ? [knopf("Fertig", "fertig", () => { bearbeiten = false; male(true); })] : [symKnopf("plus", "Hinzufügen", "rund", plusMenue), symKnopf("mehr", "Mehr", "rund", mehrMenue)]));
+  const f = $("fenster"), r = l.filter((g) => g.art === "rollo").slice(0, 4), PLATZ = [[40.5, 29], [64.3, 29], [40.5, 60], [64.3, 60]];
+  while (f.children.length > r.length) f.lastChild.remove();
+  r.forEach((g, n) => { let x = f.children[n]; if (!x) { x = el("button", "fenster"); x.append(el("i")); x.style.left = PLATZ[n][0] + "%"; x.style.top = PLATZ[n][1] + "%"; f.append(x); } x.onclick = () => rolloBlatt(g.k); x.setAttribute("aria-label", "Rollladen " + g.name + ", " + g.text); stell(x, g.pos); });
+  const ht = $("hausTor"); ht.hidden = !tor; if (tor) { ht.className = tor.unklar ? "unklar" : tor.offen ? "offen" : ""; ht.setAttribute("aria-label", "Garagentor, " + tor.text); if (!ht.firstChild) ht.append(sym("auto")); ht.onclick = torBlatt; }
+  const chips = document.querySelector(".chips"), quer = chips ? chips.scrollLeft : 0;
+  $("sicht").replaceChildren(...ANSICHT[sicht.t](l)); const neu = document.querySelector(".chips"); if (neu) neu.scrollLeft = quer;
+  const T = { start: ["Zuhause", "haus"], auto: ["Automation", "uhr"], aktiv: ["Aktivität", "verlauf"] }, wo = T[sicht.t] ? sicht.t : "start";
+  $("leiste").hidden = bearbeiten; $("leiste").replaceChildren(...Object.entries(T).map(([t, [n, i]]) => { const b = knopf("", "", () => reiter(t)); b.append(sym(i), el("span", "", n)); if (t === wo) b.setAttribute("aria-current", "page"); return b; }));
+}
+// Verlauf des Browsers mitführen, damit das Wischen vom linken Rand zurückgeht.
+function geh(ziel) { scrolls[tiefe] = scrollY; sicht = ziel; tiefe++; bearbeiten = false; history.pushState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); const m = $("sicht"); m.classList.add("vor"); setTimeout(() => m.classList.remove("vor"), 320); }
+function reiter(t) { if (sicht.t === t) return scrollTo({ top: 0, behavior: ruhig() ? "auto" : "smooth" }); sicht = { t }; tiefe = 0; bearbeiten = false; history.replaceState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); }
+addEventListener("popstate", (e) => { if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); });
+history.scrollRestoration = "manual";
+// ---------- Einstellungsblätter ----------
+
+const fertigReihe = (f, ...mehr) => reihe(knopf("Fertig", "haupt", f), ...mehr, knopf("Abbrechen", "leer", zu));
+const raumWerte = () => [["", "Kein Raum"], ...c.heim.raeume.map((r) => [r.id, r.name])];
+function textBlatt(titel, text, wert, f, pruefe) {
+  const i = eingabe(wert, titel); i.setAttribute("aria-label", titel);
+  auf(titel, text, gruppe("", zeile("", i)), fertigReihe(() => { const t = i.value.trim(); if (pruefe && !pruefe(t)) return melde2("Diese Eingabe passt nicht."); f(t); zu(); speichere(); }));
+}
+function wahlBlatt(titel, text, werte, wert, f) { auf(titel, text, reihe(...werte.map(([w, t]) => knopf(t, String(w) === String(wert) ? "haupt" : "", () => { zu(); f(w); speichere(); })), knopf("Abbrechen", "leer", zu))); }
+// Meldung im offenen Blatt, denn der Hinweis unten liegt dahinter.
+function melde2(t) { let p = blatt.querySelector(".meldung"); if (!p) { p = el("p", "meldung"); p.setAttribute("role", "alert"); blatt.querySelector(".akt:last-child").before(p); } p.textContent = t; p.scrollIntoView({ block: "nearest" }); }
+
+function geraetEinstellen(k) {
+  const g = geraet(k), h = c.heim; if (!g) return;
+  if (g.art === "app") return appBlatt(g.roh);
+  const name = eingabe(g.name, "Name"), icon = symbolWahl(g.icon), raum = auswahl(raumWerte(), g.raum), fav = schalter(h.favoriten.includes(k)), breit = schalter(h.breit.includes(k)), i = c.rollladen.findIndex((x) => x.id === k), n = Math.min(4, c.rollladen.length);
+  const platz = g.art === "rollo" && c.rollladen.length > 1 ? auswahl([...ORTE.slice(0, n).map((o, j) => [j, o]), ...(i >= n ? [[i, "Nicht im Bild"]] : [])], i) : null;
+  const kat = g.art === "schalter" ? auswahl(["licht", "andere", "klima", "sicher"].map((x) => [x, KATEGORIEN[x][0]]), g.kat) : null;
+  auf(g.name, "", gruppe("", zeile("Name", name), zeile("Raum", raum), kat && zeile("Kategorie", kat), platz && zeile("Fenster im Bild", platz)), gruppe("Startseite", zeile("In Favoriten", fav), zeile("Große Kachel", breit)), gruppe("Symbol", icon),
+    fertigReihe(() => {
+      const t = name.value.trim() || g.name;
+      if (g.art === "rollo") { c.rollladen[i].name = t; if (platz && +platz.value !== i) { const l = c.rollladen, j = +platz.value; [l[i], l[j]] = [l[j], l[i]]; } } else if (g.art === "tor") h.garagenName = t; else { g.roh.name = t; if (kat) g.roh.kat = kat.value; }
+      merkeGeraet(k, raum.value, icon.wert, fav.checked, breit.checked); zu(); speichere();
+    }, knopf("Aus der App entfernen", "", () => frage(g.name + " entfernen?", "Das Gerät selbst bleibt unverändert. Du kannst es über „Shelly-Gerät suchen“ wieder hinzufügen.", [["Entfernen", "gefahr", () => { entferne(k); speichere(); }]]))));
+}
+const ORTE = ["Oben links", "Oben rechts", "Unten links", "Unten rechts"];
+function merkeGeraet(k, raum, icon, fav, breit) {
+  const h = c.heim, setz = (l, an) => an ? l.includes(k) ? l : [...l, k] : l.filter((x) => x !== k);
+  h.geraete[k] = { raum, icon }; h.favoriten = setz(h.favoriten, fav); h.breit = setz(h.breit, breit);
+}
+function entferne(k) {
+  const h = c.heim;
+  c.rollladen = c.rollladen.filter((g) => g.id !== k); if (k === "garage") { c.garage = null; delete c.tor; }
+  h.apps = h.apps.filter((a) => a.id !== k); h.shelly = h.shelly.filter((g) => g.id + ":" + g.art + ":" + g.kanal !== k);
+  delete h.geraete[k]; h.favoriten = h.favoriten.filter((x) => x !== k); h.breit = h.breit.filter((x) => x !== k);
+  for (const z of h.szenen) { delete z.ziele[k]; if ((z.danach || "").split("|")[0] === k) z.danach = ""; }
+}
+
+function appBlatt(a, raumId) {
+  const h = c.heim, neu = !a, m = (a && h.geraete[a.id]) || {}, name = eingabe(a && a.name, "zum Beispiel Musik"), kat = auswahl(Object.entries(KATEGORIEN).filter(([k]) => k !== "rollo" && k !== "klima").map(([k, [t]]) => [k, t]), a ? a.kat : "andere"), raum = auswahl(raumWerte(), a ? m.raum : raumId || "");
+  const ziel = eingabe(a && a.ziel, "Kurzbefehl oder Adresse"), an = eingabe(a && a.an, "Kurzbefehl"), aus = eingabe(a && a.aus, "Kurzbefehl"), icon = symbolWahl(m.icon || "app"), fav = schalter(neu || h.favoriten.includes(a.id)), breit = schalter(a && h.breit.includes(a.id));
+  for (const x of [ziel, an, aus]) { x.autocapitalize = "off"; x.spellcheck = false; }
+  const pruefe = () => { const w = [ziel, an, aus].map((x) => x.value.trim()); if (!name.value.trim()) return melde2("Bitte einen Namen eingeben."); if (!w[0] && !w[1]) return melde2("Bitte eintragen, was geöffnet werden soll."); if (w[2] && !w[1]) return melde2("Zu „Ausschalten“ gehört auch „Einschalten“."); if (!w.every((x) => !x || erlaubt(x))) return melde2("Diese Adresse ist nicht erlaubt. Nimm https:// oder den Namen eines Kurzbefehls."); return w; };
+  auf(neu ? "App oder Kurzbefehl" : a.name, neu ? "Jede App lässt sich öffnen: In Kurzbefehle die Aktion „App öffnen“ anlegen und hier den genauen Namen des Kurzbefehls eintragen." : "",
+    gruppe("", zeile("Name", name), zeile("Raum", raum), zeile("Kategorie", kat)), gruppe("Antippen öffnet", zeile("Ziel", ziel)), gruppe("Oder zwei Tasten, zum Beispiel für Licht", zeile("Einschalten", an), zeile("Ausschalten", aus)),
+    reihe(knopf("Kurzbefehl anlegen", "", () => springe("shortcuts://create-shortcut")), knopf("Testen", "", () => { const w = pruefe(); if (w) springe(w[0] || w[1]); })), el("br"),
+    gruppe("Startseite", zeile("In Favoriten", fav), zeile("Große Kachel", breit)), gruppe("Symbol", icon),
+    fertigReihe(() => {
+      const w = pruefe(); if (!w) return;
+      if (neu) { a = { id: kennung() }; h.apps.push(a); }
+      Object.assign(a, { name: name.value.trim(), kat: kat.value, ziel: w[0], an: w[1], aus: w[2] }); merkeGeraet(a.id, raum.value, icon.wert, fav.checked, breit.checked); zu(); speichere(); melde(neu ? a.name + " hinzugefügt" : "Gespeichert");
+    }, ...(neu ? [] : [knopf("Löschen", "", () => frage(a.name + " löschen?", "Die App oder der Kurzbefehl selbst bleibt auf deinem iPhone.", [["Löschen", "gefahr", () => { entferne(a.id); speichere(); }]]))])));
+}
+
+// ---------- Szenen ----------
+function szeneNeu() {
+  const v = [["Guten Morgen", "morgen", 100], ["Gute Nacht", "mond", 0], ["Sonnenschutz", "sonne", 40], ["Ich gehe", "weg", 0], ["Ich bin da", "gehen", 100], ["Filmabend", "film", 0]].filter(([n]) => !c.heim.szenen.some((z) => z.name === n));
+  auf("Neue Szene", "Mehrere Rollläden mit einem Tipp in die gewünschte Position bringen.", gruppe("Vorschläge", ...v.map(([n, i, p]) => infoZeile(n, "", i, () => szeneBlatt(szene(n, i, p), true)))), reihe(knopf("Eigene Szene", "haupt", () => szeneBlatt({ ...szene("", "zauber", 100), ziele: {} }, true)), knopf("Abbrechen", "leer", zu)));
+}
+function szeneBlatt(z, neu) {
+  const name = eingabe(z.name, "Name der Szene"), icon = symbolWahl(z.icon), start = schalter(z.start), fragen = schalter(z.frage), felder = c.rollladen.map((g) => {
+    const p = z.ziele[g.id], dabei = schalter(typeof p === "number"), r = regler("Position", typeof p === "number" ? p : 100, 0), d = el("div"); r.hidden = !dabei.checked; dabei.onchange = () => { r.hidden = !dabei.checked; }; d.append(zeile(kurzName(g.name), dabei), r); return { id: g.id, dabei, r, d };
+  });
+  const danach = auswahl([["", "Nichts"], ...c.heim.apps.flatMap((a) => a.an ? [[a.id + "|an", a.name + " an"], ...(a.aus ? [[a.id + "|aus", a.name + " aus"]] : [])] : [[a.id, a.name]])], z.danach);
+  const stand = () => ({ ...z, name: name.value.trim(), icon: icon.wert, start: start.checked, frage: fragen.checked, danach: danach.value, ziele: Object.fromEntries(felder.filter((f) => f.dabei.checked).map((f) => [f.id, f.r.wert()])) });
+  const pruefe = () => { const n = stand(); if (!n.name) return melde2("Bitte einen Namen eingeben."); if (!Object.keys(n.ziele).length && !n.danach) return melde2("Bitte mindestens einen Rollladen auswählen."); return n; };
+  auf(neu ? "Neue Szene" : "Szene bearbeiten", "", gruppe("", zeile("Name", name)), gruppe("Rollläden", ...felder.map((f) => f.d)), gruppe("Danach anbieten", zeile("App", danach)), gruppe("", zeile("Auf Startseite", start), zeile("Vorher nachfragen", fragen)), gruppe("Symbol", icon),
+    fertigReihe(() => { const n = pruefe(); if (!n) return; const l = c.heim.szenen, i = l.findIndex((x) => x.id === z.id); if (i < 0) l.push(n); else l[i] = n; zu(); speichere(); melde("Szene gespeichert"); },
+      knopf("Testen", "", () => { const n = pruefe(); if (n) fahreZiele(c.rollladen.filter((g) => typeof n.ziele[g.id] === "number").map((g) => [g, n.ziele[g.id]]), n.name, "getestet", n.icon); }), ...(neu ? [] : [knopf("Szene löschen", "", () => szeneWeg(z))])));
+}
+const szeneWeg = (z) => frage(z.name + " löschen?", "Die Rollläden bleiben, wie sie sind.", [["Löschen", "gefahr", () => { c.heim.szenen = c.heim.szenen.filter((x) => x.id !== z.id); speichere(); }]]);
+
+// ---------- Räume, Etagen, Bereiche ----------
+function raumBlatt(r) {
+  const neu = !r, h = c.heim, name = eingabe(r && r.name, "zum Beispiel Küche"), etage = auswahl([...h.etagen.map((e) => [e, e]), ["+", "Neue Etage …"]], r ? r.etage : h.etagen[0]), neueE = eingabe("", "Name der Etage"), zeileE = zeile("Neue Etage", neueE), icon = symbolWahl(r ? r.icon : "haus");
+  const zeig = () => { zeileE.hidden = etage.value !== "+"; }; etage.onchange = zeig; zeig();
+  auf(neu ? "Neuer Raum" : r.name, "", gruppe("", zeile("Name", name), zeile("Etage", etage), zeileE), gruppe("Symbol", icon), fertigReihe(() => {
+    const n = name.value.trim(), e = etage.value === "+" ? neueE.value.trim() : etage.value; if (!n || !e) return melde2("Bitte Name und Etage angeben.");
+    if (!h.etagen.includes(e)) h.etagen.push(e);
+    if (neu) h.raeume.push({ id: kennung(), name: n, etage: e, icon: icon.wert === "haus" ? raumSymbol(n) : icon.wert }); else Object.assign(r, { name: n, etage: e, icon: icon.wert });
+    zu(); speichere();
+  }, ...(neu ? [] : [knopf("Raum löschen", "", () => frage(r.name + " löschen?", "Die Geräte bleiben und haben dann keinen Raum.", [["Löschen", "gefahr", () => { const weg = sicht.t === "raum"; h.raeume = h.raeume.filter((x) => x.id !== r.id); speichere(); if (weg) history.back(); }]]))])));
+}
+function etageBlatt(e) {
+  const h = c.heim, i = eingabe(e, "zum Beispiel Keller"), n = h.etagen.indexOf(e), ruecke = (d) => () => { const l = h.etagen; [l[n], l[n + d]] = [l[n + d], l[n]]; zu(); speichere(); };
+  auf(e ? "Etage bearbeiten" : "Neue Etage", "", gruppe("", zeile("Name", i)), fertigReihe(() => {
+    const t = i.value.trim(); if (!t || (t !== e && h.etagen.includes(t))) return melde2(t ? "Diese Etage gibt es schon." : "Bitte einen Namen eingeben.");
+    if (e) { h.etagen[n] = t; for (const r of h.raeume) if (r.etage === e) r.etage = t; } else h.etagen.push(t); zu(); speichere();
+  }, ...(e && n > 0 ? [knopf("Nach oben", "", ruecke(-1))] : []), ...(e && n < h.etagen.length - 1 ? [knopf("Nach unten", "", ruecke(1))] : []), ...(e && !h.raeume.some((r) => r.etage === e) && h.etagen.length > 1 ? [knopf("Etage löschen", "", () => { h.etagen = h.etagen.filter((x) => x !== e); zu(); speichere(); })] : [])));
+}
+function bereicheBlatt() {
+  const h = c.heim, k = gruppe("", ...h.folge.map((b) => { const z = listenZeile(BEREICHE[b], "", { favoriten: "stern", szenen: "zauber", kameras: "kamera", raeume: "haus" }[b], () => {}, b), x = schalter(!h.aus.includes(b), (an) => { h.aus = an ? h.aus.filter((y) => y !== b) : [...h.aus, b]; speichere(); }); x.setAttribute("aria-label", BEREICHE[b] + " zeigen"); z.insertBefore(x, z.lastChild); return z; }));
+  auf("Bereiche ordnen", "An den Strichen ziehen. Ausgeschaltete Bereiche verschwinden von der Startseite.", k, reihe(knopf("Fertig", "haupt", zu)));
+  sortierbar(k.querySelector(".karte"), ".zeile", ".griff", (o) => { h.folge = o; speichere(); });
 }
 // Welcher Rollladen zu welchem Fenster im Bild gehört. Doppelte Auswahl tauscht die beiden Plätze.
-function fensterBlatt(cfg) {
-  const orte = ["Oben links", "Oben rechts", "Unten links", "Unten rechts"].slice(0, cfg.rollladen.length), wahl = orte.map((o, i) => cfg.rollladen[i].id), g = el("div", "akt"), felder = [];
-  orte.forEach((o, i) => {
-    const l = el("label", "", o), w = el("select");
-    for (const x of cfg.rollladen) { const e = el("option", "", kurzName(x.name)); e.value = x.id; w.append(e); }
-    w.value = wahl[i];
-    w.onchange = () => { const j = wahl.indexOf(w.value); if (j >= 0) { wahl[j] = wahl[i]; felder[j].value = wahl[j]; } wahl[i] = w.value; };
-    felder.push(w); l.append(w); g.append(l);
-  });
-  g.append(knopf("Speichern", "haupt", () => {
-    zu();
-    const rest = cfg.rollladen.filter((x) => !wahl.includes(x.id));
-    cfg.rollladen = [...wahl.map((id) => cfg.rollladen.find((x) => x.id === id)), ...rest];
-    speichere(cfg, haupt).then(() => melde("Fenster gespeichert."), () => melde("Das ließ sich nicht speichern.", true));
-  }), knopf("Abbrechen", "leer", zu));
-  auf("Fenster anordnen", "Welcher Rollladen gehört zu welchem Fenster im Bild?", g);
+function fensterBlatt() {
+  const orte = ORTE.slice(0, c.rollladen.length), wahl = orte.map((o, i) => c.rollladen[i].id), felder = [];
+  const g = gruppe("", ...orte.map((o, i) => { const w = auswahl(c.rollladen.map((x) => [x.id, kurzName(x.name)]), wahl[i]); w.onchange = () => { const j = wahl.indexOf(w.value); if (j >= 0) { wahl[j] = wahl[i]; felder[j].value = wahl[j]; } wahl[i] = w.value; }; felder.push(w); return zeile(o, w); }));
+  auf("Fenster anordnen", "Welcher Rollladen gehört zu welchem Fenster im Bild?", g, fertigReihe(() => { zu(); c.rollladen = [...wahl.map((id) => c.rollladen.find((x) => x.id === id)), ...c.rollladen.filter((x) => !wahl.includes(x.id))]; speichere(); melde("Fenster gespeichert"); }));
 }
-async function tu(b) {
-  if (!c) return;
-  const cfg = c;
-  if (b.a === "neu") naechste = 0;
-  else if (b.a === "dauer") {
-    const wahl = [["Jedes Mal, nach 2 Minuten Pause", ""], ["Einmal am Tag", "tag"], ["Nie", "nie"]];
-    frage("Wie oft entsperren?", "Bei „Nie“ kann jeder die App bedienen, der dein entsperrtes iPhone in der Hand hat. Das Garagentor fragt trotzdem immer nach.", wahl.map(([t, w]) => [t + ((cfg.sperren || "") === w ? " (jetzt)" : ""), (cfg.sperren || "") === w ? "haupt" : "", { a: "dauerSetzen", w }]));
-  } else if (b.a === "dauerSetzen") {
-    const vorher = cfg.sperren;
-    try { cfg.sperren = b.w; await merke(); await speichere(cfg, haupt); melde(b.w === "nie" ? "Die App bleibt offen." : b.w ? "Die App fragt einmal am Tag." : "Die App fragt wieder jedes Mal."); } catch (e) { cfg.sperren = vorher; await vergiss(); melde("Das ließ sich nicht einstellen.", true); }
-  }
-  else if (b.a === "garage") {
-    if (garageLaeuft) return;
-    garageLaeuft = true;
-    try { const e = await starteTor(cfg); melde(e.text, !e.ok); } finally { garageLaeuft = false; }
-  } else if (b.a === "rollladen" || b.a === "nacht") {
-    const alle = b.a === "nacht" || b.id === "alle", g = alle ? cfg.rollladen : cfg.rollladen.filter((x) => x.id === b.id);
-    const ziel = b.a === "nacht" ? 0 : b.p === "stop" ? "stop" : prozent(b.p);
-    if (!g.length || ziel === null) return;
-    const fehler = await fahre(cfg, g, ziel);
-    melde(fehler.length ? fehler.join(" ") : b.a === "nacht" ? "Gute Nacht! Garage und Haustür prüfst du bitte selbst." : (alle ? "Alle Rollläden" : kurzName(g[0].name)) + (ziel === "stop" ? ": gestoppt" : ": fährt auf " + ziel + " %"), fehler.length);
-    bald();
-  } else if (b.a === "torstand") {
-    if (garageLaeuft) return;
-    await merkeTor(cfg, haupt, { ...torStand(cfg), offen: !!b.offen, unklar: false, zeit: 0 });
-    melde("Gemerkt: Das Tor ist " + (b.offen ? "offen." : "zu."));
-  } else if (b.a === "app") springe(/^Nachtlicht (an|aus)$/.test(b.n) ? b.n : cfg.sprung[b.n]);
-  else if (b.a === "tuer") springe(cfg.sprung.tuer);
-  else if (b.a === "fenster") fensterBlatt(cfg);
-  else if (b.a === "update") {
-    if (!(await sucheNeu())) return melde("Version " + VERSION + " ist aktuell.");
-    sessionStorage.removeItem("zuhause.neu"); sperre();
-  } else if (b.a === "sperren") sperre();
-  else if (b.a === "gesicht") {
-    const t = lies();
-    if (t.gesicht) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else if (!rohKopie) melde("Bitte erst „Jetzt sperren“ und mit dem Code öffnen.", true); else { try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); } }
-    if (c) zeig();
-  } else if (b.a === "einrichten") frage("Neu einrichten?", "Schlüssel, Geräte und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", { a: "loeschen" }]]);
-  else if (b.a === "loeschen") { localStorage.removeItem(TRESOR); await vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; seiteEinrichten(); }
-}
-schlange.push = (b) => { tu(b).catch((e) => melde(e.message, true)); };
+function verlaufAn(an) { const v = c.heim.verlauf, f = () => { v.an = an; if (!an) v.liste = []; speichere(); }; if (an || !v.liste.length) return f(); frage("Aufzeichnung ausschalten?", "Die bisherige Aktivität wird gelöscht.", [["Ausschalten und löschen", "gefahr", f]]); letzte = ""; }
 
-function start() {
-  wand.hidden = true; wand.replaceChildren(); document.querySelector(".himmel").inert = document.querySelector("main").inert = false;
-  $("tuer").hidden = !c.sprung.tuer; $("kette").hidden = !c.sprung.lichterkette;
-  let sichtbar = 0;
-  document.querySelectorAll("[data-app]").forEach((b) => { const n = c.sprung[b.dataset.app]; b.hidden = !n; b.lastChild.textContent = n || ""; if (n) sichtbar++; });
-  $("sprung").hidden = !sichtbar;
-  naechste = 0; zeig();
+// ---------- Neue Shelly-Geräte ----------
+async function sucheGeraete() {
+  const cfg = c; melde("Suche Geräte …");
+  let alle, namen = {}; const neu = [];
+  try { alle = await shellyAlle(cfg); } catch (e) { return melde(e.message, true); }
+  if (c !== cfg) return;
+  const kennt = (id, art, n) => cfg.heim.shelly.some((g) => g.id === id && g.art === art && g.kanal === n) || (art !== "licht" && art !== "sensor" && n === 0 && cfg.garage && cfg.garage.id === id) || (art === "rollo" && cfg.rollladen.some((g) => g.id === id));
+  for (const [id, d] of Object.entries(alle)) for (const k of Object.keys(d || {})) {
+    const m = k.match(/^(cover|switch|light|temperature|humidity):(\d+)$/); if (!m) continue;
+    const n = +m[2], art = { cover: "rollo", switch: "schalter", light: "licht" }[m[1]] || "sensor";
+    if ((art === "rollo" && n) || kennt(id, art, n) || (art === "schalter" && kennt(id, "schalter", n)) || neu.some((x) => x.id === id && x.art === art && x.kanal === n)) continue;
+    neu.push({ id, art, kanal: n });
+  }
+  if (!neu.length) return melde("Keine neuen Geräte gefunden.");
+  const ids = [...new Set(neu.map((x) => x.id))];
+  for (let i = 0; i < ids.length; i += 10) try { for (const d of (await shelly(cfg, "/v2/devices/api/get", { ids: ids.slice(i, i + 10), select: ["settings"] })) || []) { const g = d.settings || {}; namen[d.id] = (g.sys && g.sys.device && g.sys.device.name) || g.name || ""; } } catch (e) { /* Namen sind nur eine Hilfe. */ }
+  if (c !== cfg) return;
+  const ART = { rollo: "Rollladen", schalter: "Schalter", licht: "Licht", sensor: "Sensor" }, felder = neu.map((g) => {
+    const name = eingabe(namen[g.id] || "", ART[g.art]), w = auswahl([["", "Nicht verwenden"], ...(g.art === "schalter" ? [["schalter", "Schalter"], ["lampe", "Licht"], ...(cfg.garage || g.kanal ? [] : [["garage", "Garagentor"]])] : [[g.art, ART[g.art]]])], g.art === "schalter" ? "" : g.art), raum = auswahl(raumWerte(), "");
+    return { g, name, w, raum, d: gruppe(ART[g.art] + ", ID " + g.id + (g.kanal ? ", Kanal " + (g.kanal + 1) : ""), zeile("Name", name), zeile("Verwenden als", w), zeile("Raum", raum)) };
+  });
+  auf("Neue Geräte", "Nimm für ein Tor nie „Schalter“, sonst bleibt der Kontakt geschlossen.", ...felder.map((f) => f.d), fertigReihe(() => {
+    if (felder.filter((f) => f.w.value === "garage").length > 1) return melde2("Bitte nur ein Garagentor wählen.");
+    let n = 0;
+    for (const { g, name, w, raum } of felder) {
+      const art = w.value, t = name.value.trim() || ART[g.art]; if (!art) continue; n++;
+      let k = g.id;
+      if (art === "rollo") cfg.rollladen.push({ id: g.id, name: t }); else if (art === "garage") { cfg.garage = { id: g.id, name: "Garage" }; cfg.heim.garagenName = t; delete cfg.tor; k = "garage"; } else { cfg.heim.shelly.push({ id: g.id, art: g.art, kanal: g.kanal, name: t, ...(art === "lampe" ? { kat: "licht" } : {}) }); k = g.id + ":" + g.art + ":" + g.kanal; }
+      cfg.heim.geraete[k] = { raum: raum.value, icon: "" }; cfg.heim.favoriten.push(k); if (art === "garage") cfg.heim.breit.push(k);
+    }
+    zu(); if (n) { speichere(); naechste = 0; melde(n === 1 ? "Ein Gerät hinzugefügt" : n + " Geräte hinzugefügt"); }
+  }));
 }
+
+// ---------- Sicherheit und Zugang ----------
+function dauerBlatt() {
+  const setze = async (w) => { const vorher = c.sperren; try { c.sperren = w; await merke(); await speichere(); melde(w === "nie" ? "Die App bleibt offen." : w ? "Die App fragt einmal am Tag." : "Die App fragt wieder jedes Mal."); } catch (e) { c.sperren = vorher; await vergiss(); male(); melde("Das ließ sich nicht einstellen.", true); } };
+  frage("Wie oft entsperren?", "Bei „Nie“ kann jeder die App bedienen, der dein entsperrtes iPhone in der Hand hat. Das Garagentor fragt trotzdem immer nach.", [["Jedes Mal, nach 2 Minuten Pause", ""], ["Einmal am Tag", "tag"], ["Nie", "nie"]].map(([t, w]) => [t, (c.sperren || "") === w ? "haupt" : "", () => setze(w)]));
+}
+const erstEntsperren = () => { frage("Bitte einmal neu entsperren", "Dafür braucht die App deinen Code oder Face ID.", [["Jetzt sperren", "haupt", sperre]]); letzte = ""; male(true); };
+async function gesichtUm(an) {
+  const t = lies();
+  if (!an) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else if (!rohKopie) return erstEntsperren(); else try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); }
+  letzte = ""; male(true);
+}
+const passwort = (platz, ziffern) => { const i = eingabe("", platz); i.type = "password"; if (ziffern) { i.inputMode = "numeric"; i.maxLength = 12; } return i; };
+function codeBlatt() {
+  if (!rohKopie) return erstEntsperren();
+  const a = passwort("6 bis 12 Ziffern", true), b = passwort("wiederholen", true);
+  auf("Code ändern", "Nimm nicht den Code deines iPhones.", gruppe("", zeile("Neuer Code", a), zeile("Noch einmal", b)), fertigReihe(async () => { const g = codeFehler(a.value, b.value); if (g) return melde2(g); await neuerCode(a.value); zu(); melde("Der neue Code gilt ab sofort."); }));
+}
+function zugangBlatt() {
+  const sv = eingabe(c.server.replace("https://", "")), key = passwort("Neuer Schlüssel"), cfg = c; sv.autocapitalize = "off"; sv.spellcheck = false;
+  auf("Server und Schlüssel", "Nötig, wenn du dein Shelly-Passwort geändert hast. Beides steht in der Shelly-App unter Autorisierungs-Cloud-Schlüssel.", gruppe("", zeile("Server", sv), zeile("Cloud-Schlüssel", key)), fertigReihe(async () => {
+    const server = pruefeServer(sv.value.trim()); if (!server) return melde2("Die Adresse muss auf .shelly.cloud enden."); if (!key.value.trim()) return melde2("Bitte den Cloud-Schlüssel einfügen.");
+    melde2("Wird geprüft …");
+    try { await shellyAlle({ server, shellyKey: key.value.trim() }); } catch (e) { return blatt.open && melde2(e.message); }
+    if (c !== cfg || !blatt.open) return; cfg.server = server; cfg.shellyKey = key.value.trim(); zu(); naechste = 0; speichere(); melde("Der neue Zugang funktioniert.");
+  }));
+}
+async function sucheUpdate() { try { if (!(await sucheNeu())) return melde("Version " + VERSION + " ist aktuell."); } catch (e) { return melde("GitHub ist gerade nicht erreichbar.", true); } sessionStorage.removeItem("zuhause.neu"); await kette; if (offenBis) ladeNeu(); else sperre(); }
+
+// ---------- Sichern und Laden, ohne Schlüssel und Code ----------
+function sichernBlatt() {
+  const { verlauf, ...heim } = c.heim, t = JSON.stringify({ art: "zuhause", v: 1, rollladen: c.rollladen, garage: c.garage, heim }), f = el("textarea"); f.value = t; f.readOnly = true; f.setAttribute("aria-label", "Sicherung");
+  auf("Einrichtung sichern", "Räume, Szenen, Apps und Geräte-IDs. Der Shelly-Schlüssel und dein Code sind nicht dabei. Speichere den Text zum Beispiel in Notizen und gib ihn nicht weiter.", f, reihe(...(navigator.share ? [knopf("Teilen", "haupt", () => navigator.share({ text: t }).catch(() => {}))] : []), knopf("Kopieren", navigator.share ? "" : "haupt", async () => { try { await navigator.clipboard.writeText(t); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
+}
+// Nimmt nur bekannte Felder mit passendem Typ an. Alles andere fällt weg.
+function pruefeEinrichtung(text) {
+  const x = JSON.parse(text), str = (v, n = 80) => typeof v === "string" ? v.slice(0, n) : "", liste = (v, n = 100) => Array.isArray(v) ? v.slice(0, n).filter((y) => y !== null && y !== undefined) : [], id = (v) => /^[a-z0-9:_-]{1,64}$/i.test(v) ? String(v) : "", ziel = (v) => { const t = str(v, 200); return erlaubt(t) ? t : ""; }, icon = (v) => WAHLSYMBOLE.includes(v) ? v : "", kat = (v) => Object.hasOwn(KATEGORIEN, v) ? v : "andere";
+  if (!x || x.art !== "zuhause" || !x.heim) throw new Error();
+  const h = x.heim, geraet = (g) => ({ id: id(g.id), name: str(g.name) || "Gerät" }), n = { rollladen: liste(x.rollladen).map(geraet).filter((g) => g.id), garage: x.garage && id(x.garage.id) ? geraet(x.garage) : null };
+  const raeume = liste(h.raeume).map((r) => ({ id: id(r.id), name: str(r.name) || "Raum", etage: str(r.etage) || "Erdgeschoss", icon: icon(r.icon) || "haus" })).filter((r) => r.id);
+  const meta = {}; for (const [k, m] of Object.entries(h.geraete || {}).slice(0, 200)) if (id(k) && k !== "__proto__") meta[k] = { raum: id((m || {}).raum), icon: icon((m || {}).icon) };
+  n.heim = { name: str(h.name) || "Zuhause", etagen: [...new Set([...liste(h.etagen, 20).map((e) => str(e)), ...raeume.map((r) => r.etage)])].filter(Boolean), raeume, geraete: meta,
+    apps: liste(h.apps).map((a) => ({ id: id(a.id), name: str(a.name) || "App", kat: kat(a.kat), ziel: ziel(a.ziel), an: ziel(a.an), aus: ziel(a.aus) })).filter((a) => a.id),
+    shelly: liste(h.shelly).map((g) => ({ ...geraet(g), art: ["schalter", "licht", "sensor"].includes(g.art) ? g.art : "sensor", kanal: Math.min(9, Math.max(0, g.kanal | 0)), ...(g.kat ? { kat: kat(g.kat) } : {}) })).filter((g) => g.id && !(n.garage && g.id === n.garage.id && g.art === "schalter" && !g.kanal)),
+    szenen: liste(h.szenen).map((z) => ({ id: id(z.id) || kennung(), name: str(z.name) || "Szene", icon: icon(z.icon) || "zauber", ziele: Object.fromEntries(Object.entries(z.ziele || {}).filter(([k, p]) => id(k) && Number.isFinite(p)).map(([k, p]) => [k, Math.round(Math.max(0, Math.min(100, p)))])), danach: str(z.danach), start: !!z.start, frage: z.frage !== false })),
+    folge: [...new Set([...liste(h.folge).filter((b) => Object.hasOwn(BEREICHE, b)), ...Object.keys(BEREICHE)])], aus: liste(h.aus).filter((b) => Object.hasOwn(BEREICHE, b)), favoriten: [...new Set(liste(h.favoriten, 200).map(id).filter(Boolean))], breit: liste(h.breit, 200).map(id).filter(Boolean), grund: GRUENDE.some((g) => g[0] === h.grund) ? h.grund : "", fahrzeit: h.fahrzeit >= 5 && h.fahrzeit <= 120 ? +h.fahrzeit : 28, warten: h.warten >= 300 && h.warten <= 2000 ? +h.warten : 700, garagenName: str(h.garagenName), shellyApp: ziel(h.shellyApp) };
+  if (!n.heim.etagen.length) n.heim.etagen = ["Erdgeschoss"];
+  return n;
+}
+function ladenBlatt() {
+  const f = el("textarea"); f.placeholder = "Gesicherten Text hier einfügen"; f.setAttribute("aria-label", "Sicherung"); f.spellcheck = false;
+  auf("Einrichtung laden", "Ersetzt Räume, Szenen, Apps und Geräte. Schlüssel und Code bleiben.", f, fertigReihe(() => {
+    let n; try { n = pruefeEinrichtung(f.value.trim()); } catch (e) { return melde2("Das ist keine gültige Sicherung."); }
+    frage("Diese Einrichtung laden?", n.rollladen.length + " Rollläden, " + n.heim.raeume.length + " Räume, " + n.heim.szenen.length + " Szenen. Deine jetzige Einrichtung wird ersetzt.", [["Laden", "gefahr", () => { const v = c.heim.verlauf; if (!n.garage || !c.garage || n.garage.id !== c.garage.id) delete c.tor; c.rollladen = n.rollladen; c.garage = n.garage; c.heim = { ...n.heim, verlauf: v }; naechste = 0; speichere(); melde("Einrichtung geladen"); }]]);
+  }));
+}
+
+// ---------- Sperren, Starten ----------
+function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
+function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
+async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
+function start() {
+  wand.hidden = true; wand.replaceChildren(); innenGesperrt(false);
+  if (!c.heim) { heimAnlegen(c); speichere().catch(() => {}); }
+  sicht = { t: "start" }; tiefe = 0; history.replaceState({ sicht, tiefe }, ""); naechste = 0; male(true); scrollTo(0, 0);
+}
+blatt.addEventListener("close", () => male());
 setInterval(() => { if (c && !document.hidden && Date.now() >= naechste) hole().catch(() => {}); }, 250);
 // Nach zwei Minuten im Hintergrund sperren.
 document.addEventListener("visibilitychange", () => {
