@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mqe9jFXjH3Uf+lbqlE07i63so5ibnZxEnm/sG74xKoA='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
+<link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Zuhause</title>
+<style>
+:root{--boden:#222426;--flaeche:#303336;--linie:#43474b;--leise:#b2b8bd;--hell:#f4f3ef;--tinte:#1b2126;--rot:#ff7a78;--rund:ui-rounded,-apple-system,system-ui,sans-serif}
+/* Himmel und Hauswand je nach Tageszeit */
+body{--himmel:linear-gradient(#8fbad6,#dcebf0);--schrift:#14222c;--gestirn:#fff6d6;--wand:#f4f1ea;--wand2:#dcd9d2;--dach:#47525b;--glas:linear-gradient(#a9cfe2,#e6f2f5);--sterne:0}
+body[data-zeit=morgen]{--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--wand2:#cfc2bb;--dach:#3f4854;--glas:linear-gradient(#7f97b3,#f0cdb0)}
+body[data-zeit=abend]{--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--wand2:#a4929a;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
+body[data-zeit=nacht]{--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--wand2:#58657c;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:var(--boden);-webkit-text-size-adjust:100%}
+body{margin:0;color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97);opacity:.8}button:focus-visible{outline:3px solid #6db7ff;outline-offset:3px}
+svg{fill:currentColor;display:block}
+.himmel{position:relative;overflow:hidden;background:var(--himmel);color:var(--schrift);padding-top:calc(18px + env(safe-area-inset-top))}
+.kopf{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 20px;max-width:560px;margin:auto}
+h1{font:700 34px/1.1 var(--rund);margin:0;letter-spacing:-.01em}
+#stand{margin-top:5px;font-size:17px}#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
+.kopf nav{display:flex;gap:4px;margin:-3px -10px 0 0}.kopf nav button{width:44px;height:44px;display:grid;place-items:center}.kopf nav svg{width:25px;height:25px}
+#gestirn{position:absolute;top:92px;right:12%;width:46px;height:46px;border-radius:50%;background:var(--gestirn)}
+.sterne{position:absolute;inset:0;opacity:var(--sterne);width:100%;height:100%;fill:#fff}
+.haus{position:relative;width:100%;max-width:480px;aspect-ratio:390/250;margin:6px auto 0}
+.haus>svg{position:absolute;inset:0;width:100%;height:100%}
+.haus button{position:absolute}
+.fenster{position:relative;overflow:hidden;background:var(--glas);border:3px solid #fff;border-radius:3px;box-shadow:0 0 0 1px #0003}
+.fenster:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 1px),#fff 0 calc(50% + 1px),transparent 0)}
+.fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(#aab2b8 0 5px,#7d878f 5px 6px);border-bottom:2px solid #59636b}
+.fenster i[style*="height: 0%"]{border:0}
+.fenster.unbekannt{opacity:.45}.haus .fenster{width:12.4%;height:21.500%}
+#hausTuer{left:30.300%;top:66%;width:11.200%;height:34%;border-radius:4px 4px 0 0;background:#6b4a37;box-shadow:inset 0 0 0 2px #0003}
+#hausTuer:before{content:"";position:absolute;left:26%;right:26%;top:12%;height:34%;border-radius:2px;background:var(--glas)}
+#hausTuer:after{content:"";position:absolute;right:14%;top:54%;width:4px;height:14px;border-radius:2px;background:#e8e4da}
+#hausTuer.warn{background:var(--rot)}
+#hausTor{left:67.500%;top:67%;width:25.600%;height:33%;border-radius:3px 3px 0 0;background:repeating-linear-gradient(#e6e8e9 0 14px,#b8bdc1 14px 16px);box-shadow:inset 0 0 0 2px #0002}
+main{max-width:560px;margin:auto;padding:20px 20px calc(34px + env(safe-area-inset-bottom));position:relative}
+#garage{width:100%;min-height:66px;border-radius:22px;background:var(--hell);color:var(--tinte);display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1.2 var(--rund)}#garage svg{width:32px;height:32px}
+.schnell{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0 30px}
+.schnell button{display:grid;justify-items:center;gap:8px;font-size:13px;overflow-wrap:anywhere}
+.schnell i{width:62px;height:62px;border-radius:50%;background:var(--flaeche);display:grid;place-items:center}.schnell svg{width:27px;height:27px}.schnell .warn i{background:var(--rot);color:var(--tinte)}
+.titel{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}h2{font:700 21px/1.2 var(--rund);margin:0}
+#alle{min-height:44px;padding:0 4px;font-weight:600;color:#8cc8ff}
+.liste{background:var(--flaeche);border-radius:20px;overflow:hidden;margin-bottom:30px}
+.liste button{width:100%;min-height:58px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
+.liste button+button{border-top:1px solid var(--linie)}.liste button:active{transform:none;background:var(--linie)}
+.liste b{font-weight:500;min-width:0;overflow-wrap:anywhere}.liste span{color:var(--leise);text-align:right;flex:none;max-width:60%}
+dialog{border:0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:94vh;background:#292c2e;color:#fff;border-radius:30px 30px 0 0;overflow:auto}
+dialog[open]{animation:hoch .32s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{from{transform:translateY(100%)}}
+dialog::backdrop{background:#000a}dialog:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#6a7075;margin:0 auto 18px}
+dialog h2{font-size:25px}dialog p{color:var(--leise);margin:6px 0 20px}dialog .liste{margin:0}
+.gross{position:relative;width:min(74vw,250px);height:min(38vh,270px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}
+.gross .fenster{position:absolute;inset:0;border-width:7px;border-radius:8px}.gross .fenster:before{background:linear-gradient(90deg,transparent calc(50% - 3px),#fff 0 calc(50% + 3px),transparent 0)}
+.gross .fenster i{transition:none;background:repeating-linear-gradient(#b4bcc2 0 16px,#87919a 16px 18px);border-bottom:9px solid #59636b}
+.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #6db7ff;outline-offset:4px;border-radius:8px}
+output{display:block;text-align:center;font:700 40px/1.1 var(--rund);font-variant-numeric:tabular-nums}.hinweis{text-align:center;margin:2px 0 18px}
+.akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px;border-radius:18px;background:#3a3e41;font-weight:600}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.akt .haupt{background:var(--hell);color:var(--tinte)}.akt .gefahr{background:var(--rot);color:var(--tinte)}.akt .leer{background:none;color:var(--leise)}
+#toast{position:fixed;z-index:9;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:15px 20px;border-radius:20px;background:var(--hell);color:var(--tinte);font-weight:500;opacity:0;transform:translateY(16px);transition:.25s;pointer-events:none;box-shadow:0 8px 30px #0008}
+#toast.an{opacity:1;transform:none}#toast.f{background:var(--rot)}
+@media(max-width:350px){.schnell i{width:54px;height:54px}.schnell button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#wand{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--himmel);color:var(--schrift)}
+.innen{max-width:460px;min-height:100%;margin:auto;padding:calc(56px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))}
+.innen p{margin:10px 0 24px}.innen label{display:block;font-weight:600;margin-bottom:16px}.innen ol{padding-left:22px}.innen li{margin-bottom:12px}
+.innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:16px;background:#fff;color:var(--tinte);font:17px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.innen fieldset{border:0;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:#0003;min-width:0}.innen legend{float:left;width:100%;font-weight:700;margin-bottom:10px}.innen fieldset label{clear:both}.innen small{display:block;margin-top:8px;overflow-wrap:anywhere}
+.innen .akt{margin:8px 0 18px}.innen .akt button{color:var(--tinte);background:var(--hell)}.innen .akt .leer{background:none;color:inherit}.innen .akt button:disabled{opacity:.5}
+.innen .fehler:not(:empty){background:var(--rot);color:var(--tinte);border-radius:14px;padding:12px 16px}
+</style></head><body>
+<div class="himmel"><svg class="sterne" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="38" cy="112" r="1.500"/><circle cx="96" cy="136" r="1"/><circle cx="168" cy="98" r="1.300"/><circle cx="232" cy="124" r="1"/><circle cx="276" cy="92" r="1.500"/><circle cx="372" cy="168" r="1.200"/><circle cx="24" cy="186" r="1"/><circle cx="318" cy="196" r="1"/><circle cx="212" cy="20" r="1.200"/><circle cx="250" cy="52" r="1"/></svg><div id="gestirn"></div>
+<div class="kopf"><div><h1>Zuhause</h1><div id="stand" role="status"></div></div><nav>
+<button id="neu" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M12 4.500a7.500 7.500 0 1 0 7.300 9.200h-2.100A5.500 5.500 0 1 1 12 6.500c1.500 0 2.900.600 3.900 1.600L13 11h7V4l-2.700 2.700A7.500 7.500 0 0 0 12 4.500z"/></svg></button>
+<button id="mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h8.200a3 3 0 0 1 5.600 0H20v2h-2.200a3 3 0 0 1-5.600 0H4zm0 8h2.200a3 3 0 0 1 5.600 0H20v2h-8.200a3 3 0 0 1-5.600 0H4z"/></svg></button></nav></div>
+<div class="haus"><svg viewBox="0 0 390 250" aria-hidden="true"><g fill="var(--dach)"><path d="M186 34h22v44h-22z"/><path d="M244 143h136v10H244z"/></g><path d="M250 153h124v97H250z" fill="var(--wand2)"/><path d="M30 112L140 34l110 78v138H30z" fill="var(--wand)"/><path d="M140 24L10 116l8 11 122-86 122 86 8-11z" fill="var(--dach)"/><path d="M110 246h60v4h-60z" fill="var(--wand2)"/></svg>
+<div id="fenster"></div><button id="hausTuer" aria-label="Haustür"></button><button id="hausTor" aria-label="Garagentor"></button></div></div>
+<main><button id="garage"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg><span id="garageText">Garagentor</span></button>
+<div class="schnell">
+<button id="tuer"><i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h.500A1.500 1.500 0 0 1 19 11.500v8a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 19.500v-8A1.500 1.500 0 0 1 6.500 10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></i><span id="tuerText">Haustür</span></button>
+<button id="nacht"><i><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></i><span>Gute Nacht</span></button>
+<button id="licht"><i><svg viewBox="0 0 24 24"><path d="M12 2.500a7 7 0 0 0-4 12.700V17h8v-1.800a7 7 0 0 0-4-12.700zM8.500 18.500h7V20h-7zM10 21h4v1.200h-4z"/></svg></i><span>Nachtlicht</span></button>
+<button id="kette"><i><svg viewBox="0 0 24 24"><path d="M10 3l1.900 5.600L17.500 10.500l-5.600 1.900L10 18l-1.900-5.600L2.500 10.500l5.600-1.900zM18 14l1 2.900 2.900 1-2.900 1-1 2.900-1-2.900-2.900-1 2.900-1z"/></svg></i><span>Lichterkette</span></button></div>
+<div id="rollo"><div class="titel"><h2>Rollläden</h2><button id="alle">Alle</button></div><div class="liste" id="liste"></div></div>
+<div id="sprung"><div class="titel"><h2>Klingel und Kameras</h2></div><div class="liste" style="margin-top:8px"><button data-app="klingel"><b>Klingel</b><span></span></button><button data-app="kameras"><b>Kameras</b><span></span></button></div></div>
+</main><dialog id="blatt"></dialog><div id="toast" role="status"></div>
+<script>
+const $=(i)=>document.getElementById(i),blatt=$("blatt");let v=null,letzte="",toastUhr=0;const schlange=[];
+// Sonnenstand grob für Deutschland, in Stunden nach Weltzeit
+function zeitart(d){const tag=(d-new Date(d.getFullYear(),0,1))/864e5,k=Math.cos(2*Math.PI*(tag+10)/365),h=d.getUTCHours()+d.getUTCMinutes()/60,auf=5.6+1.9*k,unter=17.4-2*k;
+  return h<auf-.7||h>unter+.8?"nacht":h<auf+1?"morgen":h<unter-.8?"tag":"abend"}
+function himmel(){document.body.dataset.zeit=zeitart(new Date())}himmel();setInterval(himmel,60000);
+function sende(b){schlange.push(b)}
+// Scriptable ruft das mehrmals pro Sekunde auf und holt dabei neue Befehle ab.
+function tausch(p){if(p){zeichne(p.ansicht);for(const m of p.post)toast(m)}return JSON.stringify(schlange.splice(0))}
+function el(n,k,t){const e=document.createElement(n);if(k)e.className=k;if(t!==undefined)e.textContent=t;return e}
+function toast(m){const t=$("toast");t.textContent=m.text;t.className=m.fehler?"an f":"an";clearTimeout(toastUhr);toastUhr=setTimeout(()=>t.className=m.fehler?"f":"",m.fehler?7000:3500)}
+function stell(f,p){f.classList.toggle("unbekannt",p===null);f.firstChild.style.height=(p===null?0:100-p)+"%"}
+function lage(a){const r=a.rollladen,b=r.filter((x)=>x.pos!==null),zu=b.filter((x)=>x.pos<=1).length,auf=b.filter((x)=>x.pos>=99).length;
+  if(!r.length)return"";if(!b.length)return a.laedt?"Lädt …":"Positionen unbekannt";
+  const f=r.filter((x)=>/^Fährt/.test(x.text));if(f.length)return f.length===1?f[0].name+" fährt":f.length+" Rollläden fahren";
+  if(zu===r.length)return"Alle Rollläden sind zu";if(auf===r.length)return"Alle Rollläden sind offen";
+  return zu?zu+" von "+r.length+" Rollläden zu":"Kein Rollladen ganz zu"}
+const platz=[[21.500,34],[38,34],[11.800,68.500],[47.700,68.500]];
+function zeichne(a){const t=JSON.stringify(a);if(t===letzte)return;letzte=t;v=a;
+  $("stand").textContent=a.fehler||lage(a);$("stand").className=a.fehler?"f":"";
+  $("garage").hidden=$("hausTor").hidden=!a.garage;$("garageText").textContent=a.garageOffline?"Garagentor offline":"Garagentor";
+  $("tuerText").textContent=a.riegel?a.tuer:"Haustür";$("tuer").className=$("hausTuer").className=a.tuerWarnung?"warn":"";$("rollo").hidden=!a.rollladen.length;
+  const l=$("liste"),h=$("fenster");while(l.children.length>a.rollladen.length)l.lastChild.remove();while(h.children.length>a.rollladen.length)h.lastChild.remove();
+  a.rollladen.forEach((r,n)=>{let k=l.children[n];if(!k){k=el("button");k.append(el("b"),el("span"));l.append(k)}
+    k.onclick=()=>rollo(r.id);k.firstChild.textContent=r.name;k.lastChild.textContent=r.text;
+    if(n>=platz.length)return;let f=h.children[n];if(!f){f=el("button","fenster");f.append(el("i"));f.style.left=platz[n][0]+"%";f.style.top=platz[n][1]+"%";h.append(f)}
+    f.onclick=()=>rollo(r.id);f.setAttribute("aria-label","Rollladen "+r.name+", "+r.text);stell(f,r.pos)})}
+function auf(titel,text,...teile){blatt.replaceChildren(el("h2","",titel),el("p","",text),...teile);blatt.setAttribute("aria-label",titel);if(!blatt.open)blatt.showModal()}
+function knopf(t,k,f){const b=el("button",k,t);b.onclick=f;return b}
+const zu=()=>blatt.close();
+function frage(titel,text,wahl){const g=el("div","akt");for(const [t,k,b] of wahl)g.append(knopf(t,k,()=>{zu();sende(b)}));g.append(knopf("Abbrechen","leer",zu));auf(titel,text,g)}
+function rollo(id){const alle=id==="alle",r=alle?null:v.rollladen.find((x)=>x.id===id),bekannt=v.rollladen.map((x)=>x.pos).filter((x)=>x!==null);
+  const start=alle?(bekannt.length?Math.round(bekannt.reduce((x,y)=>x+y,0)/bekannt.length):50):r.pos===null?50:r.pos;
+  const w=el("div","gross"),f=el("div","fenster"),o=el("output"),s=el("input"),g=el("div","akt"),d=el("div","drei"),los=knopf("","haupt",()=>fahr(+s.value));
+  const fahr=(p)=>{zu();sende({a:"rollladen",id,p})};f.append(el("i"));w.append(f,s);
+  s.type="range";s.min=0;s.max=100;s.step=1;s.value=start;s.setAttribute("aria-label","Position in Prozent");
+  const zeig=()=>{stell(f,+s.value);o.textContent=s.value+" %";los.textContent="Auf "+s.value+" % fahren"};s.oninput=zeig;zeig();
+  // Rollladen direkt mit dem Finger ziehen, in Schritten von 5 %.
+  let zieht=null;w.onpointerdown=(e)=>{zieht={y:e.clientY,p:+s.value};w.setPointerCapture(e.pointerId)};
+  w.onpointermove=(e)=>{if(!zieht)return;const p=zieht.p-(e.clientY-zieht.y)/w.clientHeight*100;s.value=Math.round(Math.max(0,Math.min(100,p))/5)*5;zeig()};
+  w.onpointerup=w.onpointercancel=()=>{zieht=null};
+  d.append(knopf("Ganz auf","",()=>fahr(100)),knopf("Stopp","",()=>sende({a:"rollladen",id,p:"stop"})),knopf("Ganz zu","",()=>fahr(0)));
+  g.append(los,d,knopf("Abbrechen","leer",zu));auf(alle?"Alle Rollläden":r.name,alle?"Die Position gilt für alle zusammen.":"Jetzt: "+r.text,w,o,el("p","hinweis","Rollladen hoch- oder runterziehen"),g)}
+const tor=()=>frage("Garagentor auslösen?","Das Tor fährt auf oder zu. Ob es gerade offen ist, weiß ich nicht. Ist die Einfahrt frei?",[["Auslösen","gefahr",{a:"garage"}]]);
+$("garage").onclick=$("hausTor").onclick=tor;
+$("nacht").onclick=()=>frage("Gute Nacht?",v.riegel?"Alle Rollläden fahren runter und die Haustür wird abgeschlossen.":"Alle Rollläden fahren runter. Die Haustür schließt du selbst ab.",[["Starten","haupt",{a:"nacht"}]]);
+$("licht").onclick=()=>frage("Nachtlicht","Beide Lampen zusammen",[["An","haupt",{a:"app",n:"Nachtlicht an"}],["Aus","",{a:"app",n:"Nachtlicht aus"}]]);
+$("kette").onclick=()=>sende({a:"app",n:"lichterkette"});$("tuer").onclick=$("hausTuer").onclick=()=>sende({a:"tuer"});$("alle").onclick=()=>rollo("alle");
+$("neu").onclick=()=>{sende({a:"neu"});toast({text:"Wird aktualisiert"})};
+$("mehr").onclick=()=>{const l=el("div","liste"),g=el("div","akt");for(const [t,b] of v.menue){const k=knopf("","",()=>{zu();sende(b)});k.append(el("b","",t));l.append(k)}
+  g.append(knopf("Schließen","leer",zu));auf("Einstellungen",v.stand+", Version "+v.version,l,g)};
+document.querySelectorAll("[data-app]").forEach((b)=>b.onclick=()=>sende({a:"app",n:b.dataset.app}));
+blatt.onclick=(e)=>{if(e.target===blatt&&e.clientY<blatt.getBoundingClientRect().top)zu()};
+let letzteShelly = 0;
+async function anfrage(dienst, url, optionen) {
+  const r = new Request(url);
+  r.timeoutInterval = 12;
+  r.method = optionen.method || "GET";
+  r.headers = optionen.headers || {};
+  if (optionen.body !== undefined) r.body = optionen.body;
+  let text;
+  try { text = await r.loadString(); } catch (e) {
+    const f = new Error(dienst + " ist nicht erreichbar.");
+    f.unklar = true; 
+    throw f;
+  }
+  const code = r.response ? r.response.statusCode : 0;
+  if (code < 200 || code > 299) {
+    if (code === 401 || code === 403) throw new Error(dienst + " lehnt den Schlüssel ab. Bitte die Einrichtung wiederholen.");
+    if (code === 429) {
+      const f = new Error(dienst + ": zu viele Anfragen. Bitte kurz warten.");
+      f.zuViel = true; 
+      throw f;
+    }
+    const f = new Error(dienst + " meldet Fehler " + code + ".");
+    f.unklar = code >= 500;
+    throw f;
+  }
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
+async function shellyTakt() {
+  
+  const start = Math.max(Date.now(), letzteShelly + 1100);
+  letzteShelly = start;
+  if (start > Date.now()) await warte(start - Date.now());
+}
+async function shelly(c, pfad, daten) {
+  const lesen = pfad.endsWith("/get"), garagenImpuls = pfad.endsWith("/set/switch");
+  for (let versuch = 1; ; versuch++) {
+    try { return await shellyEinmal(c, pfad, daten); } catch (e) {
+      const nochmal = !garagenImpuls && ((e.zuViel && versuch < 4) || (lesen && e.unklar && versuch < 2));
+      if (!nochmal) throw e;
+      await warte(700 + Math.random() * 1000);
+    }
+  }
+}
+async function shellyEinmal(c, pfad, daten) {
+  await shellyTakt();
+  return anfrage("Shelly", c.server + pfad + "?auth_key=" + encodeURIComponent(c.shellyKey), {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten),
+  });
+}
+async function shellyAlle(c) {
+  await shellyTakt();
+  const a = await anfrage("Shelly", c.server + "/device/all_status", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "auth_key=" + encodeURIComponent(c.shellyKey),
+  });
+  if (!a || a.isok === false || !a.data || !a.data.devices_status) throw new Error("Shelly hat keine Geräte geliefert. Stimmen Server und Schlüssel?");
+  return a.data.devices_status;
+}
+async function holeStatus(c) {
+  const s = { pos: {}, faehrt: {}, online: {}, schloss: null, tuer: null, shellyOk: true, fehler: [], zeit: new Date() };
+  const shellyTeil = (async () => {
+    const g = [...c.rollladen, ...(c.garage ? [c.garage] : [])];
+    for (let i = 0; i < g.length; i += 10) {
+      const liste = await shelly(c, "/v2/devices/api/get", { ids: g.slice(i, i + 10).map((x) => x.id), select: ["status"] });
+      for (const d of liste || []) {
+        s.online[d.id] = !!d.online;
+        const cover = d.status && d.status["cover:0"];
+        if (cover && typeof cover.current_pos === "number") s.pos[d.id] = cover.current_pos;
+        if (cover && (cover.state === "opening" || cover.state === "closing")) s.faehrt[d.id] = cover.state;
+      }
+    }
+  })().catch((e) => { s.shellyOk = false; s.fehler.push(e.message); });
+  await shellyTeil;
+  return s;
+}
+function posText(s, id) {
+  if (s.online[id] === false) return "Offline";
+  const p = s.pos[id];
+  const richtung = s.faehrt[id] === "opening" ? "Fährt hoch, " : s.faehrt[id] === "closing" ? "Fährt runter, " : "";
+  if (p === undefined) return richtung ? richtung.slice(0, -2) : "Unbekannt";
+  return richtung + (p >= 100 ? "Ganz auf (100 %)" : p <= 0 ? "Ganz zu (0 %)" : p + " % offen");
+}
+function prozent(text) {
+  const t = String(text).replace("%", "").trim();
+  return /^\d{1,3}$/.test(t) && Number(t) <= 100 ? Number(t) : null;
+}
+async function fahre(c, geraete, position) {
+  const fehler = [];
+  for (const g of geraete) {
+    try { await shelly(c, "/v2/devices/api/set/cover", { id: g.id, channel: 0, position }); } catch (e) { fehler.push(g.name + ": " + e.message); }
+  }
+  return fehler;
+}
+async function garageImpuls(c) {
+  if (!c.garage) return { ok: false, text: "Es ist kein Garagengerät eingerichtet." };
+  try {
+    await shelly(c, "/v2/devices/api/set/switch", { id: c.garage.id, channel: 0, on: true, toggle_after: 1 });
+    return { ok: true, text: "Garagentor: Impuls gesendet." };
+  } catch (e) {
+    return { ok: false, text: e.message + (e.unklar ? " Vielleicht fährt das Tor trotzdem. Bitte erst nachsehen, bevor du es noch einmal versuchst." : "") };
+  }
+}
+function pruefeServer(text) {
+  const h = text.toLowerCase().replace(/^https?:\/\//, "").replace(/[\/:].*$/, "");
+  return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
+}
+const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
+const VERSION = "16"; 
+// Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
+const TRESOR = "zuhause.tresor.v1";
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64 = (t) => Uint8Array.from(atob(t), (z) => z.charCodeAt(0));
+const zufall = (n) => crypto.getRandomValues(new Uint8Array(n));
+const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const uhrzeit = (d) => ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+
+// Gleiche Schnittstelle wie in Scriptable, damit die Shelly-Funktionen unverändert bleiben.
+class Request {
+  constructor(url) { this.url = url; this.headers = {}; }
+  async loadString() {
+    const r = await fetch(this.url, { method: this.method, headers: this.headers, body: this.body, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: AbortSignal.timeout(this.timeoutInterval * 1000) });
+    this.response = { statusCode: r.status };
+    return r.text();
+  }
+}
+
+// ---------- Tresor: ein zufälliger Schlüssel, geschützt durch Code und auf Wunsch Face ID ----------
+
+const aes = (roh) => crypto.subtle.importKey("raw", roh, "AES-GCM", false, ["encrypt", "decrypt"]);
+async function verschluessle(schluessel, daten) { const iv = zufall(12); return { iv: b64(iv), d: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, schluessel, daten)) }; }
+const entschluessle = (schluessel, k) => crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(k.iv) }, schluessel, unb64(k.d));
+async function ausCode(code, salz) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salz, iterations: 600000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+const lies = () => { try { return JSON.parse(localStorage.getItem(TRESOR)); } catch (e) { return null; } };
+const schreib = (t) => localStorage.setItem(TRESOR, JSON.stringify(t));
+
+let c = null, haupt = null; // offene Einstellungen und Schlüssel, nur im Arbeitsspeicher
+
+async function tresorAnlegen(code, cfg) {
+  const roh = zufall(32), salz = zufall(16);
+  haupt = roh; c = cfg;
+  schreib({ inhalt: await verschluessle(await aes(roh), enc.encode(JSON.stringify(cfg))), code: { salz: b64(salz), ...(await verschluessle(await ausCode(code, salz), roh)) }, falsch: 0, sperre: 0 });
+}
+async function oeffneMit(roh) {
+  const t = lies();
+  c = JSON.parse(dec.decode(await entschluessle(await aes(roh), t.inhalt)));
+  haupt = roh;
+  schreib({ ...t, falsch: 0, sperre: 0 });
+}
+// Ergebnis: "" bei Erfolg, sonst der Grund. Nach zehn Fehlern wird alles gelöscht.
+async function oeffneMitCode(code) {
+  const t = lies();
+  if (Date.now() < t.sperre) return "Zu viele Versuche. Bitte " + Math.ceil((t.sperre - Date.now()) / 1000) + " Sekunden warten.";
+  // Vorher zählen, damit Schließen der App den Versuch nicht ungeschehen macht.
+  const falsch = t.falsch + 1;
+  schreib({ ...t, falsch, sperre: falsch >= 5 ? Date.now() + 30000 * (falsch - 4) : 0 });
+  try { await oeffneMit(new Uint8Array(await entschluessle(await ausCode(code, unb64(t.code.salz)), t.code))); return ""; } catch (e) {
+    if (falsch >= 10) { localStorage.removeItem(TRESOR); return "weg"; }
+    return "Der Code stimmt nicht. Noch " + (10 - falsch) + " Versuche.";
+  }
+}
+
+// Face ID über einen Passkey, der einen geheimen Wert liefert (PRF).
+const prf = (salz) => ({ prf: { eval: { first: salz } } });
+async function ausPrf(e) {
+  const r = e.getClientExtensionResults().prf, wert = r && r.results && r.results.first;
+  return wert ? aes(await crypto.subtle.digest("SHA-256", wert)) : null;
+}
+async function gesichtAnlegen() {
+  const salz = zufall(32);
+  const n = await navigator.credentials.create({ publicKey: { rp: { name: "Zuhause" }, user: { id: zufall(16), name: "Zuhause", displayName: "Zuhause" }, challenge: zufall(32), pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" }, extensions: prf(salz) } });
+  const g = { id: b64(n.rawId), salz: b64(salz) };
+  const k = (await ausPrf(n)) || (await gesichtFragen(g));
+  if (!k) throw new Error("Dieses Gerät unterstützt das nicht.");
+  schreib({ ...lies(), gesicht: { ...g, ...(await verschluessle(k, haupt)) } });
+}
+async function gesichtFragen(g) {
+  return ausPrf(await navigator.credentials.get({ publicKey: { challenge: zufall(32), allowCredentials: [{ type: "public-key", id: unb64(g.id) }], userVerification: "required", extensions: prf(unb64(g.salz)) } }));
+}
+async function oeffneMitGesicht() {
+  const g = lies().gesicht, k = await gesichtFragen(g);
+  if (!k) throw new Error("Face ID hat nicht geantwortet.");
+  await oeffneMit(new Uint8Array(await entschluessle(k, g)));
+}
+
+// ---------- Seiten vor der App ----------
+
+const wand = el("div"); wand.id = "wand"; document.body.append(wand);
+function seite(titel, text, ...teile) {
+  const i = el("div", "innen"), f = el("p", "fehler"); f.setAttribute("role", "alert");
+  i.append(el("h1", "", titel), el("p", "", text), ...teile, f);
+  wand.replaceChildren(i); wand.hidden = false; document.querySelector(".himmel").inert = document.querySelector("main").inert = true;
+  return (t) => { f.textContent = t; };
+}
+function feld(name, art, extra) {
+  const l = el("label", "", name), i = el("input"); i.type = art; i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false;
+  Object.assign(i, extra || {}); l.append(i); return [l, i];
+}
+const codeFeld = (name) => feld(name, "password", { inputMode: "numeric", maxLength: 12 });
+// Knopf, der während der Arbeit gesperrt ist.
+function tuKnopf(text, art, f) { const b = knopf(text, art, async () => { b.disabled = true; try { await f(); } finally { b.disabled = false; } }); return b; }
+const reihe = (...k) => { const g = el("div", "akt"); g.append(...k); return g; };
+
+function seiteInstallieren() {
+  const l = el("ol"); for (const t of ["Unten auf Teilen tippen (Quadrat mit Pfeil)", "„Zum Home-Bildschirm“ wählen", "Mit „Hinzufügen“ bestätigen", "Die App über das neue Symbol öffnen"]) l.append(el("li", "", t));
+  seite("Zuhause", "Leg die App zuerst auf deinen Homescreen. Die Einrichtung startet dort.", l);
+}
+function seiteEinrichten() {
+  const [l1, server] = feld("Server", "url", { placeholder: "shelly-00-eu.shelly.cloud" }), [l2, key] = feld("Cloud-Schlüssel", "password");
+  const fehler = seite("Einrichten", "Beides steht in der Shelly-App unter Benutzereinstellungen, Autorisierungs-Cloud-Schlüssel.", l1, l2, reihe(tuKnopf("Geräte suchen", "haupt", async () => {
+    const cfg = { server: pruefeServer(server.value.trim()), shellyKey: key.value.trim(), rollladen: [], garage: null, sprung: {} };
+    if (!cfg.server) return fehler("Die Adresse muss auf .shelly.cloud enden.");
+    if (!cfg.shellyKey) return fehler("Bitte den Cloud-Schlüssel einfügen.");
+    fehler("");
+    try {
+      const alle = await shellyAlle(cfg), namen = {};
+      const ids = Object.keys(alle).filter((id) => alle[id] && (alle[id]["cover:0"] || alle[id]["switch:0"]));
+      if (!ids.length) return fehler("In diesem Konto gibt es keine passenden Geräte.");
+      for (let i = 0; i < ids.length; i += 10) {
+        try {
+          for (const d of (await shelly(cfg, "/v2/devices/api/get", { ids: ids.slice(i, i + 10), select: ["settings"] })) || []) {
+            const g = d.settings || {}; namen[d.id] = (g.sys && g.sys.device && g.sys.device.name) || g.name || "";
+          }
+        } catch (e) { /* Namen sind nur eine Hilfe. */ }
+      }
+      seiteGeraete(cfg, ids.map((id) => ({ id, rollo: !!alle[id]["cover:0"], pos: alle[id]["cover:0"] && alle[id]["cover:0"].current_pos, name: namen[id] || "" })));
+    } catch (e) { fehler(e.message); }
+  })));
+}
+function seiteGeraete(cfg, geraete) {
+  const zeilen = geraete.map((g) => {
+    const k = el("fieldset"), [l, name] = feld("Name", "text", { value: g.name }), w = el("select");
+    for (const [v, t] of g.rollo ? [["rollo", "Rollladen"], ["", "Nicht verwenden"]] : [["", "Nicht verwenden"], ["garage", "Garagentor"]]) { const o = el("option", "", t); o.value = v; w.append(o); }
+    w.setAttribute("aria-label", "Verwendung");
+    k.append(el("legend", "", (g.rollo ? "Rollladen" : "Schalter") + (typeof g.pos === "number" ? ", " + g.pos + " % offen" : "")), l, w, el("small", "", "ID " + g.id));
+    return { g, name, w, k };
+  });
+  const fehler = seite("Geräte", "Wähle, was in die App soll. Beim Garagentor den richtigen Schalter auswählen. Die ID steht auch in der Shelly-App.", ...zeilen.map((z) => z.k), reihe(knopf("Weiter", "haupt", () => {
+    const tore = zeilen.filter((z) => z.w.value === "garage");
+    if (tore.length > 1) return fehler("Bitte nur einen Schalter als Garagentor wählen.");
+    cfg.rollladen = zeilen.filter((z) => z.w.value === "rollo").map((z) => ({ id: z.g.id, name: z.name.value.trim() || "Rollladen" }));
+    cfg.garage = tore[0] ? { id: tore[0].g.id, name: "Garage" } : null;
+    if (!cfg.rollladen.length && !cfg.garage) return fehler("Bitte mindestens ein Gerät auswählen.");
+    seiteSprung(cfg);
+  })));
+}
+function seiteSprung(cfg) {
+  const f = [["tuer", "Haustür"], ["klingel", "Klingel"], ["kameras", "Kameras"], ["lichterkette", "Lichterkette"]].map(([k, t]) => [k, ...feld(t, "text")]);
+  seite("Andere Apps", "Trag ein, wie deine Kurzbefehle heißen. Leere Felder blenden den Knopf aus.", ...f.map((x) => x[1]), reihe(knopf("Weiter", "haupt", () => {
+    for (const [k, , i] of f) cfg.sprung[k] = i.value.trim();
+    seiteCode(cfg);
+  })));
+}
+function seiteCode(cfg) {
+  const [l1, a] = codeFeld("Neuer Code"), [l2, b] = codeFeld("Code wiederholen");
+  const fehler = seite("App sperren", "Der Code schützt deinen Shelly-Schlüssel. Nimm mindestens 6 Ziffern und nicht den Code deines iPhones.", l1, l2, reihe(tuKnopf("Speichern", "haupt", async () => {
+    if (!/^\d{6,12}$/.test(a.value)) return fehler("Bitte 6 bis 12 Ziffern eingeben.");
+    if (/^(\d)\1+$/.test(a.value) || "0123456789 9876543210".includes(a.value)) return fehler("Dieser Code ist zu leicht zu erraten.");
+    if (a.value !== b.value) return fehler("Die beiden Codes sind verschieden.");
+    await tresorAnlegen(a.value, cfg);
+    if (window.PublicKeyCredential) seiteGesicht(); else start();
+  })));
+}
+function seiteGesicht() {
+  const fehler = seite("Face ID", "Damit öffnest du die App ohne Code. Dein iPhone legt dafür einen Passkey an.", reihe(tuKnopf("Face ID verwenden", "haupt", async () => {
+    try { await gesichtAnlegen(); start(); } catch (e) { fehler("Das hat nicht geklappt. Du kannst es noch einmal versuchen oder den Code verwenden."); }
+  }), knopf("Nur Code verwenden", "leer", start)));
+}
+function seiteSperre() {
+  const t = lies(), [l, code] = codeFeld("Code");
+  let fehler;
+  const mitGesicht = async () => { try { await oeffneMitGesicht(); start(); } catch (e) { fehler("Face ID hat nicht geklappt. Bitte den Code eingeben."); } };
+  const auf = tuKnopf("Öffnen", "haupt", async () => {
+    const grund = await oeffneMitCode(code.value); code.value = "";
+    if (!grund) return start();
+    if (grund === "weg") { seiteEinrichten(); return toast({ text: "Zu viele falsche Codes. Die gespeicherten Daten wurden gelöscht.", fehler: true }); }
+    fehler(grund);
+  });
+  code.onkeydown = (e) => { if (e.key === "Enter") auf.click(); };
+  fehler = seite("Zuhause", "Die App ist gesperrt.", ...(t.gesicht ? [reihe(tuKnopf("Mit Face ID öffnen", "haupt", mitGesicht))] : []), l, reihe(auf));
+}
+
+// ---------- App ----------
+
+let s = null, holt = false, naechste = 0, schnellBis = 0, garageLaeuft = false, wegSeit = 0, runde = 0;
+const melde = (text, fehler) => toast({ text, fehler: !!fehler });
+function zeig() {
+  zeichne({
+    version: VERSION, laedt: !s, stand: s ? "Stand " + uhrzeit(s.zeit) : "Lädt …", fehler: s && s.fehler[0] || "",
+    garage: !!c.garage, garageOffline: !!(s && c.garage && s.online[c.garage.id] === false), riegel: false, tuer: "", tuerWarnung: false,
+    rollladen: c.rollladen.map((g) => {
+      const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined;
+      return { id: g.id, name: kurzName(g.name), pos: p === undefined ? null : p, text: s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" };
+    }),
+    menue: [["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Neu einrichten", { a: "einrichten" }]],
+  });
+}
+async function hole() {
+  if (holt || !c) return;
+  holt = true;
+  const meine = runde;
+  try {
+    const neu = await holeStatus(c);
+    if (meine !== runde || !c) return;
+    if (!neu.shellyOk && s) { neu.pos = s.pos; neu.online = s.online; neu.zeit = s.zeit; }
+    s = neu; zeig();
+  } finally {
+    holt = false;
+    naechste = Date.now() + ((s && Object.keys(s.faehrt).length) || Date.now() < schnellBis ? 3000 : 20000);
+  }
+}
+const bald = () => { schnellBis = Date.now() + 8000; naechste = Date.now() + 1500; };
+function springe(name) { if (name) location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(name); }
+function sperre() {
+  c = null; haupt = null; s = null; runde++; letzte = "";
+  if (blatt.open) blatt.close();
+  $("liste").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = "";
+  seiteSperre();
+}
+async function tu(b) {
+  if (!c) return;
+  const cfg = c;
+  if (b.a === "neu") naechste = 0;
+  else if (b.a === "garage") {
+    if (garageLaeuft) return;
+    garageLaeuft = true;
+    try { const e = await garageImpuls(cfg); melde(e.text, !e.ok); } finally { garageLaeuft = false; }
+  } else if (b.a === "rollladen" || b.a === "nacht") {
+    const alle = b.a === "nacht" || b.id === "alle", g = alle ? cfg.rollladen : cfg.rollladen.filter((x) => x.id === b.id);
+    const ziel = b.a === "nacht" ? 0 : b.p === "stop" ? "stop" : prozent(b.p);
+    if (!g.length || ziel === null) return;
+    const fehler = await fahre(cfg, g, ziel);
+    melde(fehler.length ? fehler.join(" ") : b.a === "nacht" ? "Gute Nacht! Garage und Haustür prüfst du bitte selbst." : (alle ? "Alle Rollläden" : kurzName(g[0].name)) + (ziel === "stop" ? ": gestoppt" : ": fährt auf " + ziel + " %"), fehler.length);
+    bald();
+  } else if (b.a === "app") springe(/^Nachtlicht (an|aus)$/.test(b.n) ? b.n : cfg.sprung[b.n]);
+  else if (b.a === "tuer") springe(cfg.sprung.tuer);
+  else if (b.a === "sperren") sperre();
+  else if (b.a === "gesicht") {
+    const t = lies();
+    if (t.gesicht) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else { try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); } }
+    if (c) zeig();
+  } else if (b.a === "einrichten") frage("Neu einrichten?", "Schlüssel, Geräte und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", { a: "loeschen" }]]);
+  else if (b.a === "loeschen") { localStorage.removeItem(TRESOR); c = haupt = s = null; runde++; letzte = ""; seiteEinrichten(); }
+}
+schlange.push = (b) => { tu(b).catch((e) => melde(e.message, true)); };
+
+function start() {
+  wand.hidden = true; wand.replaceChildren(); document.querySelector(".himmel").inert = document.querySelector("main").inert = false;
+  $("tuer").hidden = $("hausTuer").disabled = !c.sprung.tuer; $("kette").hidden = !c.sprung.lichterkette;
+  let sichtbar = 0;
+  document.querySelectorAll("[data-app]").forEach((b) => { const n = c.sprung[b.dataset.app]; b.hidden = !n; b.lastChild.textContent = n || ""; if (n) sichtbar++; });
+  $("sprung").hidden = !sichtbar;
+  naechste = 0; zeig();
+}
+setInterval(() => { if (c && !document.hidden && Date.now() >= naechste) hole().catch(() => {}); }, 250);
+// Nach zwei Minuten im Hintergrund sperren.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) wegSeit = Date.now();
+  else if (c && wegSeit && Date.now() - wegSeit > 120000) sperre(); else naechste = 0;
+});
+
+if (window.top !== window.self) seite("Zuhause", "Diese App läuft nicht innerhalb anderer Seiten.");
+else if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches) seiteInstallieren();
+else if (lies()) seiteSperre(); else seiteEinrichten();
+</script></body></html>
