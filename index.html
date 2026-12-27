@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eZcCuOrrlogEQ55Pj0BOb/i8Ft9VXNzHbpomBJpt0Vc='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fP+K/tpA+DokXFf6YshLyHVnGjIQW5my4RaBYIIlswA='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -465,7 +465,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "26";
+const VERSION = "27";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -897,11 +897,11 @@ async function fahreZiele(ziele, titel, text, icon) {
 }
 const zielText = (p) => p === "stop" ? "gestoppt" : p >= 100 ? "fährt ganz auf" : p <= 0 ? "fährt ganz zu" : "fährt auf " + p + " %";
 function fahreRollo(ids, p, titel) { const l = c.rollladen.filter((g) => ids.includes(g.id)); if (l.length) return fahreZiele(l.map((g) => [g, p]), titel || (l.length > 1 ? "Rollläden" : kurzName(l[0].name)), zielText(p)); }
-async function loeseTorAus() {
+async function loeseTorAus(spricht) {
   if (garageLaeuft) return;
   garageLaeuft = true;
   const cfg = c;
-  try { const e = await starteTor(cfg); if (c === cfg) { melde(e.text, !e.ok); merkVerlauf(geraet("garage").name, e.ok ? "ausgelöst, " + torAnsicht(cfg).text.toLowerCase() : e.unklar ? "Auslösen unklar" : "nicht ausgelöst", "garage", "sicher"); } } finally { garageLaeuft = false; }
+  try { const e = await starteTor(cfg); if (c === cfg) { melde(e.text, !e.ok); if (spricht) e.ok ? antworte("tor", "Das Garagentor ist unterwegs.") : antworte(e.unklar ? "torunklar" : "fehler", e.unklar ? "Bitte beim Tor nachsehen." : "Das hat leider nicht geklappt."); merkVerlauf(geraet("garage").name, e.ok ? "ausgelöst, " + torAnsicht(cfg).text.toLowerCase() : e.unklar ? "Auslösen unklar" : "nicht ausgelöst", "garage", "sicher"); } } finally { garageLaeuft = false; }
 }
 function torAnzeige(offen) { if (garageLaeuft) return; merkeTor(c, haupt, { ...torStand(c), offen, unklar: false, zeit: 0 }).then(() => melde("Gemerkt: Das Tor ist " + (offen ? "offen." : "zu."))); }
 async function schalteGeraet(g, daten) {
@@ -965,10 +965,10 @@ function rolloBlatt(id, ids, titel) {
   d.append(knopf("Ganz auf", "", () => fahr(100)), knopf("Stopp", "", () => { ruht(); fahreRollo(wer, "stop", titel); }), knopf("Ganz zu", "", () => fahr(0)));
   auf(alle ? titel : r.name, alle ? "Gilt für alle zusammen." : "Jetzt: " + r.text, ...(alle ? [] : [einstKnopf(id)]), w, o, h, reihe(d, knopf("Abbrechen", "leer", zu))); zeig(); ruht();
 }
-function torBlatt() {
+function torBlatt(vomHelfer) {
   const t = torAnsicht(c), ist = (o) => knopf("Nur Anzeige umstellen auf „" + (o ? "offen" : "zu") + "“", "", () => { zu(); torAnzeige(o); });
   auf("Garagentor auslösen?", (t.unklar ? "Ob das Tor offen oder zu ist, ist gerade unklar. Bitte nachsehen." : "Das Tor ist vermutlich " + (t.offen ? "offen und müsste jetzt zufahren." : "zu und müsste jetzt auffahren.")) + " Ist die Einfahrt frei? " + t.zaehler, einstKnopf("garage"),
-    reihe(knopf("Auslösen", "gefahr", () => { zu(); loeseTorAus(); }), ...(t.unklar ? [ist(false), ist(true)] : [ist(!t.offen)]), knopf("Abbrechen", "leer", zu)));
+    reihe(knopf("Auslösen", "gefahr", () => { zu(); loeseTorAus(vomHelfer === true); }), ...(t.unklar ? [ist(false), ist(true)] : [ist(!t.offen)]), knopf("Abbrechen", "leer", zu)));
 }
 function lichtBlatt(g) {
   const los = (z, t) => () => { zu(); oeffneApp(g, z, t); };
@@ -1128,11 +1128,11 @@ const ANSICHT = {
       gruppe("Aussehen", infoZeile("Design", PAKETE[stil().paket][0], "pinsel", () => geh({ t: "design" })), infoZeile("Bereiche ordnen", "", "griff", bereicheBlatt), c.rollladen.length > 1 && infoZeile("Fenster anordnen", "", "rollo", fensterBlatt)),
       gruppe("Hinzufügen", infoZeile("Shelly-Gerät suchen", "", "lupe", sucheGeraete), infoZeile("App oder Kurzbefehl", "", "app", () => appBlatt())),
       gruppe("Bedienung", c.rollladen.length && infoZeile("Start nach dem Loslassen", String((h.warten || 700) / 1000).replace(".", ",") + " s", "rollo", () => wahlBlatt("Start nach dem Loslassen", "So lange wartet der Rollladen, bevor er losfährt.", [[300, "0,3 Sekunden"], [500, "0,5 Sekunden"], [700, "0,7 Sekunden"], [1000, "1 Sekunde"], [2000, "2 Sekunden"]], h.warten || 700, (w) => { h.warten = +w; })), c.garage && infoZeile("Fahrzeit des Garagentors", (h.fahrzeit || 28) + " s", "garage", () => textBlatt("Fahrzeit des Garagentors", "In Sekunden. Löst du währenddessen noch einmal aus, zeigt die App „Unklar“.", String(h.fahrzeit || 28), (x) => { h.fahrzeit = +x; }, (x) => /^\d{1,3}$/.test(x) && +x >= 5 && +x <= 120)), schaltZeile("Aktivität aufzeichnen", h.verlauf.an, verlaufAn)),
-      gruppe("Assistent", infoZeile("Name des Assistenten", helfer().name || "Keiner", "funkeln", () => textBlatt("Name des Assistenten", "So heißt er im Suchfeld.", helfer().name, (x) => { c.heim.helfer = { ...helfer(), name: x.slice(0, 30) }; })), schaltZeile("Antworten vorlesen", helfer().an, (x) => setzHelfer({ an: x })), infoZeile("Stimme", "", "musik", stimmeBlatt)),
+      gruppe("Assistent", infoZeile("Name des Assistenten", helfer().name || "Keiner", "funkeln", () => textBlatt("Name des Assistenten", "So heißt er im Suchfeld.", helfer().name, (x) => { c.heim.helfer = { ...helfer(), name: x.slice(0, 30) }; })), schaltZeile("Antworten vorlesen", helfer().an, (x) => setzHelfer({ an: x })), infoZeile("Stimme", helfer().art === "butler" ? "Butler" : "iPhone", "musik", stimmeBlatt), infoZeile("Trockener Humor", HUMOR[helfer().humor][0], "zauber", () => wahlBlatt("Trockener Humor", "Wie oft der Assistent sarkastisch antwortet. Die Rückfrage beim Garagentor bleibt immer sachlich.", Object.entries(HUMOR).map(([k, x]) => [k, x[0]]), helfer().humor, (x) => { c.heim.helfer = { ...helfer(), humor: x }; }))),
       gruppe("Sicherheit", infoZeile("Wie oft entsperren?", DAUER[c.sperren || ""], "uhr", dauerBlatt), window.PublicKeyCredential && schaltZeile("Face ID", !!t.gesicht, gesichtUm), infoZeile("Code ändern", "", "schluessel", codeBlatt), infoZeile("Jetzt sperren", "", "schloss", sperre)),
       gruppe("Shelly", infoZeile("Server und Schlüssel", c.server.replace("https://", ""), "wind", zugangBlatt), infoZeile("Letzter Stand", s ? uhrzeit(s.zeit) : "Lädt …", "verlauf", () => { naechste = 0; melde("Wird aktualisiert"); })),
       gruppe("App", infoZeile("Nach Updates suchen", "Version " + VERSION, "neu", sucheUpdate), infoZeile("Einrichtung sichern", "", "teilen", sichernBlatt), infoZeile("Einrichtung laden", "", "buch", ladenBlatt), infoZeile("Neu einrichten", "", "muell", () => frage("Neu einrichten?", "Schlüssel, Geräte, Räume, Szenen und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", allesWeg]]))),
-      el("p", "leer-text", "Symbole: Phosphor Icons, MIT-Lizenz")];
+      el("p", "leer-text", "Symbole: Phosphor Icons, MIT-Lizenz. Butler-Stimme: vom Computer erzeugt mit Supertonic 3.")];
   },
 };
 function infoZeile(name, wert, icon, f, unter, kat) {
@@ -1172,6 +1172,7 @@ function geh(ziel) { scrolls[tiefe] = scrollY; sicht = ziel; tiefe++; bearbeiten
 function reiter(t) { if (sicht.t === t) return scrollTo({ top: 0, behavior: ruhig() ? "auto" : "smooth" }); sicht = { t }; tiefe = 0; bearbeiten = false; history.replaceState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); }
 addEventListener("popstate", (e) => { if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) suche.close(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); });
 history.scrollRestoration = "manual";
+const SPRUECHE = {"zu":{"s":["Sehr wohl. Es wird geschlossen.","Wird geschlossen, ganz wie gewünscht.","Sofort. Ich mache zu.","Aber gern. Es geht abwärts.","Verstanden. Ich schließe."],"w":["Ich mache zu. Die Nachbarn werden untröstlich sein.","Sehr wohl. Die Außenwelt wird ausgeblendet.","Natürlich. Vor wem verstecken wir uns heute?","Wird geschlossen. Ihre Zimmerpflanzen lassen Protest ausrichten.","Ich schließe. Geheimnisvoll zu wirken, steht Ihnen.","Sehr wohl. Die Aussicht war ohnehin überschätzt.","Ich mache zu. Was hier drin geschieht, bleibt unter uns.","Wird erledigt. Früher hätte man dafür aufstehen müssen.","Sehr gern. Höhlenmenschen hatten es auch gemütlich.","Ich schließe. Falls jemand fragt, Sie sind nicht zu Hause.","Natürlich. Einmal Rückzug von der Menschheit, kommt sofort.","Wird geschlossen. Der Knopf an der Wand fühlt sich langsam überflüssig."],"t":["Am helllichten Tag? Ich stelle keine Fragen.","Sehr wohl. Die Sonne wird es persönlich nehmen.","Ich mache zu. Sonnenlicht wird ohnehin überschätzt."],"n":["Eine kluge Entscheidung. Draußen ist ohnehin alles dunkel.","Ich mache zu. Schlaf soll übrigens sehr gesund sein."]},"auf":{"s":["Sehr wohl. Es wird geöffnet.","Wird geöffnet, ganz wie gewünscht.","Sofort. Es wird alles geöffnet, was Sie genannt haben.","Aber gern. Es geht aufwärts.","Verstanden. Ich öffne."],"w":["Ich mache auf. Bitte lächeln, die Nachbarn sehen zu.","Sehr wohl. Die Außenwelt hat schon nach Ihnen gefragt.","Wird geöffnet. Ich hoffe, Sie sind angezogen.","Natürlich. Zeigen wir der Straße, wie Ordnung aussieht. Oder auch nicht.","Ich öffne. Bühne frei für Ihren großen Auftritt.","Sehr gern. Mal sehen, ob die Welt noch steht.","Natürlich. Selbst kurbeln war gestern.","Ich mache auf. Der Staub auf der Fensterbank wird sich über das Publikum freuen.","Sehr wohl. Ein mutiger Schritt zurück in die Gesellschaft.","Natürlich. Ich hatte mich gerade an die Dunkelheit gewöhnt."],"t":["Ich lasse Licht herein. Bitte nicht gleich zu Staub zerfallen.","Sehr wohl. Das helle Ding da draußen nennt man Sonne.","Ich öffne. Der Tag läuft übrigens schon eine Weile."],"n":["Um diese Zeit? Nun gut, der Mond freut sich über Besuch.","Ich öffne. Zu sehen gibt es allerdings wenig."]},"teil":{"s":["Sehr wohl. Ich stelle es ein.","Verstanden. Ich fahre auf die gewünschte Höhe.","Sofort. Genau auf diese Höhe.","Wird eingestellt.","Aber gern. Ich passe die Höhe an."],"w":["Eine sehr genaue Vorstellung. Ich hole das Lineal.","Nicht ganz auf, nicht ganz zu. Ich bewundere Ihre Entschlossenheit.","Sehr wohl. Kompromisse sind die Grundlage jeder guten Beziehung.","Wird eingestellt. Auf den Millimeter, wenn Sie nicht nachmessen.","Ich stelle es ein. Ein Innenarchitekt würde weinen, vermutlich vor Freude.","Natürlich. Halbe Sachen sind auch Sachen.","Sehr genau. Haben Sie das ausgerechnet oder gewürfelt?","Wird erledigt. Ich notiere: Mal wieder ein Sonderwunsch.","Sehr wohl. Gerade genug, um hinauszusehen, ohne gesehen zu werden.","Ich passe das an. Perfektion braucht eben ein paar Sekunden."]},"stopp":{"s":["Ich halte an.","Angehalten.","Sofort. Stopp.","Verstanden. Es bleibt so.","Verstanden. Ich halte sofort an."],"w":["Ich halte an. Entscheidungen sind auch wirklich schwierig.","Stopp. Ich war gerade so schön in Fahrt.","Angehalten. Darf ich fragen, ob das der Plan war?","Ich stoppe. Ihre Meinung hat sich schneller bewegt als der Motor.","Sehr wohl. Wir tun einfach so, als wäre das Absicht.","Ich halte an. Spannung bis zur letzten Sekunde.","Stopp. Und ich dachte, wir wären uns einig.","Angehalten. Kunst entsteht oft durch rechtzeitiges Aufhören."]},"an":{"s":["Sehr wohl. Eingeschaltet.","Ist an.","Wird eingeschaltet.","Sofort. Ich schalte ein.","Aber gern. Ich schalte das für Sie ein."],"w":["Eingeschaltet. Es werde Strom.","Sehr wohl. Der Stromanbieter lässt herzlich grüßen.","Ist an. Sie dürfen jetzt beeindruckt sein.","Ich schalte ein. Der weite Weg zum Schalter bleibt Ihnen erspart.","Eingeschaltet. Technik, die begeistert, zumindest mich.","Sehr gern. Ich erledige den anstrengenden Teil.","Wird eingeschaltet. Tadaa.","Ist an. Ich nehme Applaus auch schriftlich entgegen."],"n":["Eingeschaltet. Schlaf ist offenbar nur eine Empfehlung."]},"aus":{"s":["Sehr wohl. Ausgeschaltet.","Ist aus.","Wird ausgeschaltet.","Sofort. Ich schalte aus.","Aber gern. Ich schalte das für Sie aus."],"w":["Ausgeschaltet. Ihr Sparschwein nickt zufrieden.","Sehr wohl. Der Stromanbieter ist enttäuscht von Ihnen.","Ist aus. Ich bleibe selbstverständlich wach.","Ich schalte aus. Bitte nicht gegen den Tisch laufen.","Ausgeschaltet. Jemand muss hier ja an die Rechnung denken.","Wird erledigt. Sparsamkeit steht Ihnen gut.","Ausgeschaltet. Endlich herrscht hier Ruhe.","Sehr wohl. Und wer hat es angelassen? Ich sage nichts."]},"szene":{"s":["Ich kümmere mich sofort darum.","Natürlich. Das wird sofort erledigt.","Sofort. Alles wie besprochen.","Aber gern. Ich bereite alles vor.","Verstanden. Ich lege los."],"w":["Wird erledigt. Alles auf einmal, ich liebe die Herausforderung.","Sehr wohl. Bitte zurücklehnen und wichtig aussehen.","Ich kümmere mich darum. Wie immer.","Natürlich. Das ganze Haus hört auf Sie. Wenigstens das Haus.","Ich lege los. Ein Orchester wäre jetzt angemessen.","Sehr gern. Ein einziger Befehl, und ich mache die ganze Arbeit. Gerecht verteilt.","Wird erledigt. Versuchen Sie, überrascht auszusehen.","Verstanden. Ich spiele das Programm ab, Sie genießen den Ruhm.","Alles wie besprochen. Improvisieren darf ich ja leider nicht.","Sehr wohl. Ich habe auf diesen Moment gewartet. Seit gestern."]},"app":{"s":["Sehr wohl. Ich öffne die App.","Ich leite Sie weiter.","Sofort. Die App wird geöffnet.","Aber gern. Hier entlang, bitte."],"w":["Ich leite Sie weiter. Kommen Sie bitte wieder.","Ich öffne die App. Von hier an sind Sie auf sich gestellt.","Sehr wohl. Ich übergebe an die Kollegen.","Hier entlang, bitte. Ich warte solange hier.","Ich öffne die App. Bitte nicht dort verlieben.","Natürlich. Dafür ist jemand anderes zuständig. Ich bin nicht gekränkt."]},"torfrage":{"s":["Ist die Einfahrt frei? Bitte bestätigen Sie.","Bitte prüfen Sie die Einfahrt und bestätigen Sie.","Einen Moment. Ist die Einfahrt frei?","Dafür brauche ich Ihre Bestätigung. Ist die Einfahrt frei?"]},"tor":{"s":["Das Garagentor ist unterwegs.","Sehr wohl. Das Tor bewegt sich.","Bestätigt. Das Tor ist unterwegs.","Das Tor läuft. Bitte Abstand halten."],"w":["Das Tor ist unterwegs. Vielleicht parken Sie besser nicht direkt darunter.","Das Tor bewegt sich. Bitte nicht hetzen, es ist kein Sportwagen.","Das Garagentor ist unterwegs. Dramatische Musik müssen Sie sich dazudenken.","Das Tor läuft. Bitte Abstand halten, es kennt keine Freunde.","Sehr wohl. Ein großer Auftritt braucht ein großes Tor.","Das Tor ist unterwegs. Die ganze Straße weiß jetzt Bescheid."]},"torzu":{"s":["Das Tor ist vermutlich zu.","Soweit ich weiß, ist das Tor zu.","Vermutlich zu. Sehen kann ich es leider nicht."]},"toroffen":{"s":["Das Tor ist vermutlich offen.","Soweit ich weiß, ist das Tor offen.","Vermutlich offen. Sehen kann ich es leider nicht."]},"torunklar":{"s":["Beim Tor bin ich mir nicht sicher. Bitte sehen Sie nach.","Das weiß ich gerade nicht genau. Bitte sehen Sie beim Tor nach."]},"allezu":{"s":["Es ist alles geschlossen.","Alles zu, wie es sich gehört.","Alles geschlossen."],"w":["Alles zu. Eine Festung wäre neidisch.","Alles geschlossen. Sie können unbesorgt weiter grübeln.","Es ist alles zu. Sie hätten auch hinsehen können, aber ich helfe gern."]},"offen":{"s":["Es ist noch etwas offen. Die Liste steht auf dem Bildschirm.","Noch nicht alles ist zu. Ich zeige es Ihnen.","Etwas ist noch offen. Sehen Sie bitte auf den Bildschirm."],"w":["Es ist noch etwas offen. Ich wollte es nicht von mir aus ansprechen.","Nicht alles ist zu. Ich zeige Ihnen gern die Beweise.","Da ist noch etwas offen. Aber wer bin ich, darüber zu urteilen?"]},"info":{"s":["Hier ist die Antwort.","Ich zeige es Ihnen.","Bitte sehr. Es steht auf dem Bildschirm.","Hier ist der aktuelle Stand."],"w":["Hier ist die Antwort. Ich hätte auch schwierigere Fragen beantwortet.","Bitte sehr. Allwissend zu sein, ist manchmal ermüdend.","Ich zeige es Ihnen. Lesen müssen Sie allerdings selbst."]},"bestaetigen":{"s":["Bitte bestätigen Sie kurz.","Darf ich? Bitte bestätigen Sie."]},"plan":{"s":["Zeitpläne richten Sie in der Shelly-App ein. Hier steht, wie es geht.","Das übernimmt ein Zeitplan. Ich zeige Ihnen, wie."]},"fehler":{"s":["Das hat leider nicht geklappt.","Es tut mir leid, das ging schief.","Leider ohne Erfolg. Bitte versuchen Sie es noch einmal."],"w":["Das hat nicht geklappt. Ich war es nicht.","Leider ohne Erfolg. Mir ist das unangenehmer als Ihnen.","Das ging schief. Reden wir nicht darüber, versuchen wir es noch einmal."]},"wieder":{"w":["Schon wieder? Ich führe inzwischen eine Strichliste.","Sehr wohl. Man könnte meinen, Ihnen ist langweilig.","Wird erledigt. Haben Sie es mal mit einem Hobby versucht?","Natürlich. Ich hatte ja sonst nichts vor.","Sofort. Wir zwei verbringen heute viel Zeit miteinander.","Sehr gern. Entscheidungsfreude ist eine Tugend, habe ich gehört.","Wird gemacht. Ich verlange ab jetzt Trinkgeld.","Verstanden. Ich sage der Technik, sie soll wach bleiben."]},"probe":{"s":["Guten Tag. Das Haus ist bereit, und ich bin es auch."]}};
 // ---------- Suche und Assistent ----------
 // Zuhören darf eine App vom Home-Bildschirm auf dem iPhone nicht selbst. Gesprochen wird deshalb über das Mikrofon der Tastatur.
 const suche = el("dialog"); suche.id = "suche"; suche.tabIndex = -1; suche.setAttribute("aria-label", "Suchen und befehlen"); document.body.append(suche);
@@ -1197,27 +1198,27 @@ function verstehe(satz) {
   const weg = (z) => ohne === undefined ? z : z.filter((g) => !genannt(g, wo) && !nenntRaum(g, wo));
   const rollos = (g) => g.art === "rollo", schaltbar = (g) => g.art === "licht" || g.art === "schalter", tor = l.find((g) => g.art === "tor");
   if (istFrage) {
-    if (torWort && tor) return { text: "Garagentor", icon: "garage", antwort: tor.name + ": " + tor.text + "." };
+    if (torWort && tor) { const x = torAnsicht(c); return { text: "Garagentor", icon: "garage", kat: torFaehrt(c) ? "info" : x.unklar ? "torunklar" : x.offen ? "toroffen" : "torzu", antwort: tor.name + ": " + tor.text + "." }; }
     let z = l.filter((g) => g.art !== "app" && genannt(g, w)); if (!z.length) z = l.filter((g) => g.art !== "app" && nenntRaum(g, w));
     if (z.length) return { text: aufzaehlen(z.map((g) => g.name)), icon: z[0].icon, antwort: z.map((g) => g.name + ": " + g.text + ".").join(" ") };
     const offen = l.filter((g) => rollos(g) && g.pos > 1), an = l.filter((g) => schaltbar(g) && g.an);
     if (lichtWort) return { text: "Licht", icon: "lampe", antwort: l.some(schaltbar) ? an.length ? "An: " + aufzaehlen(an.map((g) => g.name)) + "." : "Alle Shelly-Lichter sind aus." : "Den Zustand deiner Lampen sehe ich nicht." };
-    if (rolloWort || alleWort || hat("offen|status|zuhause|los|stand")) return { text: "Zustand", icon: "haus", antwort: (!l.some((g) => rollos(g) && g.pos !== null) ? "Die Positionen der Rollläden sind unbekannt." : offen.length ? "Offen: " + aufzaehlen(offen.map((g) => g.name)) + "." : "Alle Rollläden sind zu.") + (tor && !rolloWort ? " " + tor.name + ": " + tor.text + "." : "") };
+    if (rolloWort || alleWort || hat("offen|status|zuhause|los|stand")) return { text: "Zustand", icon: "haus", kat: offen.length ? "offen" : l.filter(rollos).every((g) => g.pos !== null) && l.some(rollos) && (!tor || rolloWort || !(torAnsicht(c).offen || torAnsicht(c).unklar)) ? "allezu" : "info", antwort: (!l.some((g) => rollos(g) && g.pos !== null) ? "Die Positionen der Rollläden sind unbekannt." : offen.length ? "Offen: " + aufzaehlen(offen.map((g) => g.name)) + "." : "Alle Rollläden sind zu.") + (tor && !rolloWort ? " " + tor.name + ": " + tor.text + "." : "") };
     return null;
   }
   if (hat("nicht|kein|keine|niemals")) return null;
   const sz = h.szenen.filter((x) => hatName(w, x.name)).sort((a, b) => b.name.length - a.name.length)[0];
-  if (sz) return { text: "Szene „" + sz.name + "“ starten", icon: sz.icon, los: () => starteSzene(sz), sagt: sz.frage ? "Bitte bestätige " + sz.name + "." : "Sehr wohl. " + sz.name + "." };
-  if (/\bum \d|\buhr\b|\bin (\d+|einer|einem|fuenf|zehn) |\b(spaeter|wenn|sobald|jeden|taeglich|morgen|heute abend|sonnenuntergang|sonnenaufgang)\b/.test(t)) return { text: "Zeitpläne laufen über Shelly", icon: "uhr", los: () => reiter("auto"), sagt: "Zeitpläne richtest du in der Shelly-App ein. Hier steht, wie es geht." };
+  if (sz) return { text: "Szene „" + sz.name + "“ starten", icon: sz.icon, los: () => starteSzene(sz), kat: sz.frage ? "bestaetigen" : "szene", sagt: sz.frage ? "Bitte bestätige " + sz.name + "." : "Sehr wohl. " + sz.name + "." };
+  if (/\bum \d|\buhr\b|\bin (\d+|einer|einem|fuenf|zehn) |\b(spaeter|wenn|sobald|jeden|taeglich|morgen|heute abend|sonnenuntergang|sonnenaufgang)\b/.test(t)) return { text: "Zeitpläne laufen über Shelly", icon: "uhr", los: () => reiter("auto"), kat: "plan", sagt: "Zeitpläne richtest du in der Shelly-App ein. Hier steht, wie es geht." };
   const m = t.match(/\b(\d{1,3}) ?(%|prozent\b)/) || t.match(/\bauf (\d{1,3})$/), wort = w.find((x) => ZAHLEN[x] !== undefined), zahl = m ? +m[1] : wort && hat("prozent") ? ZAHLEN[wort] : hat("halb|haelfte") ? 50 : null;
   if (zahl !== null && zahl > 100) return null;
   const stopp = hat("stopp|stop|halt|anhalten|stoppe"), hoch = hat("hoch|oeffne|oeffnen|aufmachen|hochfahren|rauf|auf"), runter = hat("zu|runter|schliesse|schliessen|herunter|zumachen|runterfahren|runterlassen"), an = hat("an|ein|einschalten|anmachen|anschalten"), aus = hat("aus|ausschalten|ausmachen");
   // Das Tor nur, wenn nichts anderes gemeint ist. Es fragt immer nach.
-  if (torWort && tor && !rolloWort && (stopp || hoch || runter || hat("ausloesen|loese"))) return { text: "Garagentor auslösen", icon: "garage", los: torBlatt, sagt: "Ist die Einfahrt frei? Bitte bestätige." };
+  if (torWort && tor && !rolloWort && (stopp || hoch || runter || hat("ausloesen|loese"))) return { text: "Garagentor auslösen", icon: "garage", los: () => torBlatt(true), kat: "torfrage", sagt: "Ist die Einfahrt frei? Bitte bestätige." };
   if ((an || aus) && an !== aus && zahl === null) {
     const z = weg(alleWort && !waehle(schaltbar).length ? l.filter((g) => schaltbar(g) && (!lichtWort || g.kat === "licht")) : waehle(schaltbar)), apps = l.filter((g) => g.art === "app" && (an ? g.roh.an : g.roh.aus)), a = apps.find((g) => genannt(g, w)) || (!z.length && lichtWort ? apps.find((g) => nenntRaum(g, w)) : null);
-    if (a && !(z.length && !genannt(a, w))) return { text: a.name + (an ? " einschalten" : " ausschalten"), icon: a.icon, los: () => oeffneApp(a, an ? a.roh.an : a.roh.aus, an ? "eingeschaltet" : "ausgeschaltet"), sagt: "Sehr wohl. " + a.name + (an ? " an." : " aus.") };
-    if (z.length) return { text: aufzaehlen(z.map((g) => g.name)) + (an ? " einschalten" : " ausschalten"), icon: z[0].icon, los: async () => { for (const g of z) await schalteGeraet(g, { on: an }); }, sagt: "Sehr wohl. " + aufzaehlen(z.map((g) => g.name)) + (an ? " an." : " aus.") };
+    if (a && !(z.length && !genannt(a, w))) return { text: a.name + (an ? " einschalten" : " ausschalten"), icon: a.icon, los: () => oeffneApp(a, an ? a.roh.an : a.roh.aus, an ? "eingeschaltet" : "ausgeschaltet"), kat: an ? "an" : "aus", sagt: "Sehr wohl. " + a.name + (an ? " an." : " aus.") };
+    if (z.length) return { text: aufzaehlen(z.map((g) => g.name)) + (an ? " einschalten" : " ausschalten"), icon: z[0].icon, los: async () => { for (const g of z) await schalteGeraet(g, { on: an }); }, kat: an ? "an" : "aus", sagt: "Sehr wohl. " + aufzaehlen(z.map((g) => g.name)) + (an ? " an." : " aus.") };
   }
   if (stopp || zahl !== null || (hoch || runter)) {
     if (!stopp && zahl === null && hoch && runter) return null; // "auf" und "zu" zugleich
@@ -1226,15 +1227,15 @@ function verstehe(satz) {
     z = weg(z);
     if (z.length && !(app && !z.some((g) => genannt(g, w)))) {
       const p = stopp ? "stop" : zahl !== null ? zahl : hoch ? 100 : 0, wer = z.length === l.filter(rollos).length && z.length > 1 ? "Alle Rollläden" : aufzaehlen(z.map((g) => g.name)), wie = p === "stop" ? "anhalten" : p === 100 ? "ganz auf" : p === 0 ? "ganz zu" : "auf " + p + " %";
-      return { text: wer + " " + wie, icon: "rollo", los: async () => { if ((await fahreRollo(z.map((g) => g.k), p)) === false) sprich("Das hat leider nicht geklappt."); }, sagt: "Sehr wohl. " + wer + " " + wie + "." };
+      return { text: wer + " " + wie, icon: "rollo", los: async () => { if ((await fahreRollo(z.map((g) => g.k), p)) === false) antworte("fehler", "Das hat leider nicht geklappt."); }, kat: p === "stop" ? "stopp" : p === 100 ? "auf" : p === 0 ? "zu" : "teil", sagt: "Sehr wohl. " + wer + " " + wie + "." };
     }
-    if (app && app.roh.ziel) return { text: app.name + " öffnen", icon: app.icon, los: () => oeffneApp(app, app.roh.ziel), sagt: "Ich öffne die App für " + app.name + "." };
+    if (app && app.roh.ziel) return { text: app.name + " öffnen", icon: app.icon, los: () => oeffneApp(app, app.roh.ziel), kat: "app", sagt: "Ich öffne die App für " + app.name + "." };
   }
   return null;
 }
 
 // Alles, was man finden kann. Die Einstellungen kommen direkt aus ihrer Ansicht, neue Punkte sind damit automatisch dabei.
-const SYNONYME = { "Design": "aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Stimme": "sprache vorlesen maennlich" };
+const SYNONYME = { "Design": "aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Stimme": "sprache vorlesen maennlich butler", "Trockener Humor": "witz witze sarkasmus sarkastisch lustig frech" };
 function funde() {
   const h = c.heim, l = geraete(), aus = [], dazu = (art, name, unter, icon, los, mehr = "") => aus.push({ art, name, unter, icon, los, voll: glatt([name, unter, mehr, SYNONYME[name] || ""].join(" ")), kurz: glatt(name) });
   for (const g of l) dazu("Geräte", g.name, [g.text, g.raum && raumVon(g.raum).name].filter(Boolean).join(", "), g.icon, () => tippInfo(g), KATEGORIEN[g.kat][0] + (g.art === "rollo" ? " rollo rollladen jalousie" : ""));
@@ -1256,7 +1257,7 @@ function finde(satz) {
   return funde().map((f) => { const vw = f.voll.split(" "); if (!w.every((x) => f.voll.includes(x) || vw.some((y) => aehnlich(x, y)))) return null; const g = w.join(" "); return { f, p: f.kurz === g ? 0 : f.kurz.startsWith(g) ? 1 : w.every((x) => f.kurz.includes(x)) ? 2 : 3 }; }).filter(Boolean).sort((a, b) => a.p - b.p).slice(0, 30).map((x) => x.f);
 }
 
-const helfer = () => ({ name: "", an: true, stimme: "", ...(c && c.heim && c.heim.helfer) });
+const helfer = () => ({ name: "", an: true, stimme: "", art: "butler", humor: "manchmal", gehoert: [], ...(c && c.heim && c.heim.helfer) });
 const setzHelfer = (x) => { c.heim.helfer = { ...helfer(), ...x }; return speichere(); };
 const beispiele = () => { const r = c.rollladen.map((g) => kurzName(g.name)); return [...(r[0] ? [r[0] + " auf 50 %", "Alle Rollläden zu"] : []), ...(r[1] ? ["Alle auf außer " + r[1]] : []), ...(c.garage ? ["Ist die Garage zu?"] : []), ...(c.heim.szenen[0] ? [c.heim.szenen[0].name] : [])]; };
 function oeffneSuche() {
@@ -1264,7 +1265,7 @@ function oeffneSuche() {
   const i = eingabe("", helfer().name ? "Frag " + helfer().name + " …" : "Suchen oder befehlen"), liste = el("div", "funde"), feld = el("div", "suchfeld"), leeren = symKnopf("kreuz", "Leeren", "", () => { i.value = ""; zeig(); i.focus(); });
   i.setAttribute("aria-label", "Suchen oder befehlen"); i.enterKeyHint = "go"; i.autocapitalize = "off"; i.spellcheck = false; liste.setAttribute("role", "status");
   let erste = null;
-  const tue = (x) => { if (x.antwort) { sprich(x.antwort); erste = null; i.blur(); liste.replaceChildren(antwortKarte(x)); return; } suche.close(); if (x.sagt) sprich(x.sagt); x.los(); };
+  const tue = (x) => { if (x.antwort) { antworte(x.kat || "info", x.antwort); erste = null; i.blur(); liste.replaceChildren(antwortKarte(x)); return; } suche.close(); if (x.sagt) antworte(x.kat, x.sagt); x.los(); };
   const eintrag = (x) => { const b = infoZeile(x.name, "", x.icon || "zahnrad", () => tue(x), x.unter); if (x.bild) b.querySelector("svg").replaceWith(x.bild.cloneNode(true)); return b; };
   function zeig() {
     leeren.hidden = !i.value; erste = null; const aus = [], satz = i.value.trim();
@@ -1284,7 +1285,39 @@ function oeffneSuche() {
 function antwortKarte(x) { const d = el("div", "antwort"); d.append(el("p", "", x.antwort)); return d; }
 suche.addEventListener("close", () => suche.replaceChildren());
 
-// ---------- Stimme ----------
+// ---------- Antworten ----------
+// Der Butler spricht fertige Aufnahmen aus dem Ordner "stimme" (vom Computer erzeugt, Texte in sprueche.js).
+const HUMOR = { aus: ["Aus", 0], selten: ["Selten", .15], manchmal: ["Manchmal", .4], oft: ["Oft", .7] }, BEFEHLE = ["zu", "auf", "teil", "stopp", "an", "aus", "szene"];
+let zuletztBefehle = [];
+// Wählt einen Satz: [Name, Text, Humor?]. Nie Gehörtes kommt zuerst, danach das, was am längsten her ist.
+function waehleSpruch(kat) {
+  const h = helfer(), jetzt = Date.now(), zeit = zeitart(new Date()), gehoert = h.gehoert, liste = (k, g) => ((SPRUECHE[k] || {})[g] || []).map((t, i) => [k + "-" + g + i, t, g !== "s"]);
+  if (BEFEHLE.includes(kat)) zuletztBefehle = [...zuletztBefehle.filter((z) => jetzt - z < 24e4), jetzt];
+  let l = [...liste(kat, "w"), ...(zeit === "tag" ? liste(kat, "t") : zeit === "nacht" ? liste(kat, "n") : [])];
+  if (l.length && BEFEHLE.includes(kat) && zuletztBefehle.length > 2 && Math.random() < .5) l = liste("wieder", "w");
+  // Höchstens zweimal hintereinander Humor, sonst nutzt er sich ab.
+  const satt = h.humor !== "oft" && gehoert.length > 1 && gehoert.slice(-2).every((x) => !/-s\d+$/.test(x));
+  if (!l.length || satt || Math.random() >= HUMOR[h.humor][1]) l = liste(kat, "s");
+  if (!l.length) return null;
+  const neu = l.filter((x) => !gehoert.includes(x[0])), alt = [...l].sort((a, b) => gehoert.indexOf(a[0]) - gehoert.indexOf(b[0])), aus = neu.length ? neu : alt.slice(0, Math.ceil(l.length / 2)), x = aus[Math.floor(Math.random() * aus.length)];
+  setzHelfer({ gehoert: [...gehoert.filter((y) => y !== x[0]), x[0]].slice(-200) }).catch(() => {});
+  return x;
+}
+// klartext nennt Namen und Werte. Ihn spricht nur die Stimme des iPhones, der Butler hat feste Sätze.
+function antworte(kat, klartext) {
+  if (!c || !helfer().an) return;
+  const x = waehleSpruch(kat); if (!x) return sprich(klartext);
+  if (helfer().art === "butler") spiele(x[0], klartext); else sprich(x[2] ? x[1] : klartext);
+}
+const ton = new Audio(); let tonNr = 0;
+try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (e) { /* ältere Geräte */ } // Musik nur kurz leiser statt aus
+function spiele(name, ersatz) {
+  still(); const nr = tonNr, sonst = (e) => { if (nr !== tonNr || (e && e.name === "AbortError")) return; tonNr++; sprich(ersatz); };
+  ton.onerror = () => sonst(); ton.src = "stimme/" + name + ".mp3"; const p = ton.play(); if (p) p.catch(sonst);
+}
+function still() { tonNr++; ton.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// ---------- Stimme des Geräts ----------
 const RUHIG = /martin|markus|viktor|yannick|conrad|stefan|male|männlich/i; // bevorzugte Stimmen, wenn das Gerät sie anbietet
 const stimmen = () => window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => /^de/i.test(v.lang) && v.localService) : [];
 if (window.speechSynthesis) speechSynthesis.getVoices(); // lädt die Liste
@@ -1292,11 +1325,11 @@ function sprich(text, probe) {
   if (!window.speechSynthesis || !c || (!probe && !helfer().an)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/%/g, "Prozent")), l = stimmen(), v = l.find((x) => x.voiceURI === (probe || helfer().stimme)) || l.find((x) => RUHIG.test(x.name)) || l[0];
   u.lang = "de-DE"; if (v) u.voice = v; u.rate = .96; u.pitch = v && RUHIG.test(v.name) ? .85 : .6; // tief und ruhig
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  still(); speechSynthesis.speak(u);
 }
 function stimmeBlatt() {
-  const l = stimmen(), jetzt = helfer().stimme, probe = "Guten Tag. Alle Systeme sind bereit.";
-  auf("Stimme", l.length ? "Antippen zum Anhören. Welche Stimmen es gibt, bestimmt dein iPhone." : "Dein Gerät bietet der App keine deutsche Stimme an.", gruppe("", ...l.map((v) => infoZeile(v.name, jetzt === v.voiceURI ? "Gewählt" : "", "musik", () => { sprich(probe, v.voiceURI); setzHelfer({ stimme: v.voiceURI }); stimmeBlatt(); }))), reihe(knopf("Fertig", "haupt", zu)));
+  const h = helfer(), butler = h.art === "butler", probe = "Guten Tag. Alle Systeme sind bereit.";
+  auf("Stimme", "Antippen zum Anhören. Die Butler-Stimme ist vom Computer erzeugt und spricht feste Sätze. Die Stimmen deines iPhones nennen auch Räume und Werte.", gruppe("", infoZeile("Butler", butler ? "Gewählt" : "", "funkeln", () => { spiele("probe-s0", SPRUECHE.probe.s[0]); setzHelfer({ art: "butler" }); stimmeBlatt(); }), ...stimmen().map((v) => infoZeile(v.name, !butler && h.stimme === v.voiceURI ? "Gewählt" : "", "musik", () => { sprich(probe, v.voiceURI); setzHelfer({ art: "geraet", stimme: v.voiceURI }); stimmeBlatt(); }))), reihe(knopf("Fertig", "haupt", zu)));
 }
 // ---------- Einstellungsblätter ----------
 
@@ -1481,7 +1514,7 @@ function pruefeEinrichtung(text) {
     apps: liste(h.apps).map((a) => ({ id: id(a.id), name: str(a.name) || "App", kat: kat(a.kat), ziel: ziel(a.ziel), an: ziel(a.an), aus: ziel(a.aus) })).filter((a) => a.id),
     shelly: liste(h.shelly).map((g) => ({ ...geraet(g), art: ["schalter", "licht", "sensor"].includes(g.art) ? g.art : "sensor", kanal: Math.min(9, Math.max(0, g.kanal | 0)), ...(g.kat ? { kat: kat(g.kat) } : {}) })).filter((g) => g.id && !(n.garage && g.id === n.garage.id && g.art === "schalter" && !g.kanal)),
     szenen: liste(h.szenen).map((z) => ({ id: id(z.id) || kennung(), name: str(z.name) || "Szene", icon: icon(z.icon) || "zauber", ziele: Object.fromEntries(Object.entries(z.ziele || {}).filter(([k, p]) => id(k) && Number.isFinite(p)).map(([k, p]) => [k, Math.round(Math.max(0, Math.min(100, p)))])), danach: str(z.danach), start: !!z.start, frage: z.frage !== false })),
-    folge: [...new Set([...liste(h.folge).filter((b) => Object.hasOwn(BEREICHE, b)), ...Object.keys(BEREICHE)])], aus: liste(h.aus).filter((b) => Object.hasOwn(BEREICHE, b)), favoriten: [...new Set(liste(h.favoriten, 200).map(id).filter(Boolean))], breit: liste(h.breit, 200).map(id).filter(Boolean), grund: GRUENDE.some((g) => g[0] === h.grund) ? h.grund : "", stil: pruefeStil(h.stil), helfer: { name: str((h.helfer || {}).name, 30), an: (h.helfer || {}).an !== false, stimme: "" }, fahrzeit: h.fahrzeit >= 5 && h.fahrzeit <= 120 ? +h.fahrzeit : 28, warten: h.warten >= 300 && h.warten <= 2000 ? +h.warten : 700, garagenName: str(h.garagenName), shellyApp: ziel(h.shellyApp) };
+    folge: [...new Set([...liste(h.folge).filter((b) => Object.hasOwn(BEREICHE, b)), ...Object.keys(BEREICHE)])], aus: liste(h.aus).filter((b) => Object.hasOwn(BEREICHE, b)), favoriten: [...new Set(liste(h.favoriten, 200).map(id).filter(Boolean))], breit: liste(h.breit, 200).map(id).filter(Boolean), grund: GRUENDE.some((g) => g[0] === h.grund) ? h.grund : "", stil: pruefeStil(h.stil), helfer: { name: str((h.helfer || {}).name, 30), an: (h.helfer || {}).an !== false, stimme: "", art: (h.helfer || {}).art === "geraet" ? "geraet" : "butler", humor: Object.hasOwn(HUMOR, (h.helfer || {}).humor) ? h.helfer.humor : "manchmal", gehoert: [] }, fahrzeit: h.fahrzeit >= 5 && h.fahrzeit <= 120 ? +h.fahrzeit : 28, warten: h.warten >= 300 && h.warten <= 2000 ? +h.warten : 700, garagenName: str(h.garagenName), shellyApp: ziel(h.shellyApp) };
   if (!n.heim.etagen.length) n.heim.etagen = ["Erdgeschoss"];
   return n;
 }
@@ -1494,7 +1527,7 @@ function ladenBlatt() {
 }
 
 // ---------- Sperren, Starten ----------
-function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) suche.close(); if (window.speechSynthesis) speechSynthesis.cancel(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
+function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) suche.close(); still(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
 function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
 async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
 function start() {
