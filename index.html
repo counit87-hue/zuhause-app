@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3tfyU2E6XJ5CHI9v3DAmIBw35S/+DN31skSf8y/+dpU='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nOLhvhJegg/d1GClsOt/rsW0oaXM5ovsAIm8farqHvs='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -500,7 +500,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "29";
+const VERSION = "30";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1346,9 +1346,9 @@ function oeffneSuche(sprechen, rest) {
     function ergebnis(grund, varianten) {
         if (!c || !suche.open) return;
         if (grund) {
-          if ((gruss || art === "folge") && grund === "not-allowed") freihaendig = false;
+          if ((gruss || art === "folge") && ["not-allowed", "tot"].includes(grund)) freihaendig = false; // künftig ohne gesprochene Begrüßung sofort zuhören
           if ((art === "auto" || art === "folge") && (grund === "no-speech" || grund === "aborted" || art === "auto")) return sucheZu();
-          zeig(); liste.prepend(antwortKarte({ antwort: hoerText(grund) }), nochmal()); return;
+          zeig(); liste.prepend(antwortKarte({ antwort: hoerHinweis(grund) }), nochmal()); return;
         }
         const satz = besteVariante(varianten), g = glatt(satz);
         if (!g || g === "?") return hoere("folge");
@@ -1401,13 +1401,32 @@ function antworte(kat, klartext) {
 let danach = null, danachUhr = 0;
 function dann(lief, f, sonst = 700) { danach = f; clearTimeout(danachUhr); danachUhr = setTimeout(fertigGesprochen, lief ? 9000 : sonst); }
 function fertigGesprochen() { clearTimeout(danachUhr); const f = danach; danach = null; if (f) f(); }
-const ton = new Audio(); let tonNr = 0;
+// Abgespielt wird über Web Audio: Nach einem normalen Audio-Element hängt auf manchen iPhones die Spracherkennung (WebKit 321436).
+let tonWerk = null, tonQuelle = null, tonLauf = 0, tonNr = 0; const tonSpeicher = new Map();
+function weckeTon() { try { tonWerk = tonWerk || new (window.AudioContext || window.webkitAudioContext)(); return tonWerk.state === "running" ? Promise.resolve() : tonWerk.resume().catch(() => {}); } catch (e) { return Promise.resolve(); } }
+async function ladeTon(name) {
+  if (!tonSpeicher.has(name)) { const a = await fetch(name); if (!a.ok) throw new Error("Aufnahme fehlt"); const roh = await a.arrayBuffer(); if (tonSpeicher.size > 40) tonSpeicher.clear(); tonSpeicher.set(name, await new Promise((ok, nein) => tonWerk.decodeAudioData(roh, ok, nein))); }
+  return tonSpeicher.get(name);
+}
+const ton = Object.assign(new EventTarget(), {
+  src: "", paused: true, muted: false, load() { weckeTon(); },
+  async play() {
+    ton.pause(); const nr = ++tonLauf, wach = weckeTon(), ab = () => { if (nr !== tonLauf) throw new DOMException("Abgebrochen", "AbortError"); }; ton.paused = false;
+    try {
+      const daten = await ladeTon(ton.src); ab(); await Promise.race([wach, new Promise((ok) => setTimeout(ok, 1500))]); ab();
+      if (tonWerk.state !== "running") throw new DOMException("Ton noch gesperrt", "NotAllowedError");
+      const q = tonWerk.createBufferSource(), laut = tonWerk.createGain(); q.buffer = daten; laut.gain.value = ton.muted ? 0 : 1; q.connect(laut); laut.connect(tonWerk.destination);
+      q.onended = () => { if (nr !== tonLauf) return; tonQuelle = null; ton.paused = true; ton.dispatchEvent(new Event("ended")); }; tonQuelle = q; q.start(); ton.dispatchEvent(new Event("playing"));
+    } catch (e) { if (nr === tonLauf) ton.paused = true; throw e; }
+  },
+  pause() { tonLauf++; if (tonQuelle) { const q = tonQuelle; tonQuelle = null; try { q.stop(); } catch (e) { /* schon zu Ende */ } } if (!ton.paused) { ton.paused = true; ton.dispatchEvent(new Event("pause")); } },
+});
 // Während der Butler spricht, pulsiert in den Technik-Designs der Kern.
-for (const [t, an] of [["playing", 1], ["pause", 0], ["ended", 0], ["error", 0]]) ton.addEventListener(t, () => { if (an) document.body.dataset.spricht = "1"; else delete document.body.dataset.spricht; });
+for (const [t, an] of [["playing", 1], ["pause", 0], ["ended", 0]]) ton.addEventListener(t, () => { if (an) document.body.dataset.spricht = "1"; else delete document.body.dataset.spricht; });
 ton.addEventListener("ended", fertigGesprochen);
 function spiele(name, ersatz) {
   still(); const nr = tonNr, sonst = (e) => { if (nr !== tonNr || (e && e.name === "AbortError")) return; tonNr++; const f = danach; if (e && e.name === "NotAllowedError") return fertigGesprochen(); dann(sprich(ersatz), f, 50); };
-  ton.onerror = () => sonst(); ton.src = "stimme/" + name + ".mp3"; const p = ton.play(); if (p) p.catch(sonst);
+  ton.src = "stimme/" + name + ".mp3"; const p = ton.play(); if (p) p.catch(sonst);
   return true;
 }
 function still() { tonNr++; danach = null; clearTimeout(danachUhr); ton.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); }
@@ -1430,32 +1449,36 @@ function stimmeBlatt() {
 // Ab etwa iOS 26.6 darf wohl auch eine App vom Home-Bildschirm die Spracherkennung des iPhones nutzen. Klappt es nicht, bleibt das Mikrofon der Tastatur.
 const MIKRO = "zuhause.mikro", Erkennung = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 // Die Marke steht nur während des Zuhörens. Ist sie beim Start noch da, hat das Zuhören die App beendet: dann nicht von selbst wiederholen.
-let ohr = null, mikroKaputt = !!localStorage.getItem(MIKRO); localStorage.removeItem(MIKRO);
-const tonArt = (x) => { try { if (navigator.audioSession) navigator.audioSession.type = x; } catch (e) { /* ältere Geräte */ } };
+let mikroLief = false, ohr = null, mikroKaputt = !!localStorage.getItem(MIKRO); localStorage.removeItem(MIKRO);
+const tonArt = (x) => { try { if (navigator.audioSession && navigator.audioSession.type !== x) navigator.audioSession.type = x; } catch (e) { /* ältere Geräte */ } };
 tonArt("transient"); // Musik nur kurz leiser statt aus
 function hoerAuf() { if (ohr) ohr(); }
 // Ruft zwischen(Text) laufend auf und am Ende genau einmal fertig(Grund, Varianten). Ohne Grund wurde etwas verstanden.
 // Wurde gerade noch auf den Namen gewartet, braucht das Mikrofon manchmal einen zweiten Anlauf (nochmal).
+let hoerGrund = ""; // genaue Meldung des Geräts für den Hinweis
 function lausche(zwischen, fertig, nochmal) {
-  hoerAuf(); wacheAus(); still();
+  hoerAuf(); wacheAus(); still(); hoerGrund = "";
   if (!Erkennung()) return fertig("fehlt", []); if (mikroKaputt) return fertig("kaputt", []);
   let varianten = [], uhr = 0, fehler = "", vorbei = false, r;
-  const weg = () => { vorbei = true; clearTimeout(uhr); ohr = null; localStorage.removeItem(MIKRO); tonArt("transient"); };
+  const weg = () => { vorbei = true; clearTimeout(uhr); ohr = null; localStorage.removeItem(MIKRO); };
   const schluss = (grund) => { if (vorbei) return; weg(); try { r.abort(); } catch (e) { /* schon zu Ende */ } fertig(varianten.length ? "" : grund, varianten); };
   const warte = (ms, f) => { clearTimeout(uhr); uhr = setTimeout(f, ms); };
+  // Ein zweiter Anlauf überlässt dem iPhone die Wahl der Tonart.
+  const anders = () => { weg(); tonArt("auto"); ohr = () => { ohr = null; clearTimeout(z); }; const z = setTimeout(() => { ohr = null; if (suche.open && c) lausche(zwischen, fertig, true); }, 350); };
   ohr = () => { if (vorbei) return; weg(); try { r.abort(); } catch (e) { /* schon zu Ende */ } };
   try {
     r = new (Erkennung())(); r.lang = "de-DE"; r.interimResults = true; r.maxAlternatives = 3;
-    r.onstart = () => { if (!vorbei && !fehler) warte(8000, () => schluss("no-speech")); };
+    r.onstart = () => { mikroLief = true; if (!vorbei && !fehler) warte(8000, () => schluss("no-speech")); };
     r.onresult = (e) => {
       if (vorbei) return; const l = [...e.results], text = l.map((x) => x[0].transcript).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
       varianten = l.length === 1 ? [...l[0]].map((x) => x.transcript.trim()).filter(Boolean) : [text]; zwischen(text);
       // Das Ende meldet das iPhone nicht zuverlässig. Eine kurze Pause genügt.
       warte(l.every((x) => x.isFinal) ? 250 : 1600, () => { try { r.stop(); } catch (x) { /* schon zu Ende */ } if (!vorbei) warte(700, () => schluss("")); });
     };
-    r.onerror = (e) => { if (vorbei) return; fehler = e.error || "fehler"; if (fehler === "aborted" && !nochmal && !varianten.length) { weg(); setTimeout(() => { if (suche.open && c) lausche(zwischen, fertig, true); }, 350); return; } if (!vorbei) warte(300, () => schluss(fehler)); }; r.onend = () => schluss(fehler || "no-speech");
-    localStorage.setItem(MIKRO, "1"); tonArt("play-and-record"); warte(15000, () => schluss("tot")); r.start();
-  } catch (e) { schluss("fehler"); }
+    r.onerror = (e) => { if (vorbei) return; fehler = e.error || "fehler"; hoerGrund = [fehler, e.message].filter(Boolean).join(": "); if (!nochmal && !varianten.length && !["no-speech", "not-allowed", "network"].includes(fehler)) return anders(); if (!vorbei) warte(300, () => schluss(fehler)); }; r.onend = () => schluss(fehler || "no-speech");
+    // Beim ersten Mal fragt das iPhone noch nach der Erlaubnis, das darf dauern.
+    localStorage.setItem(MIKRO, "1"); tonArt(nochmal ? "auto" : "play-and-record"); warte(mikroLief ? 4000 : 15000, () => { if (mikroLief && !nochmal) { try { r.abort(); } catch (e) { /* schon zu Ende */ } anders(); } else schluss("tot"); }); r.start();
+  } catch (e) { hoerGrund = [e.name, e.message].filter(Boolean).join(": "); if (nochmal) schluss("fehler"); else anders(); }
 }
 // Namen versteht die Erkennung oft leicht falsch. Ab sechs Buchstaben sind zwei Fehler erlaubt.
 function abstand(a, b) { let z = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(z[j] + 1, n[j - 1] + 1, z[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); z = n; } return z[b.length]; }
@@ -1490,17 +1513,20 @@ const HOERFEHLER = {
   "no-speech": "Ich habe nichts gehört. Sprich am besten direkt nach dem Antippen.", aborted: "Das Zuhören wurde unterbrochen.", network: "Die Spracherkennung hat gerade keine Verbindung." + TASTATUR,
   "not-allowed": "Das Mikrofon ist nicht freigegeben. Tippe auf „Noch einmal sprechen“ und dann auf „Erlauben“." + TASTATUR,
   "service-not-allowed": "Dein iPhone lässt die Spracherkennung hier nicht zu. Prüfe, ob Siri und die Diktierfunktion eingeschaltet sind." + TASTATUR,
+  fehlt: "Dein iPhone bietet dieser App keine Spracherkennung an. Schalte Siri oder die Diktierfunktion ein und starte die App neu. Hilft das nicht, kann ein Update auf das neueste iOS helfen." + TASTATUR,
+  tot: "Das iPhone hat auf den Start der Spracherkennung nicht reagiert." + TASTATUR,
   kaputt: "Beim letzten Zuhören wurde die App beendet. Dein iPhone unterstützt es hier vermutlich nicht." + TASTATUR,
 };
 const hoerText = (grund) => HOERFEHLER[grund] || "Direktes Zuhören klappt auf diesem Gerät nicht." + TASTATUR;
+const hoerHinweis = (grund) => hoerText(grund) + (grund === "no-speech" ? "" : " (Grund: " + (hoerGrund || grund).slice(0, 160) + ")");
 
 // ---------- Auf den Namen warten ----------
 // Nur wenn eingeschaltet, die App offen und entsperrt ist und sonst nichts läuft. Im Hintergrund erlaubt das iPhone kein Zuhören.
 let wache = null, wachFehler = 0, wachTipp = false;
 const wacheSoll = () => !!c && !!c.heim && helfer().rufen && !!helfer().name && !!Erkennung() && !mikroKaputt && wachFehler < 4 && !document.hidden && wand.hidden && !suche.open && !blatt.open && !popup.open && !ohr && !danach && ton.paused && !(window.speechSynthesis && speechSynthesis.speaking);
-function wacheAus() { if (!wache) return; const r = wache; wache = null; clearTimeout(r.uhr); localStorage.removeItem(MIKRO); tonArt("transient"); try { r.abort(); } catch (e) { /* schon zu Ende */ } }
+function wacheAus() { if (!wache) return; const r = wache; wache = null; clearTimeout(r.uhr); localStorage.removeItem(MIKRO); try { r.abort(); } catch (e) { /* schon zu Ende */ } }
 function wacheAn() {
-  const r = new (Erkennung())(), ende = () => { clearTimeout(r.uhr); if (wache === r) { wache = null; localStorage.removeItem(MIKRO); tonArt("transient"); } }; wache = r; r.lang = "de-DE"; r.continuous = true; r.interimResults = true;
+  const r = new (Erkennung())(), ende = () => { clearTimeout(r.uhr); if (wache === r) { wache = null; localStorage.removeItem(MIKRO); } }; wache = r; r.lang = "de-DE"; r.continuous = true; r.interimResults = true;
   r.onresult = (e) => {
     if (wache !== r) return; wachFehler = 0;
     // Nur das zuletzt Gesagte zählt, nicht das ganze Gespräch im Raum.
@@ -1510,7 +1536,8 @@ function wacheAn() {
   r.onerror = (e) => { if (wache === r && !["no-speech", "aborted"].includes(e.error)) wachFehler++; ende(); }; r.onend = ende;
   try { localStorage.setItem(MIKRO, "1"); tonArt("play-and-record"); r.start(); } catch (e) { wachFehler++; ende(); }
 }
-setInterval(() => { if (!wacheSoll()) wacheAus(); else if (!wache) wacheAn(); }, 700);
+// Erst wenn alles vorbei ist, bekommt andere Musik ihren Ton zurück. Ein Wechsel mitten im Gespräch stört die Erkennung.
+setInterval(() => { if (!ohr && !wache && !suche.open && ton.paused) tonArt("transient"); if (!wacheSoll()) wacheAus(); else if (!wache) wacheAn(); }, 700);
 // Der erste Tipp gibt Ton und Mikrofon frei, falls das iPhone es ohne Tipp ablehnt.
 addEventListener("pointerup", () => { if (wachTipp || !c || !c.heim || !helfer().rufen) return; wachTipp = true; wachFehler = 0; if (ton.paused && !danach) { ton.src = "stimme/probe-s0.mp3"; ton.load(); } }, true);
 function rufenUm(an) {
