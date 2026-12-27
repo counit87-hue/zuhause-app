@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KxqU30DDXXkB6ika5vcMBJ4SmEFh9UpDDb3/Q9rlTyU='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yzt4jS5tPp+TUPmE/JVBuWp57JYbwiJ0zP/Nn1ZmST8='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -121,11 +121,11 @@ function zeichne(a){const t=JSON.stringify(a);if(t===letzte)return;letzte=t;v=a;
 function auf(titel,text,...teile){blatt.replaceChildren(el("h2","",titel),el("p","",text),...teile);blatt.setAttribute("aria-label",titel);clearTimeout(zuUhr);ruhe();if(!blatt.open)blatt.showModal();blatt.focus()}
 function knopf(t,k,f){const b=el("button",k,t);b.onclick=f;return b}
 // Das Blatt gleitet nach unten weg. Währenddessen nimmt es keine weiteren Tipps an.
-let zuUhr=0,zug=null;
+let zuUhr=0,zug=null,fahrUhr=0;
 function ruhe(){blatt.inert=false;blatt.removeAttribute("style")}
 function schiebe(y,ms){blatt.style.animation="none";blatt.style.transition=ms?"transform "+ms+"ms ease-out":"none";blatt.style.transform="translateY("+y+"px)";blatt.style.setProperty("--dunkel",Math.max(0,1-y/blatt.offsetHeight))}
-function zu(){if(!blatt.open||blatt.inert)return;blatt.inert=true;schiebe(blatt.offsetHeight,220);clearTimeout(zuUhr);zuUhr=setTimeout(()=>blatt.close(),matchMedia("(prefers-reduced-motion:reduce)").matches?0:220)}
-blatt.addEventListener("close",()=>{clearTimeout(zuUhr);zug=null;ruhe()});
+function zu(){clearTimeout(fahrUhr);if(!blatt.open||blatt.inert)return;blatt.inert=true;schiebe(blatt.offsetHeight,220);clearTimeout(zuUhr);zuUhr=setTimeout(()=>blatt.close(),matchMedia("(prefers-reduced-motion:reduce)").matches?0:220)}
+blatt.addEventListener("close",()=>{clearTimeout(zuUhr);clearTimeout(fahrUhr);zug=null;ruhe()});
 // Nach unten wischen schließt. Der große Rollladen behält seine eigene Ziehbewegung.
 blatt.addEventListener("touchstart",(e)=>{const t=e.touches[0];zug=e.touches.length>1||blatt.inert||e.target.closest(".gross,select,input")||t.clientY<blatt.getBoundingClientRect().top?null:{x:t.clientX,y:t.clientY,dy:0,an:false,tempo:0,zeit:e.timeStamp}},{passive:true});
 blatt.addEventListener("touchmove",(e)=>{if(!zug)return;const t=e.touches[0],dy=t.clientY-zug.y,dx=Math.abs(t.clientX-zug.x);
@@ -137,16 +137,19 @@ blatt.addEventListener("touchend",los);blatt.addEventListener("touchcancel",los)
 function frage(titel,text,wahl){const g=el("div","akt");for(const [t,k,b] of wahl)g.append(knopf(t,k,()=>{zu();sende(b)}));g.append(knopf("Abbrechen","leer",zu));auf(titel,text,g)}
 function rollo(id){const alle=id==="alle",r=alle?null:v.rollladen.find((x)=>x.id===id),bekannt=v.rollladen.map((x)=>x.pos).filter((x)=>x!==null);
   const start=alle?(bekannt.length?Math.round(bekannt.reduce((x,y)=>x+y,0)/bekannt.length):50):r.pos===null?50:r.pos;
-  const w=el("div","gross"),f=el("div","fenster"),o=el("output"),s=el("input"),g=el("div","akt"),d=el("div","drei"),los=knopf("","haupt",()=>fahr(+s.value));
+  const w=el("div","gross"),f=el("div","fenster"),o=el("output"),s=el("input"),g=el("div","akt"),d=el("div","drei"),h=el("p","hinweis");
   const fahr=(p)=>{zu();sende({a:"rollladen",id,p})};f.append(el("i"));w.append(f,s);
   s.type="range";s.min=0;s.max=100;s.step=1;s.value=start;s.setAttribute("aria-label","Position in Prozent");
-  const zeig=()=>{stell(f,+s.value);o.textContent=s.value+" %";los.textContent="Auf "+s.value+" % fahren"};s.oninput=zeig;zeig();
+  const zeig=()=>{stell(f,+s.value);o.textContent=s.value+" %"},ruht=()=>{clearTimeout(fahrUhr);h.textContent="Ziehen und loslassen"};zeig();ruht();
+  // Kurz nach dem Loslassen fährt der Rollladen von selbst. Neu anfassen oder Schließen bricht das ab.
+  let bewegt=false;const gleich=()=>{ruht();if(!bewegt)return;h.textContent="Fährt gleich auf "+s.value+" %";fahrUhr=setTimeout(()=>fahr(+s.value),700)};
+  s.oninput=()=>{bewegt=true;zeig();ruht()};s.onchange=gleich;
   // Rollladen direkt mit dem Finger ziehen, in Schritten von 5 %.
-  let zieht=null;w.onpointerdown=(e)=>{zieht={y:e.clientY,p:+s.value};w.setPointerCapture(e.pointerId)};
-  w.onpointermove=(e)=>{if(!zieht)return;const p=zieht.p-(e.clientY-zieht.y)/w.clientHeight*100;s.value=Math.round(Math.max(0,Math.min(100,p))/5)*5;zeig()};
-  w.onpointerup=w.onpointercancel=()=>{zieht=null};
-  d.append(knopf("Ganz auf","",()=>fahr(100)),knopf("Stopp","",()=>sende({a:"rollladen",id,p:"stop"})),knopf("Ganz zu","",()=>fahr(0)));
-  g.append(los,d,knopf("Abbrechen","leer",zu));auf(alle?"Alle Rollläden":r.name,alle?"Die Position gilt für alle zusammen.":"Jetzt: "+r.text,w,o,el("p","hinweis","Rollladen hoch- oder runterziehen"),g)}
+  let zieht=null;w.onpointerdown=(e)=>{ruht();zieht={y:e.clientY,p:+s.value};w.setPointerCapture(e.pointerId)};
+  w.onpointermove=(e)=>{if(!zieht)return;if(Math.abs(e.clientY-zieht.y)>5)bewegt=true;const p=zieht.p-(e.clientY-zieht.y)/w.clientHeight*100;s.value=Math.round(Math.max(0,Math.min(100,p))/5)*5;zeig()};
+  w.onpointerup=()=>{if(zieht){zieht=null;gleich()}};w.onpointercancel=()=>{zieht=null;bewegt=false;s.value=start;zeig();ruht()};
+  d.append(knopf("Ganz auf","",()=>fahr(100)),knopf("Stopp","",()=>{ruht();sende({a:"rollladen",id,p:"stop"})}),knopf("Ganz zu","",()=>fahr(0)));
+  g.append(d,knopf("Abbrechen","leer",zu));auf(alle?"Alle Rollläden":r.name,alle?"Die Position gilt für alle zusammen.":"Jetzt: "+r.text,w,o,h,g)}
 const tor=()=>{const g=v.tor,los=["Auslösen","gefahr",{a:"garage"}],ist=(o)=>["Nur Anzeige umstellen auf „"+(o?"offen":"zu")+"“","",{a:"torstand",offen:o}];
   if(!g)return frage("Garagentor auslösen?","Das Tor fährt auf oder zu. Ob es gerade offen ist, weiß ich nicht. Ist die Einfahrt frei?",[los]);
   frage("Garagentor auslösen?",(g.unklar?"Ob das Tor offen oder zu ist, ist gerade unklar. Bitte nachsehen.":"Das Tor ist vermutlich "+(g.offen?"offen und müsste jetzt zufahren.":"zu und müsste jetzt auffahren."))+" Ist die Einfahrt frei? "+g.zaehler,[los,...(g.unklar?[ist(false),ist(true)]:[ist(!g.offen)])])};
@@ -267,7 +270,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "21"; 
+const VERSION = "22"; 
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -299,18 +302,52 @@ async function ausCode(code, salz) {
 const lies = () => { try { return JSON.parse(localStorage.getItem(TRESOR)); } catch (e) { return null; } };
 const schreib = (t) => localStorage.setItem(TRESOR, JSON.stringify(t));
 
-let c = null, haupt = null; // offene Einstellungen und Schlüssel, nur im Arbeitsspeicher
+let c = null, haupt = null, rohKopie = null; // offene Einstellungen und Schlüssel im Arbeitsspeicher
+
+// Auf Wunsch bleibt die App offen. Dann merkt sich das Gerät den Schlüssel so, dass er benutzt, aber nicht ausgelesen werden kann.
+const TAG = 86400000;
+const merker = (art, f) => new Promise((ok, nein) => {
+  const o = indexedDB.open("zuhause", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("offen");
+  o.onerror = () => nein(o.error);
+  o.onsuccess = () => {
+    const t = o.result.transaction("offen", art), q = f(t.objectStore("offen"));
+    t.oncomplete = () => { o.result.close(); ok(q.result); };
+    t.onerror = t.onabort = () => { o.result.close(); nein(t.error); };
+  };
+});
+let offenBis = 0;
+const vergiss = () => { offenBis = 0; return merker("readwrite", (x) => x.delete("k")).catch(() => {}); };
+async function merke() {
+  if (!c || !c.sperren) return vergiss();
+  const bis = c.sperren === "nie" ? Infinity : Date.now() + TAG;
+  await merker("readwrite", (x) => x.put({ schluessel: haupt, bis }, "k"));
+  offenBis = bis;
+}
+async function oeffneGemerkt() {
+  try {
+    const m = await merker("readonly", (x) => x.get("k"));
+    if (!m) return false;
+    if (Date.now() >= m.bis) { await vergiss(); return false; }
+    c = JSON.parse(dec.decode(await entschluessle(m.schluessel, lies().inhalt)));
+    haupt = m.schluessel; rohKopie = null; offenBis = m.bis;
+    return true;
+  } catch (e) { return false; }
+}
 
 async function tresorAnlegen(code, cfg) {
   const roh = zufall(32), salz = zufall(16);
-  haupt = roh; c = cfg;
-  schreib({ inhalt: await verschluessle(await aes(roh), enc.encode(JSON.stringify(cfg))), code: { salz: b64(salz), ...(await verschluessle(await ausCode(code, salz), roh)) }, falsch: 0, sperre: 0 });
+  haupt = await aes(roh); rohKopie = roh; c = cfg;
+  await vergiss();
+  schreib({ inhalt: await verschluessle(haupt, enc.encode(JSON.stringify(cfg))), code: { salz: b64(salz), ...(await verschluessle(await ausCode(code, salz), roh)) }, falsch: 0, sperre: 0 });
 }
 async function oeffneMit(roh) {
   const t = lies();
-  c = JSON.parse(dec.decode(await entschluessle(await aes(roh), t.inhalt)));
-  haupt = roh;
+  const k = await aes(roh);
+  c = JSON.parse(dec.decode(await entschluessle(k, t.inhalt)));
+  haupt = k; rohKopie = roh;
   schreib({ ...t, falsch: 0, sperre: 0 });
+  await merke().catch(() => {});
 }
 // Ergebnis: "" bei Erfolg, sonst der Grund. Nach zehn Fehlern wird alles gelöscht.
 async function oeffneMitCode(code) {
@@ -320,7 +357,7 @@ async function oeffneMitCode(code) {
   const falsch = t.falsch + 1;
   schreib({ ...t, falsch, sperre: falsch >= 5 ? Date.now() + 30000 * (falsch - 4) : 0 });
   try { await oeffneMit(new Uint8Array(await entschluessle(await ausCode(code, unb64(t.code.salz)), t.code))); return ""; } catch (e) {
-    if (falsch >= 10) { localStorage.removeItem(TRESOR); return "weg"; }
+    if (falsch >= 10) { localStorage.removeItem(TRESOR); await vergiss(); return "weg"; }
     return "Der Code stimmt nicht. Noch " + (10 - falsch) + " Versuche.";
   }
 }
@@ -337,7 +374,7 @@ async function gesichtAnlegen() {
   const g = { id: b64(n.rawId), salz: b64(salz) };
   const k = (await ausPrf(n)) || (await gesichtFragen(g));
   if (!k) throw new Error("Dieses Gerät unterstützt das nicht.");
-  schreib({ ...lies(), gesicht: { ...g, ...(await verschluessle(k, haupt)) } });
+  schreib({ ...lies(), gesicht: { ...g, ...(await verschluessle(k, rohKopie)) } });
 }
 async function gesichtFragen(g) {
   return ausPrf(await navigator.credentials.get({ publicKey: { challenge: zufall(32), allowCredentials: [{ type: "public-key", id: unb64(g.id) }], userVerification: "required", extensions: prf(unb64(g.salz)) } }));
@@ -448,7 +485,8 @@ function seiteSperre() {
 // ---------- Neue Version ----------
 
 // Das iPhone behält die Seite sonst einige Minuten im Zwischenspeicher. Es wird nur die eigene Seite gelesen, nichts gesendet.
-let neuDa = "", gesichtLaeuft = false;
+let neuDa = "", gesichtLaeuft = false, beruehrt = false, geoeffnet = Date.now();
+document.addEventListener("pointerdown", () => { beruehrt = true; }, true);
 async function sucheNeu() {
   const r = await fetch(location.pathname, { cache: "reload", credentials: "omit", signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error("Die Seite antwortet nicht.");
@@ -465,7 +503,10 @@ function ladeNeu() {
 async function pruefeNeu() {
   try { await sucheNeu(); } catch (e) { return; }
   const code = wand.querySelector("input");
-  if (!c && lies() && !wand.hidden && !gesichtLaeuft && !(code && code.value)) ladeNeu();
+  const gesperrt = !c && lies() && !wand.hidden && !gesichtLaeuft && !(code && code.value);
+  // Bleibt die App offen, nur direkt nach dem Öffnen und bevor etwas angetippt wurde.
+  const frisch = c && offenBis && !blatt.open && !beruehrt && Date.now() - geoeffnet < 10000;
+  if (gesperrt || frisch) ladeNeu();
 }
 
 // ---------- App ----------
@@ -475,7 +516,7 @@ async function pruefeNeu() {
 const TOR_FAHRT = 30000; // 28 Sekunden Fahrt und etwas Reserve
 const torStand = (cfg) => cfg.tor || { offen: false, unklar: false, n: 0, zeit: 0 };
 async function speichere(cfg, schluessel) {
-  const inhalt = await verschluessle(await aes(schluessel), enc.encode(JSON.stringify(cfg))), t = lies();
+  const inhalt = await verschluessle(schluessel, enc.encode(JSON.stringify(cfg))), t = lies();
   if (t) schreib({ ...t, inhalt });
   if (c === cfg) zeig();
 }
@@ -509,7 +550,7 @@ function zeig() {
       const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined;
       return { id: g.id, name: kurzName(g.name), pos: p === undefined ? null : p, text: s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" };
     }),
-    menue: [...(c.rollladen.length > 1 ? [["Fenster anordnen", { a: "fenster" }]] : []), ["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Nach Updates suchen", { a: "update" }], ["Neu einrichten", { a: "einrichten" }]],
+    menue: [...(c.rollladen.length > 1 ? [["Fenster anordnen", { a: "fenster" }]] : []), ["Wie oft entsperren?", { a: "dauer" }], ["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Nach Updates suchen", { a: "update" }], ["Neu einrichten", { a: "einrichten" }]],
   });
 }
 async function hole() {
@@ -529,7 +570,8 @@ async function hole() {
 const bald = () => { schnellBis = Date.now() + 8000; naechste = Date.now() + 1500; };
 function springe(name) { if (name) location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(name); }
 function sperre() {
-  c = null; haupt = null; s = null; runde++; letzte = "";
+  vergiss();
+  c = haupt = rohKopie = null; s = null; runde++; letzte = "";
   if (blatt.open) blatt.close();
   $("liste").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = "";
   seiteSperre();
@@ -557,6 +599,13 @@ async function tu(b) {
   if (!c) return;
   const cfg = c;
   if (b.a === "neu") naechste = 0;
+  else if (b.a === "dauer") {
+    const wahl = [["Jedes Mal, nach 2 Minuten Pause", ""], ["Einmal am Tag", "tag"], ["Nie", "nie"]];
+    frage("Wie oft entsperren?", "Bei „Nie“ kann jeder die App bedienen, der dein entsperrtes iPhone in der Hand hat. Das Garagentor fragt trotzdem immer nach.", wahl.map(([t, w]) => [t + ((cfg.sperren || "") === w ? " (jetzt)" : ""), (cfg.sperren || "") === w ? "haupt" : "", { a: "dauerSetzen", w }]));
+  } else if (b.a === "dauerSetzen") {
+    const vorher = cfg.sperren;
+    try { cfg.sperren = b.w; await merke(); await speichere(cfg, haupt); melde(b.w === "nie" ? "Die App bleibt offen." : b.w ? "Die App fragt einmal am Tag." : "Die App fragt wieder jedes Mal."); } catch (e) { cfg.sperren = vorher; await vergiss(); melde("Das ließ sich nicht einstellen.", true); }
+  }
   else if (b.a === "garage") {
     if (garageLaeuft) return;
     garageLaeuft = true;
@@ -581,10 +630,10 @@ async function tu(b) {
   } else if (b.a === "sperren") sperre();
   else if (b.a === "gesicht") {
     const t = lies();
-    if (t.gesicht) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else { try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); } }
+    if (t.gesicht) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else if (!rohKopie) melde("Bitte erst „Jetzt sperren“ und mit dem Code öffnen.", true); else { try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); } }
     if (c) zeig();
   } else if (b.a === "einrichten") frage("Neu einrichten?", "Schlüssel, Geräte und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", { a: "loeschen" }]]);
-  else if (b.a === "loeschen") { localStorage.removeItem(TRESOR); c = haupt = s = null; runde++; letzte = ""; seiteEinrichten(); }
+  else if (b.a === "loeschen") { localStorage.removeItem(TRESOR); await vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; seiteEinrichten(); }
 }
 schlange.push = (b) => { tu(b).catch((e) => melde(e.message, true)); };
 
@@ -600,11 +649,11 @@ setInterval(() => { if (c && !document.hidden && Date.now() >= naechste) hole().
 // Nach zwei Minuten im Hintergrund sperren.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) wegSeit = Date.now();
-  else if (c && wegSeit && Date.now() - wegSeit > 120000) sperre(); else naechste = 0;
-  if (!document.hidden) pruefeNeu();
+  else if (c && wegSeit && (offenBis ? Date.now() >= offenBis : Date.now() - wegSeit > 120000)) sperre(); else naechste = 0;
+  if (!document.hidden) { geoeffnet = Date.now(); beruehrt = false; pruefeNeu(); }
 });
 
 if (window.top !== window.self) seite("Zuhause", "Diese App läuft nicht innerhalb anderer Seiten.");
 else if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches) seiteInstallieren();
-else if (lies()) { seiteSperre(); pruefeNeu(); } else seiteEinrichten();
+else if (lies()) oeffneGemerkt().then((ok) => { if (ok) start(); else seiteSperre(); pruefeNeu(); }); else seiteEinrichten();
 </script></body></html>
