@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zD5eeZWM6hMPHwQpfIUNKr9mUYQfh5bRrS3cLR0ql/o='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KxqU30DDXXkB6ika5vcMBJ4SmEFh9UpDDb3/Q9rlTyU='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -267,7 +267,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "20"; 
+const VERSION = "21"; 
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -434,7 +434,7 @@ function seiteGesicht() {
 function seiteSperre() {
   const t = lies(), [l, code] = codeFeld("Code");
   let fehler;
-  const mitGesicht = async () => { try { await oeffneMitGesicht(); start(); } catch (e) { fehler("Face ID hat nicht geklappt. Bitte den Code eingeben."); } };
+  const mitGesicht = async () => { gesichtLaeuft = true; try { await oeffneMitGesicht(); start(); } catch (e) { fehler("Face ID hat nicht geklappt. Bitte den Code eingeben."); } finally { gesichtLaeuft = false; } };
   const auf = tuKnopf("Öffnen", "haupt", async () => {
     const grund = await oeffneMitCode(code.value); code.value = "";
     if (!grund) return start();
@@ -443,6 +443,29 @@ function seiteSperre() {
   });
   code.onkeydown = (e) => { if (e.key === "Enter") auf.click(); };
   fehler = seite("Zuhause", "Die App ist gesperrt.", ...(t.gesicht ? [reihe(tuKnopf("Mit Face ID öffnen", "haupt", mitGesicht))] : []), l, reihe(auf));
+}
+
+// ---------- Neue Version ----------
+
+// Das iPhone behält die Seite sonst einige Minuten im Zwischenspeicher. Es wird nur die eigene Seite gelesen, nichts gesendet.
+let neuDa = "", gesichtLaeuft = false;
+async function sucheNeu() {
+  const r = await fetch(location.pathname, { cache: "reload", credentials: "omit", signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error("Die Seite antwortet nicht.");
+  const m = (await r.text()).match(/const VERSION = "(\d+)"/);
+  neuDa = m && +m[1] > +VERSION ? m[1] : "";
+  return neuDa;
+}
+// Höchstens ein Versuch je Version, damit die App nie in einer Schleife neu lädt.
+function ladeNeu() {
+  if (!neuDa || sessionStorage.getItem("zuhause.neu") === neuDa) return false;
+  sessionStorage.setItem("zuhause.neu", neuDa); location.reload(); return true;
+}
+// Von selbst nur auf dem Sperrbildschirm und nur, wenn dort gerade nichts eingegeben wird.
+async function pruefeNeu() {
+  try { await sucheNeu(); } catch (e) { return; }
+  const code = wand.querySelector("input");
+  if (!c && lies() && !wand.hidden && !gesichtLaeuft && !(code && code.value)) ladeNeu();
 }
 
 // ---------- App ----------
@@ -486,7 +509,7 @@ function zeig() {
       const p = s && s.online[g.id] !== false ? s.pos[g.id] : undefined;
       return { id: g.id, name: kurzName(g.name), pos: p === undefined ? null : p, text: s ? posText(s, g.id).replace(/ \(.*\)$/, "") : "Lädt …" };
     }),
-    menue: [...(c.rollladen.length > 1 ? [["Fenster anordnen", { a: "fenster" }]] : []), ["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Neu einrichten", { a: "einrichten" }]],
+    menue: [...(c.rollladen.length > 1 ? [["Fenster anordnen", { a: "fenster" }]] : []), ["Jetzt sperren", { a: "sperren" }], ...(window.PublicKeyCredential ? [[lies().gesicht ? "Face ID ausschalten" : "Face ID einschalten", { a: "gesicht" }]] : []), ["Nach Updates suchen", { a: "update" }], ["Neu einrichten", { a: "einrichten" }]],
   });
 }
 async function hole() {
@@ -510,6 +533,7 @@ function sperre() {
   if (blatt.open) blatt.close();
   $("liste").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = "";
   seiteSperre();
+  ladeNeu();
 }
 // Welcher Rollladen zu welchem Fenster im Bild gehört. Doppelte Auswahl tauscht die beiden Plätze.
 function fensterBlatt(cfg) {
@@ -551,7 +575,10 @@ async function tu(b) {
   } else if (b.a === "app") springe(/^Nachtlicht (an|aus)$/.test(b.n) ? b.n : cfg.sprung[b.n]);
   else if (b.a === "tuer") springe(cfg.sprung.tuer);
   else if (b.a === "fenster") fensterBlatt(cfg);
-  else if (b.a === "sperren") sperre();
+  else if (b.a === "update") {
+    if (!(await sucheNeu())) return melde("Version " + VERSION + " ist aktuell.");
+    sessionStorage.removeItem("zuhause.neu"); sperre();
+  } else if (b.a === "sperren") sperre();
   else if (b.a === "gesicht") {
     const t = lies();
     if (t.gesicht) { delete t.gesicht; schreib(t); melde("Face ID ist aus."); } else { try { await gesichtAnlegen(); melde("Face ID ist an."); } catch (e) { melde("Face ID ließ sich nicht einschalten.", true); } }
@@ -574,9 +601,10 @@ setInterval(() => { if (c && !document.hidden && Date.now() >= naechste) hole().
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) wegSeit = Date.now();
   else if (c && wegSeit && Date.now() - wegSeit > 120000) sperre(); else naechste = 0;
+  if (!document.hidden) pruefeNeu();
 });
 
 if (window.top !== window.self) seite("Zuhause", "Diese App läuft nicht innerhalb anderer Seiten.");
 else if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches) seiteInstallieren();
-else if (lies()) seiteSperre(); else seiteEinrichten();
+else if (lies()) { seiteSperre(); pruefeNeu(); } else seiteEinrichten();
 </script></body></html>
