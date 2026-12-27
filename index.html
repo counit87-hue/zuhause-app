@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TOXgs2tRipsMP+dW77lFAgIBW5FRXJiBHbOYeQRUws4='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zD5eeZWM6hMPHwQpfIUNKr9mUYQfh5bRrS3cLR0ql/o='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -7,10 +7,10 @@
 <style>
 :root{--boden:#222426;--flaeche:#303336;--linie:#43474b;--leise:#b2b8bd;--hell:#f4f3ef;--tinte:#1b2126;--rot:#ff7a78;--rund:ui-rounded,-apple-system,system-ui,sans-serif}
 /* Himmel und Hauswand je nach Tageszeit */
-body{--glas2:#8199a3;--himmel:linear-gradient(#8fbad6,#dcebf0);--schrift:#14222c;--gestirn:#fff6d6;--wand:#f4f1ea;--wand2:#dcd9d2;--dach:#3c4750;--glas:linear-gradient(#a9cfe2,#e6f2f5);--sterne:0}
-body[data-zeit=morgen]{--glas2:#7b8796;--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--wand2:#cfc2bb;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
-body[data-zeit=abend]{--glas2:#d9a868;--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--wand2:#a4929a;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
-body[data-zeit=nacht]{--glas2:#c99a5a;--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--wand2:#58657c;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
+body{--himmel:linear-gradient(#8fbad6,#dcebf0);--schrift:#14222c;--gestirn:#fff6d6;--wand:#f4f1ea;--wand2:#dcd9d2;--dach:#3c4750;--glas:linear-gradient(#a9cfe2,#e6f2f5);--sterne:0}
+body[data-zeit=morgen]{--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--wand2:#cfc2bb;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
+body[data-zeit=abend]{--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--wand2:#a4929a;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
+body[data-zeit=nacht]{--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--wand2:#58657c;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html{background:var(--boden);-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--boden);color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -31,12 +31,8 @@ h1{font:700 34px/1.1 var(--rund);margin:0;letter-spacing:-.01em}
 .fenster:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 3px),transparent 0)}
 .fenster i{position:absolute;inset:0 0 auto;transition:height 1s;background:repeating-linear-gradient(#cdd1d5 0 4px,#a3aab1 4px 5px);border-bottom:2px solid #6d767e}
 .fenster i[style*="height: 0%"]{border:0}
-.fenster.unbekannt{opacity:.45}.haus .fenster{width:14.400%;height:16.800%;box-shadow:0 3px 0 -1px var(--dach)}
-#hausTuer{left:83.600%;top:75.200%;width:11.300%;height:24.800%;background:#dfe2e2;box-shadow:inset 0 0 0 2px #0003}
-#hausTuer:before{content:"";position:absolute;left:18%;right:30%;top:10%;height:52%;background:var(--glas);box-shadow:0 0 0 1px #0003}
-#hausTuer:after{content:"";position:absolute;right:11%;top:46%;width:4px;height:14px;border-radius:2px;background:#59636b}
-#hausTuer.warn{background:var(--rot)}
-#hausTor{left:11.800%;top:73.200%;width:16.900%;height:26.800%;background:repeating-linear-gradient(#5d6973 0 12px,#47525b 12px 14px)}
+.fenster.unbekannt{opacity:.45}.haus .fenster{width:16.900%;height:18%;box-shadow:0 3px 0 -1px var(--dach)}
+#hausTor{left:8.200%;top:72%;width:21%;height:28%;background:repeating-linear-gradient(#5d6973 0 12px,#47525b 12px 14px)}
 main{max-width:560px;margin:auto;padding:20px 20px calc(34px + env(safe-area-inset-bottom));position:relative}
 #garage{width:100%;min-height:66px;border-radius:22px;background:var(--hell);color:var(--tinte);display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px/1.2 var(--rund)}#garage svg{width:32px;height:32px}
 #garage>span{text-align:left}#garage small{display:block;font:500 14px/1.3 -apple-system,system-ui,sans-serif;color:#4d565d}
@@ -79,14 +75,10 @@ dialog label{display:block;font-weight:600;margin-bottom:4px}dialog select{displ
 <div class="kopf"><div><h1>Zuhause</h1><div id="stand" role="status"></div></div><nav>
 <button id="neu" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M12 4.500a7.500 7.500 0 1 0 7.300 9.200h-2.100A5.500 5.500 0 1 1 12 6.500c1.500 0 2.900.600 3.900 1.600L13 11h7V4l-2.700 2.700A7.500 7.500 0 0 0 12 4.500z"/></svg></button>
 <button id="mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h8.200a3 3 0 0 1 5.600 0H20v2h-2.200a3 3 0 0 1-5.600 0H4zm0 8h2.200a3 3 0 0 1 5.600 0H20v2h-8.200a3 3 0 0 1-5.600 0H4z"/></svg></button></nav></div>
-<div class="haus"><svg viewBox="0 0 390 250" aria-hidden="true"><defs><clipPath id="anbau"><path d="M300 250V52l24-14 66-26v238z"/></clipPath></defs>
-<path d="M0 200h40v50H0z" fill="#98a09f"/><path d="M5 200v50M11 200v50M23 200v50M29 200v50M35 200v50M0 206h40M0 213h40M0 220h40M0 227h40M0 234h40M0 241h40M0 248h40" stroke="#6f7979" stroke-width="1" fill="none"/><path d="M15 196h6v54h-6zM37 196h6v54h-6z" fill="var(--dach)"/>
-<path d="M42 176h70v74H42z" fill="var(--dach)"/>
-<g clip-path="url(#anbau)"><path d="M300 0h90v250h-90z" fill="var(--wand2)"/><path d="M300 12h90M300 19h90M300 26h90M300 33h90M300 40h90M300 47h90M300 54h90M300 61h90M300 68h90M300 75h90M300 82h90M300 89h90M300 96h90M300 103h90M300 110h90M300 117h90M300 124h90M300 131h90M300 138h90M300 145h90M300 152h90M300 159h90M300 166h90M300 173h90M300 180h90M300 187h90M300 194h90M300 201h90M300 208h90M300 215h90M300 222h90M300 229h90M300 236h90M300 243h90" stroke="#0002" stroke-width="1"/></g><path d="M296 50l26-17 68-28v10l-66 27-22 14z" fill="var(--dach)"/>
-<path d="M321 84h62v84h-62z" fill="var(--glas2)"/><path d="M329 84v84M337 84v84M345 84v84M353 84v84M361 84v84M369 84v84M377 84v84M321 92h62M321 100h62M321 108h62M321 116h62M321 124h62M321 132h62M321 140h62M321 148h62M321 156h62M321 164h62" stroke="var(--wand2)" stroke-width="1.500"/><path d="M314 178h76v5h-76zM316 183h3v67h-3z" fill="#aeb6bb"/>
-<path d="M108 44h192v206H108z" fill="var(--wand)"/><path d="M108 226l192-3v27H108z" fill="var(--dach)"/><g fill="var(--dach)"><path d="M124 46h7v8h-7z"/><path d="M145 46h7v8h-7z"/><path d="M166 46h7v8h-7z"/><path d="M187 46h7v8h-7z"/><path d="M208 46h7v8h-7z"/><path d="M229 46h7v8h-7z"/><path d="M250 46h7v8h-7z"/><path d="M271 46h7v8h-7z"/><path d="M292 46h7v8h-7z"/></g>
-<path d="M92 37l214 4v6l-214-3z" fill="var(--dach)"/><path d="M90 34l218 4v4L90 38z" fill="#9ba5ab"/><path d="M107 42h5v204h-5z" fill="#9ba5ab"/></svg>
-<div id="fenster"></div><button id="hausTuer" aria-label="Haustür"></button><button id="hausTor" aria-label="Garagentor"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg></button></div></div>
+<div class="haus"><svg viewBox="0 0 390 250" aria-hidden="true"><path d="M26 171h92v79H26z" fill="var(--dach)"/>
+<path d="M118 44h244v206H118z" fill="var(--wand)"/><path d="M118 226l244-3v27H118z" fill="var(--dach)"/><g fill="var(--dach)"><path d="M134 46h7v8h-7z"/><path d="M158 46h7v8h-7z"/><path d="M182 46h7v8h-7z"/><path d="M206 46h7v8h-7z"/><path d="M230 46h7v8h-7z"/><path d="M254 46h7v8h-7z"/><path d="M278 46h7v8h-7z"/><path d="M302 46h7v8h-7z"/><path d="M326 46h7v8h-7z"/><path d="M350 46h7v8h-7z"/></g>
+<path d="M102 37l274 4v6l-274-3z" fill="var(--dach)"/><path d="M100 34l278 4v4L100 38z" fill="#9ba5ab"/><path d="M116 42h5v204h-5z" fill="#9ba5ab"/></svg>
+<div id="fenster"></div><button id="hausTor" aria-label="Garagentor"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg></button></div></div>
 <main><button id="garage"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 11l2-5.200A2 2 0 0 1 7.900 4.500h8.200a2 2 0 0 1 1.900 1.300L20 11a2 2 0 0 1 1.500 2v5.500h-3V17h-13v1.500h-3V13A2 2 0 0 1 4 11zm2.300-.300h11.400L16.300 6.700H7.700zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg><span><span id="garageText">Garagentor</span><small id="torText" hidden></small></span></button>
 <div class="schnell">
 <button id="tuer"><i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h.500A1.500 1.500 0 0 1 19 11.500v8a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 19.500v-8A1.500 1.500 0 0 1 6.500 10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></i><span id="tuerText">Haustür</span></button>
@@ -115,12 +107,12 @@ function lage(a){const r=a.rollladen,b=r.filter((x)=>x.pos!==null),zu=b.filter((
   const f=r.filter((x)=>/^Fährt/.test(x.text));if(f.length)return f.length===1?f[0].name+" fährt":f.length+" Rollläden fahren";
   if(zu===r.length)return"Alle Rollläden sind zu";if(auf===r.length)return"Alle Rollläden sind offen";
   return zu?zu+" von "+r.length+" Rollläden zu":"Kein Rollladen ganz zu"}
-const platz=[[34.600,30],[54.100,30],[34.600,60],[54.100,60]];
+const platz=[[40.500,29],[64.300,29],[40.500,60],[64.300,60]];
 function zeichne(a){const t=JSON.stringify(a);if(t===letzte)return;letzte=t;v=a;
   $("stand").textContent=a.fehler||lage(a);$("stand").className=a.fehler?"f":"";
   $("garage").hidden=$("hausTor").hidden=!a.garage;$("garageText").textContent=a.garageOffline?"Garagentor offline":"Garagentor";
   const g=a.tor;$("torText").hidden=!g;$("torText").textContent=g?g.text:"";$("hausTor").className=!g?"":g.unklar?"unklar":g.offen?"offen":"";$("hausTor").setAttribute("aria-label","Garagentor"+(g?", "+g.text:""));
-  $("tuerText").textContent=a.riegel?a.tuer:"Haustür";$("tuer").className=$("hausTuer").className=a.tuerWarnung?"warn":"";$("rollo").hidden=!a.rollladen.length;
+  $("tuerText").textContent=a.riegel?a.tuer:"Haustür";$("tuer").className=a.tuerWarnung?"warn":"";$("rollo").hidden=!a.rollladen.length;
   const l=$("liste"),h=$("fenster");while(l.children.length>a.rollladen.length)l.lastChild.remove();while(h.children.length>a.rollladen.length)h.lastChild.remove();
   a.rollladen.forEach((r,n)=>{let k=l.children[n];if(!k){k=el("button");k.append(el("b"),el("span"));l.append(k)}
     k.onclick=()=>rollo(r.id);k.firstChild.textContent=r.name;k.lastChild.textContent=r.text;
@@ -161,7 +153,7 @@ const tor=()=>{const g=v.tor,los=["Auslösen","gefahr",{a:"garage"}],ist=(o)=>["
 $("garage").onclick=$("hausTor").onclick=tor;
 $("nacht").onclick=()=>frage("Gute Nacht?",v.riegel?"Alle Rollläden fahren runter und die Haustür wird abgeschlossen.":"Alle Rollläden fahren runter. Die Haustür schließt du selbst ab.",[["Starten","haupt",{a:"nacht"}]]);
 $("licht").onclick=()=>frage("Nachtlicht","Beide Lampen zusammen",[["An","haupt",{a:"app",n:"Nachtlicht an"}],["Aus","",{a:"app",n:"Nachtlicht aus"}]]);
-$("kette").onclick=()=>sende({a:"app",n:"lichterkette"});$("tuer").onclick=$("hausTuer").onclick=()=>sende({a:"tuer"});$("alle").onclick=()=>rollo("alle");
+$("kette").onclick=()=>sende({a:"app",n:"lichterkette"});$("tuer").onclick=()=>sende({a:"tuer"});$("alle").onclick=()=>rollo("alle");
 $("neu").onclick=()=>{sende({a:"neu"});toast({text:"Wird aktualisiert"})};
 $("mehr").onclick=()=>{const l=el("div","liste"),g=el("div","akt");for(const [t,b] of v.menue){const k=knopf("","",()=>{zu();sende(b)});k.append(el("b","",t));l.append(k)}
   g.append(knopf("Schließen","leer",zu));auf("Einstellungen",v.stand+", Version "+v.version,l,g)};
@@ -275,7 +267,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "19"; 
+const VERSION = "20"; 
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -571,7 +563,7 @@ schlange.push = (b) => { tu(b).catch((e) => melde(e.message, true)); };
 
 function start() {
   wand.hidden = true; wand.replaceChildren(); document.querySelector(".himmel").inert = document.querySelector("main").inert = false;
-  $("tuer").hidden = $("hausTuer").disabled = !c.sprung.tuer; $("kette").hidden = !c.sprung.lichterkette;
+  $("tuer").hidden = !c.sprung.tuer; $("kette").hidden = !c.sprung.lichterkette;
   let sichtbar = 0;
   document.querySelectorAll("[data-app]").forEach((b) => { const n = c.sprung[b.dataset.app]; b.hidden = !n; b.lastChild.textContent = n || ""; if (n) sichtbar++; });
   $("sprung").hidden = !sichtbar;
