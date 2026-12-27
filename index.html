@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nOLhvhJegg/d1GClsOt/rsW0oaXM5ovsAIm8farqHvs='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w6naPamDMmgC71uyDp766DdJmOgG8avBIvFL1pK7d0Q='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 --titel:ui-rounded,-apple-system,system-ui,sans-serif;--titel-dicke:700;--zahl:40px;--r:24px;--rk:50%;
 --metall:#9ba5ab;--tor1:#5d6973;--tor2:#47525b;--rollo1:#cdd1d5;--rollo2:#a3aab1;--rollo3:#6d767e;--schein:none;--sterne:0;--linie:none;--muster:none;
 --g1:#2b5068;--g2:#1b3448;--himmel:linear-gradient(#7fb2d3,#dcebf0);--schrift:#0f2230;--gestirn:#fff6d6;--wand:#f4f1ea;--dach:#3c4750;--glas:linear-gradient(#a9cfe2,#e6f2f5)}
-[data-zeit=morgen]{--g1:#6a5670;--g2:#33304c;--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
+[data-zeit=morgen]{--leise:rgba(255,255,255,.9);--g1:#5a4a63;--g2:#33304c;--himmel:linear-gradient(#47607f,#a99aa6 62%,#f2c8a2);--schrift:#fff;--gestirn:#ffe2b0;--wand:#eee3da;--dach:#38414d;--glas:linear-gradient(#7f97b3,#f0cdb0)}
 [data-zeit=abend]{--g1:#5d3f5f;--g2:#251f3d;--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--schrift:#fff;--gestirn:#ffcf8f;--wand:#cbb9b6;--dach:#2c3042;--glas:linear-gradient(#ffd58a,#ffb65c)}
 [data-zeit=nacht]{--g1:#22314d;--g2:#0d1526;--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
 [data-grund=meer]{--g1:#0d7d8c;--g2:#0b2f4e}[data-grund=wald]{--g1:#3f7a57;--g2:#14312b}[data-grund=beere]{--g1:#8d3f6b;--g2:#321a45}[data-grund=schiefer]{--g1:#4a545e;--g2:#1d2227}
@@ -60,7 +60,7 @@
 
 [data-mono] :is(.farbig .kreis,.chip .kreis,.zeile .kreis,.szene .kreis){background:var(--kreis-an)!important;color:var(--kreis-an-text)!important}
 [data-paket=pur] .kreis{width:32px}[data-paket=pur] .kreis svg{width:27px;height:27px}
-[data-paket=pur] h1{font-size:46px;letter-spacing:-.035em}[data-paket=pur] .teil h2{font-size:27px;letter-spacing:-.02em}
+[data-paket=pur] h1{font-size:calc(46*var(--st));letter-spacing:-.035em}[data-paket=pur] .teil h2{font-size:calc(27*var(--st));letter-spacing:-.02em}
 [data-paket=cockpit] .kachel.farbig:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 2px 2px 0;background:var(--akzent)}
 :is([data-paket=cockpit],[data-paket=hologramm]) .himmel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--linie)}
 [data-paket=hologramm] .haus>svg path{fill:rgba(111,227,255,.05);stroke:#6fe3ff;stroke-width:1.1;vector-effect:non-scaling-stroke}[data-paket=hologramm] .haus>svg{filter:drop-shadow(0 0 5px rgba(111,227,255,.65))}
@@ -83,7 +83,7 @@
 :is([data-paket=reaktor],[data-paket=visier]) .kachel[style*="--p"] .kreis{position:relative}:is([data-paket=reaktor],[data-paket=visier]) .kachel[style*="--p"] .kreis:before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--akzent) calc(var(--p)*1%),rgba(var(--w),.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
 :is([data-paket=reaktor],[data-paket=visier]) .kachel .ikone{padding-right:8px}[data-paket=visier] :is(.kreis,.chip .kreis){box-shadow:inset 0 0 0 1px rgba(var(--w),.22)}
 :is([data-paket=reaktor],[data-paket=visier]) .teil>header:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--strich),transparent);opacity:.3}
-[data-paket=visier] h1{font-size:38px;letter-spacing:-.03em}[data-paket=reaktor] h1{font-size:38px;letter-spacing:0}
+[data-paket=visier] h1{font-size:calc(38*var(--st));letter-spacing:-.03em}[data-paket=reaktor] h1{font-size:calc(38*var(--st));letter-spacing:0}
 [data-paket=reaktor] #gestirn{background:radial-gradient(circle,#fff 0 16%,#a9eeff 24%,rgba(80,205,255,.25) 34%,transparent 36%),repeating-conic-gradient(rgba(150,235,255,.95) 0 28deg,rgba(10,50,70,.9) 0 36deg);box-shadow:0 0 0 2px #04141d,0 0 0 3px var(--strich),0 0 26px rgba(90,210,255,.75)}
 [data-paket=visier] #gestirn{background:radial-gradient(circle,var(--akzent) 0 14%,transparent 16%);box-shadow:inset 0 0 0 1px var(--strich)}
 :is([data-paket=reaktor],[data-paket=visier]) #gestirn:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--strich);opacity:0}
@@ -103,7 +103,7 @@
 body[data-hell]:before{content:"";position:fixed;z-index:6;inset:0 0 auto;height:env(safe-area-inset-top);background:#2b2a28;pointer-events:none}
 
 .pakete{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-bottom:26px}@media(min-width:600px){.pakete{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.paket{text-align:left;min-width:0}.paket b{display:block;font-size:16px;margin:9px 4px 0}.paket small{display:block;margin:1px 4px 0;font-size:13px;color:var(--leise)}
+.paket{text-align:left;min-width:0}.paket b{display:block;font-size:calc(16*var(--s));margin:9px 4px 0}.paket small{display:block;margin:1px 4px 0;font-size:calc(13*var(--s));color:var(--leise)}
 .muster{position:relative;display:block;aspect-ratio:1/1.02;border-radius:20px;overflow:hidden;background:var(--muster),linear-gradient(var(--g1),var(--g2));color:var(--text);box-shadow:0 0 0 1px rgba(128,128,128,.35)}
 .paket[aria-pressed=true]{outline:3px solid var(--text);outline-offset:5px;border-radius:20px}
 .muster .bild{position:absolute;inset:0 0 40%;background:var(--himmel);overflow:hidden}.muster .bild:before{content:"Aa";position:absolute;left:11px;top:7px;font:var(--titel-dicke) 21px/1.2 var(--titel);color:var(--schrift)}
@@ -111,24 +111,27 @@ body[data-hell]:before{content:"";position:fixed;z-index:6;inset:0 0 auto;height
 .muster .mauer i{position:absolute;top:24%;left:13%;width:30%;height:36%;background:var(--glas);border:2px solid var(--dach);box-shadow:var(--schein)}.muster .mauer i+i{left:56%}
 .muster .felder{position:absolute;inset:auto 9px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;height:30%}.muster .felder i{border-radius:calc(var(--r)*.55);background:var(--an);box-shadow:var(--an-kante);display:block;position:relative}.muster .felder i+i{background:var(--kachel);box-shadow:var(--kante)}
 .muster .felder i:before{content:"";position:absolute;left:8px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:var(--rk);background:var(--kreis-an)}.muster .felder i+i:before{background:var(--kreis)}.muster[data-paket=pur] .felder i:before{background:currentColor!important;color:var(--an-text)}.muster[data-paket=pur] .felder i+i:before{color:var(--text)}.muster[data-paket=klassisch] .felder i:first-child:before,.muster[data-paket=glas] .felder i:first-child:before{background:var(--f-rollo)}
-.farben{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}.farben button{width:44px;height:44px;border-radius:50%;background:var(--akzent);border:3px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}.farben button[aria-pressed=true]{border-color:var(--text)}.farben .ohne{display:grid;place-items:center;background:rgba(var(--w),.14);background-clip:padding-box;font-size:12px;font-weight:600}
-.wahl{display:flex;gap:4px;padding:4px;border-radius:min(var(--r),18px);background:rgba(var(--w),.08)}.wahl button{flex:1;min-height:44px;padding:0 6px;border-radius:min(calc(var(--r) - 4px),14px);font-weight:600;font-size:15px}.wahl [aria-pressed=true]{background:var(--hell);color:var(--tinte)}
+.farben{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px}.farben button{width:44px;height:44px;border-radius:50%;background:var(--akzent);border:3px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}.farben button[aria-pressed=true]{border-color:var(--text)}.farben .ohne{display:grid;place-items:center;background:rgba(var(--w),.14);background-clip:padding-box;font-size:calc(12*var(--sl));font-weight:600}
+.wahl{display:flex;gap:4px;padding:4px;border-radius:min(var(--r),18px);background:rgba(var(--w),.08)}.wahl button{flex:1;min-height:44px;padding:0 6px;border-radius:min(calc(var(--r) - 4px),14px);font-weight:600;font-size:calc(15*var(--s))}.wahl [aria-pressed=true]{background:var(--hell);color:var(--tinte)}
 .option{padding:12px 16px 14px}.option>span{display:block;margin-bottom:9px}
 .muster:is([data-paket=reaktor],[data-paket=visier]) .mauer{z-index:1;box-shadow:inset 0 0 0 1px var(--strich)}.muster:is([data-paket=reaktor],[data-paket=visier]) .bild:after{content:"";position:absolute;width:118px;height:118px;right:-4px;top:8px;border-radius:50%;border:4px double var(--strich);opacity:.45}.muster[data-paket=visier] .bild:after{border:1px solid var(--strich)}
 body:not([data-paket=reaktor],[data-paket=visier]) #gestirn.mond{background:radial-gradient(circle at 72% 34%,transparent 47%,var(--gestirn) 49%)}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html{background:#1f3a50;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;color:var(--text);font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{background:#1f3a50;-webkit-text-size-adjust:100%;font-size:17px}
+/* Schriftgröße aus den iPhone-Einstellungen: 1rem ist dort die Größe von normalem Text. Überschriften und Leiste wachsen weniger mit. */
+@supports(font:-apple-system-body){html{font:-apple-system-body}}
+:root{--s:clamp(.9px,calc(1rem/17),1.5px);--st:clamp(.9px,calc(1rem/17),1.2px);--sl:clamp(.9px,calc(1rem/17),1.12px)}
+body{margin:0;min-height:100vh;color:var(--text);font:calc(17*var(--s))/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #grund{position:fixed;inset:0;z-index:-1;background:var(--muster),linear-gradient(var(--g1),var(--g2))}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,opacity .15s}
 button:active{transform:scale(.96);opacity:.85}:is(button,input,select,textarea):focus-visible{outline:3px solid #7cc0ff;outline-offset:2px}
 svg{fill:currentColor;display:block}
-h1{font:var(--titel-dicke) 34px/1.1 var(--titel);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}h2{font:var(--titel-dicke) 25px/1.2 var(--titel);margin:0;overflow-wrap:anywhere}
+h1{font:var(--titel-dicke) calc(34*var(--st))/1.1 var(--titel);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}h2{font:var(--titel-dicke) calc(25*var(--st))/1.2 var(--titel);margin:0;overflow-wrap:anywhere}
 .himmel{position:relative;overflow:hidden;background:var(--himmel);color:var(--schrift);padding-top:calc(14px + env(safe-area-inset-top))}
 .kopf{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 20px;max-width:640px;margin:auto}
 .kopf>div{flex:1;min-width:0}.kopf p{margin:5px 0 0}.kopf nav{display:flex;gap:8px;flex:none}
-#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
+#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:calc(15*var(--s))}
 .rund{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--knopf-rund);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(var(--w),.28)}.rund svg{width:21px;height:21px}
 .fertig{min-height:44px;padding:0 20px;border-radius:22px;background:var(--hell);color:var(--tinte);font-weight:600}
 #gestirn{position:absolute;top:calc(118px + env(safe-area-inset-top));left:9%;width:46px;height:46px;border-radius:50%;background:var(--gestirn)}
@@ -143,43 +146,44 @@ h1{font:var(--titel-dicke) 34px/1.1 var(--titel);margin:0;letter-spacing:-.01em;
 main{max-width:640px;margin:auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
 main.tief{padding-top:calc(14px + env(safe-area-inset-top))}main .kopf{padding:0 4px;margin-bottom:22px}main .kopf>div{min-width:0}main .kopf p{color:var(--leise)}
 .rueck{margin-bottom:16px}.lupe{flex:none}
-main.vor{animation:vor .3s cubic-bezier(.2,.9,.3,1)}@keyframes vor{from{transform:translateX(38%);opacity:0}}
+main.vor{animation:vor .3s cubic-bezier(.2,.9,.3,1)}@keyframes vor{from{transform:translateX(38%);opacity:0}}main.zurueck{animation:zurueck .3s cubic-bezier(.2,.9,.3,1)}@keyframes zurueck{from{transform:translateX(-26%);opacity:0}}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 24px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 16px 5px 7px;border-radius:calc(var(--r) + 1px);box-shadow:var(--kante);background:var(--kachel);text-align:left;font-size:15px;font-weight:600;line-height:1.15}.chip small{display:block;font-size:13px;font-weight:400;color:var(--leise)}
+.chip{flex:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 16px 5px 7px;border-radius:calc(var(--r) + 1px);box-shadow:var(--kante);background:var(--kachel);text-align:left;font-size:calc(15*var(--s));font-weight:600;line-height:1.15}.chip small{display:block;font-size:calc(13*var(--s));font-weight:400;color:var(--leise)}
 .kreis{flex:none;width:40px;height:40px;border-radius:var(--rk);display:grid;place-items:center;background:var(--kreis);color:var(--text)}.kreis svg{width:22px;height:22px}
 .farbig .kreis,.chip .kreis,.zeile .kreis{background:var(--f);color:#fff}[data-f=licht].farbig .kreis,.chip[data-f=licht] .kreis{color:var(--tinte)}
 [data-f=rollo]{--f:var(--f-rollo)}[data-f=sicher]{--f:var(--f-sicher)}[data-f=licht]{--f:var(--f-licht)}[data-f=kamera]{--f:var(--f-kamera)}[data-f=klima]{--f:var(--f-klima)}[data-f=andere]{--f:var(--f-andere)}
-.teil{margin-bottom:28px}.teil>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 4px 8px}.teil h2{font-size:21px}.teil h3{font:600 15px/1.2 var(--titel);margin:16px 4px 8px;color:var(--leise)}.teil h3:first-child{margin-top:0}
+.teil{margin-bottom:28px}.teil>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 4px 8px}.teil h2{font-size:calc(21*var(--s))}.teil h3{font:600 calc(15*var(--s))/1.2 var(--titel);margin:16px 4px 8px;color:var(--leise)}.teil h3:first-child{margin-top:0}
 .weiter{display:inline-flex;align-items:center;gap:5px;min-height:32px;font:inherit;text-align:left}.weiter svg{width:15px;height:15px;opacity:.6}
 .kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:600px){.kacheln{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kachel{position:relative;display:flex;flex-wrap:wrap;align-items:center;min-width:0;min-height:68px;border-radius:var(--r);background:var(--kachel);box-shadow:var(--kante)}
 .kachel.farbig{background:var(--an);color:var(--an-text);box-shadow:var(--an-kante)}.kachel .ikone{padding:13px 4px 13px 13px}.kachel .info{flex:1;min-width:0;align-self:stretch;padding:10px 12px 10px 6px;text-align:left}
-.kachel b,.kachel small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.kachel b{font-size:15px;font-weight:600;line-height:1.2}.kachel small{font-size:13px;color:var(--leise);line-height:1.25;margin-top:1px}.kachel.farbig small{color:var(--an-leise)}
-.kachel.breit{grid-column:1/-1}.kachel.breit b{font-size:17px}.kachel.breit small{font-size:14px}
-.tasten{display:flex;gap:8px;width:100%;padding:0 12px 12px}.kachel.breit:not(.voll) .tasten{width:auto;padding:0 12px 0 0}.tasten button{flex:1;min-width:46px;min-height:44px;padding:0 10px;border-radius:calc(var(--r)*.62);display:grid;place-items:center;background:rgba(var(--w),.1);font-weight:600;font-size:15px}.tasten svg{width:20px;height:20px}.farbig .tasten button{background:var(--an-taste)}
+.kachel b,.kachel small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.kachel b{font-size:calc(15*var(--s));font-weight:600;line-height:1.2}.kachel small{font-size:calc(13*var(--s));color:var(--leise);line-height:1.25;margin-top:1px}.kachel.farbig small{color:var(--an-leise)}
+.kachel.breit{grid-column:1/-1}.kachel.breit b{font-size:calc(17*var(--s))}.kachel.breit small{font-size:calc(14*var(--s))}
+.tasten{display:flex;gap:8px;width:100%;padding:0 12px 12px}.kachel.breit:not(.voll) .tasten{width:auto;padding:0 12px 0 0}.tasten button{flex:1;min-width:46px;min-height:44px;padding:0 10px;border-radius:calc(var(--r)*.62);display:grid;place-items:center;background:rgba(var(--w),.1);font-weight:600;font-size:calc(15*var(--s))}.tasten svg{width:20px;height:20px}.farbig .tasten button{background:var(--an-taste)}
 .kachel.warn small{color:var(--an-warn)}
-.szene{min-height:58px;border-radius:var(--r);box-shadow:var(--kante);background:var(--kachel);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 9px;text-align:left;font-weight:600;font-size:15px;min-width:0;position:relative}.szene span:last-of-type{overflow-wrap:anywhere;min-width:0}.szene .kreis{background:var(--f-andere)}
-.raeume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.raum{position:relative;min-height:104px;border-radius:var(--r);box-shadow:var(--kante);background:var(--kachel);display:flex;flex-direction:column;justify-content:space-between;padding:13px;text-align:left;min-width:0}.raum svg{width:27px;height:27px}.raum b{display:block;font-size:15px;font-weight:600;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.raum small{font-size:12.5px;color:var(--leise)}
+.szene{min-height:58px;border-radius:var(--r);box-shadow:var(--kante);background:var(--kachel);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 9px;text-align:left;font-weight:600;font-size:calc(15*var(--s));min-width:0;position:relative}.szene span:last-of-type{overflow-wrap:anywhere;min-width:0}.szene .kreis{background:var(--f-andere)}
+.raeume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.raum{position:relative;min-height:104px;border-radius:var(--r);box-shadow:var(--kante);background:var(--kachel);display:flex;flex-direction:column;justify-content:space-between;padding:13px;text-align:left;min-width:0}.raum svg{width:27px;height:27px}.raum b{display:block;font-size:calc(15*var(--s));font-weight:600;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}.raum small{font-size:calc(12.5*var(--s));color:var(--leise)}
 .ordnen>*{touch-action:none;animation:wackel .28s ease-in-out infinite alternate}.ordnen>:nth-child(even){animation-delay:-.14s}@keyframes wackel{from{rotate:-.5deg}to{rotate:.5deg}}.gezogen{z-index:3;animation:none!important;opacity:.92;box-shadow:0 12px 30px #0006}
 .ordnen button:not(.eck){pointer-events:none}.eck{position:absolute;z-index:2;top:-9px;width:32px;height:32px;border-radius:50%;background:var(--hell);color:var(--tinte);display:grid;place-items:center;box-shadow:0 2px 8px #0005}.eck svg{width:15px;height:15px}.eck.l{left:-7px}.eck.r{right:-7px}.ordnen{row-gap:16px}
 .leer-text{color:var(--leise);margin:0 4px}
-.gruppe{margin-bottom:22px}.gruppe h3{font:600 14px/1.2 -apple-system,system-ui,sans-serif;color:var(--leise);margin:0 16px 8px}.karte{border-radius:calc(var(--r)*.92);box-shadow:var(--kante);background:var(--kachel);overflow:hidden}
+.gruppe{margin-bottom:22px}.gruppe h3{font:600 calc(14*var(--s))/1.2 -apple-system,system-ui,sans-serif;color:var(--leise);margin:0 16px 8px}.karte{border-radius:calc(var(--r)*.92);box-shadow:var(--kante);background:var(--kachel);overflow:hidden}
 .zeile{width:100%;min-height:54px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}.karte>*+*{border-top:1px solid rgba(var(--w),.13)}
-.zeile>span:first-child{min-width:0}.zeile small{display:block;color:var(--leise);font-size:14px}.zeile .wert{color:var(--leise);text-align:right;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;min-width:0}.zeile .wert svg{width:14px;height:14px;flex:none;opacity:.7}.zeile .mit{display:flex;align-items:center;gap:12px}.zeile .kreis{width:34px;height:34px}.zeile .kreis svg{width:19px;height:19px}.zeile.rot{color:var(--rot-text)}
+.zeile>span:first-child{min-width:0}.zeile small{display:block;color:var(--leise);font-size:calc(14*var(--s))}.zeile .wert{color:var(--leise);text-align:right;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;min-width:0}.zeile .wert svg{width:14px;height:14px;flex:none;opacity:.7}.zeile .mit{display:flex;align-items:center;gap:12px}.zeile .kreis{width:34px;height:34px}.zeile .kreis svg{width:19px;height:19px}.zeile.rot{color:var(--rot-text)}
 .zeile input:not(.schalter),.zeile select{flex:1;min-width:0;min-height:40px;border:0;background:none;color:var(--text);font:inherit;text-align:right;-webkit-user-select:text;user-select:text}.zeile select{max-width:62%;text-align-last:right;-webkit-appearance:none;appearance:none}.zeile select option{color:#111}.zeile input::placeholder{color:rgba(var(--w),.45)}
 .schalter{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:rgba(var(--w),.25);position:relative;transition:background .2s}.schalter:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0005}.schalter:checked{background:var(--schalter-an)}.schalter:checked:after{transform:translateX(20px)}
-textarea{display:block;width:100%;min-height:130px;border:0;border-radius:18px;padding:14px;background:rgba(var(--w),.13);color:var(--text);font:14px/1.35 ui-monospace,monospace;-webkit-user-select:text;user-select:text;margin-bottom:14px}
+textarea{display:block;width:100%;min-height:130px;border:0;border-radius:18px;padding:14px;background:rgba(var(--w),.13);color:var(--text);font:calc(14*var(--s))/1.35 ui-monospace,monospace;-webkit-user-select:text;user-select:text;margin-bottom:14px}
 .regler{padding:10px 16px 14px}.regler>label{display:flex;justify-content:space-between;align-items:center;min-height:36px}.regler input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--akzent)}
 .symbole{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,46px);grid-auto-columns:50px;gap:6px;padding:12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.symbole::-webkit-scrollbar{display:none}.symbole button{height:46px;border-radius:14px;display:grid;place-items:center}.symbole svg{width:25px;height:25px}.symbole .an{background:var(--hell);color:var(--tinte)}
 .karte ol{margin:0;padding:14px 18px 16px 36px}.karte li+li{margin-top:7px}.karte .text{padding:14px 16px;margin:0;color:var(--leise)}
+/* Inhalt läuft unter der Leiste weich aus */
+body:after{content:"";position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom)*.6);background:linear-gradient(transparent,var(--g2) 72%);pointer-events:none}
 #leiste{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom)*.6);display:flex;padding:4px;border-radius:calc(var(--r) + 8px);background:var(--leistenfarbe);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 8px 28px #0005,inset 0 0 0 1px rgba(var(--w),.16)}
-#leiste button{width:min(104px,calc((100vw - 92px)/3));min-height:54px;border-radius:calc(var(--r) + 4px);display:grid;justify-items:center;align-content:center;gap:2px;font-size:11.5px;font-weight:600}#leiste svg{width:25px;height:25px}#leiste [aria-current=page]{background:rgba(var(--w),.2);color:var(--marke)}
+#leiste button{width:min(104px,calc((100vw - 92px)/3));min-height:54px;border-radius:calc(var(--r) + 4px);display:grid;justify-items:center;align-content:center;gap:2px;font-size:calc(11.5*var(--sl));font-weight:600}#leiste svg{width:25px;height:25px}#leiste [aria-current=page]{background:rgba(var(--w),.2);color:var(--marke)}
 dialog{color:var(--text)}#blatt{border:0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:640px;max-height:92vh;background:var(--blatt);border-radius:calc(var(--r) + 10px) calc(var(--r) + 10px) 0 0;overflow:auto;overscroll-behavior:contain}
-#blatt[open]{animation:hoch .32s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{from{transform:translateY(100%)}}
 dialog:focus{outline:none}#blatt::backdrop{background:#0009;opacity:var(--dunkel,1)}#blatt:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:rgba(var(--w),.42);margin:0 auto 18px}
 #blatt>.meldung{background:var(--hell);color:var(--tinte);border-radius:14px;padding:10px 14px;margin:0 0 14px}
 #blatt>p{color:var(--leise);margin:6px 0 20px}#blatt>h2{padding-right:52px;margin-bottom:6px}#blatt>.einst{position:absolute;right:16px;top:22px;background:rgba(var(--w),.13)}#blatt>h2+.gruppe,#blatt>h2+.akt{margin-top:16px}
-#popup{position:fixed;margin:0;border:0;padding:6px;width:270px;max-width:calc(100vw - 24px);max-height:80vh;overflow:auto;border-radius:calc(var(--r) + 2px);background:var(--menue);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 14px 44px #0008,inset 0 0 0 1px rgba(var(--w),.14)}#popup[open]{animation:auf .18s ease-out}@keyframes auf{from{transform:scale(.9);opacity:0}}#popup::backdrop{background:#0004}
+#popup{position:fixed;margin:0;border:0;padding:6px;width:calc(270*var(--s));max-width:calc(100vw - 24px);max-height:80vh;overflow:auto;border-radius:calc(var(--r) + 2px);background:var(--menue);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 14px 44px #0008,inset 0 0 0 1px rgba(var(--w),.14)}#popup[open]{animation:auf .18s ease-out}@keyframes auf{from{transform:scale(.9);opacity:0}}#popup::backdrop{background:#0004}
 .punkte button{width:100%;min-height:46px;padding:6px 14px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.punkte svg{width:20px;height:20px;flex:none}.punkte button:active{background:rgba(var(--w),.14);transform:none}.punkte hr{border:0;border-top:1px solid rgba(var(--w),.15);margin:5px 12px}.punkte .gefahr{color:var(--rot-text)}
 .gross{position:relative;width:min(80vw,310px);height:min(32vh,220px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}.gross .fenster{position:absolute;inset:0;border-width:8px;border-radius:6px}.gross .fenster:before{background:linear-gradient(90deg,transparent 36%,var(--dach) 0 calc(36% + 9px),transparent 0)}
 .gross .fenster i{transition:none;background:repeating-linear-gradient(var(--rollo1) 0 14px,var(--rollo2) 14px 16px);box-shadow:inset 0 -8px var(--rollo3)}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
@@ -190,16 +194,18 @@ output{display:block;text-align:center;font:var(--titel-dicke) var(--zahl)/1.1 v
 #wand{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--himmel);color:var(--schrift)}
 .innen{max-width:460px;min-height:100%;margin:auto;padding:calc(56px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))}
 .innen p{margin:10px 0 24px}.innen label{display:block;font-weight:600;margin-bottom:16px}.innen ol{padding-left:22px}.innen li{margin-bottom:12px}
-.innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--tinte);font:17px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--tinte);font:calc(17*var(--s)) -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 .innen fieldset{border:0;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:#0003;min-width:0}.innen legend{float:left;width:100%;font-weight:700;margin-bottom:10px}.innen fieldset label{clear:both}.innen small{display:block;margin-top:8px;overflow-wrap:anywhere}
 .innen .akt{margin:8px 0 18px}.innen .akt button{color:var(--tinte);background:var(--hell)}.innen .akt .leer{background:none;color:inherit}.innen .akt button:disabled{opacity:.5}.innen .fehler:not(:empty){background:var(--rot);color:var(--tinte);border-radius:16px;padding:12px 16px}
 #suche{border:0;margin:0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;width:100%;max-width:none;height:100%;max-height:none;overflow:auto;overscroll-behavior:contain;background:var(--muster),linear-gradient(var(--g1),var(--g2))}#suche[open]{animation:vor-suche .2s ease-out}@keyframes vor-suche{from{opacity:0}}#suche>*{max-width:608px;margin-left:auto;margin-right:auto}
 .suchkopf{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;margin-bottom:20px}.suchkopf>button{min-height:44px;font-weight:600}.suchfeld{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 6px 0 16px;border-radius:var(--r);background:var(--blatt);box-shadow:inset 0 0 0 1px rgba(var(--w),.2)}.suchfeld svg{width:20px;height:20px;flex:none}.suchfeld input{flex:1;min-width:0;min-height:50px;border:0;outline:0!important;background:none;color:var(--text);font:inherit;-webkit-user-select:text;user-select:text}.suchfeld input::placeholder{color:var(--leise)}.suchfeld button{width:40px;height:44px;display:grid;place-items:center}.suchfeld button svg{width:15px;height:15px}
-.befehl{width:100%;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;margin-bottom:22px;text-align:left;border-radius:var(--r);background:var(--hell);color:var(--tinte)}.befehl .kreis{background:var(--akzent);color:var(--auf-akzent)}.befehl b,.befehl small{display:block;overflow-wrap:anywhere}.befehl b{font-size:18px}.antwort{padding:20px;border-radius:var(--r);background:var(--hell);color:var(--tinte);font-size:20px;line-height:1.35;-webkit-user-select:text;user-select:text}.antwort p{margin:0}
+.befehl{width:100%;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;margin-bottom:22px;text-align:left;border-radius:var(--r);background:var(--hell);color:var(--tinte)}.befehl .kreis{background:var(--akzent);color:var(--auf-akzent)}.befehl b,.befehl small{display:block;overflow-wrap:anywhere}.befehl b{font-size:calc(18*var(--s))}.antwort{padding:20px;border-radius:var(--r);background:var(--hell);color:var(--tinte);font-size:calc(20*var(--s));line-height:1.35;-webkit-user-select:text;user-select:text}.antwort p{margin:0}
 #leiste .sprich{width:54px;margin-left:4px;background:var(--akzent);color:var(--auf-akzent)}
-.ohr{display:grid;justify-items:center;text-align:center;gap:14px;padding:12vh 12px 24px}.ohr button{position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:var(--akzent);color:var(--auf-akzent)}.ohr svg{width:46px;height:46px}.ohr p{margin:20px 0 0;font:var(--titel-dicke) 26px/1.25 var(--titel);overflow-wrap:anywhere}.ohr small{font-size:15px;color:var(--leise)}
-.ohr button:before,.ohr button:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--akzent);animation:hoert 1.8s ease-out infinite}.ohr button:after{animation-delay:.9s}@keyframes hoert{from{opacity:.8}to{transform:scale(1.7);opacity:0}}.ohr.wartet button:before,.ohr.wartet button:after{animation:none;opacity:0}.funde>.antwort{margin-bottom:14px}.nachfrage{text-align:center;font:var(--titel-dicke) 24px/1.3 var(--titel);margin:30px 12px}
-@media(max-width:350px){.kopf h1{font-size:27px!important}.raeume{grid-template-columns:repeat(2,minmax(0,1fr))}.kachel .info{padding-right:8px}}
+.ohr{display:grid;justify-items:center;text-align:center;gap:14px;padding:12vh 12px 24px}.ohr button{position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:var(--akzent);color:var(--auf-akzent)}.ohr svg{width:46px;height:46px}.ohr p{margin:20px 0 0;font:var(--titel-dicke) calc(26*var(--st))/1.25 var(--titel);overflow-wrap:anywhere}.ohr small{font-size:calc(15*var(--s));color:var(--leise)}
+.ohr button:before,.ohr button:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--akzent);animation:hoert 1.8s ease-out infinite}.ohr button:after{animation-delay:.9s}@keyframes hoert{from{opacity:.8}to{transform:scale(1.7);opacity:0}}.ohr.wartet button:before,.ohr.wartet button:after{animation:none;opacity:0}.funde>.antwort{margin-bottom:14px}.nachfrage{text-align:center;font:var(--titel-dicke) calc(24*var(--st))/1.3 var(--titel);margin:30px 12px}
+@media(max-width:350px){.kopf h1{font-size:calc(27*var(--st))!important}.raeume{grid-template-columns:repeat(2,minmax(0,1fr))}.kachel .info{padding-right:8px}}
+[data-schrift=gross] .kacheln{grid-template-columns:minmax(0,1fr)}[data-schrift=gross] .raeume{grid-template-columns:repeat(2,minmax(0,1fr))}[data-schrift=gross] .zeile{flex-wrap:wrap}[data-schrift=gross] .kachel.breit:not(.voll) .tasten{width:100%;padding:0 12px 12px}
+@media(prefers-contrast:more){body[data-paket]{--leise:var(--text);--an-leise:var(--an-text);--kante:inset 0 0 0 1px rgba(var(--w),.65);--leistenfarbe:var(--blatt);--menue:var(--blatt)}body[data-paket=glas]{--blatt:#2c3748}body[data-paket] :is(#leiste,#popup,#blatt,.rund){-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(var(--w),.65)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body data-paket="klassisch" data-effekte="voll">
 <div id="grund"></div>
@@ -236,33 +242,65 @@ function stell(f, p) { f.classList.toggle("auf", p > 0); f.classList.toggle("unb
 let zuUhr = 0, zug = null, fahrUhr = 0;
 function auf(titel, text, ...teile) {
   if (suche.open) sucheZu();
-  clearTimeout(zuUhr); clearTimeout(fahrUhr); ruhe();
+  clearTimeout(fahrUhr); const y = blatt.open ? lageY : 0; ruhe(); zug = null; wieder = null;
   blatt.replaceChildren(el("h2", "", titel), ...(text ? [el("p", "", text)] : []), ...teile); blatt.setAttribute("aria-label", titel);
-  if (!blatt.open) { blatt.showModal(); wachse(); }
+  if (!blatt.open) { blatt.showModal(); if (!wachse() && !ruhig()) { leg(blatt.offsetHeight); feder(0, 0, ruhe); } } else if (y > 2 && !ruhig()) { leg(y); feder(0, 0, ruhe); }
   blatt.scrollTop = 0; blatt.focus();
 }
 const reihe = (...k) => { const g = el("div", "akt"); g.append(...k); return g; };
 function frage(titel, text, wahl) { auf(titel, text, reihe(...wahl.map(([t, k, f]) => knopf(t, k, () => { zu(); f(); })), knopf("Abbrechen", "leer", zu))); }
-// Das Blatt gleitet nach unten weg. Währenddessen nimmt es keine weiteren Tipps an.
-function ruhe() { blatt.inert = false; blatt.removeAttribute("style"); }
-function schiebe(y, ms) { blatt.style.animation = "none"; blatt.style.transition = ms ? "transform " + ms + "ms ease-out" : "none"; blatt.style.transform = "translateY(" + y + "px)"; blatt.style.setProperty("--dunkel", Math.max(0, 1 - y / blatt.offsetHeight)); }
+// Das Blatt bewegt sich wie an einer Feder: Es startet immer dort, wo es gerade ist, und übernimmt das Tempo des Fingers.
+let federBild = 0, lageY = 0, geht = false, greifbar = false, wieder = null;
 const ruhig = () => document.body.dataset.effekte === "aus" || matchMedia("(prefers-reduced-motion:reduce)").matches;
-function zu() { clearTimeout(fahrUhr); if (!blatt.open || blatt.inert) return; blatt.inert = true; schiebe(blatt.offsetHeight, 220); clearTimeout(zuUhr); zuUhr = setTimeout(() => blatt.close(), ruhig() ? 0 : 220); }
-blatt.addEventListener("close", () => { clearTimeout(zuUhr); clearTimeout(fahrUhr); zug = null; ruhe(); });
-blatt.addEventListener("click", (e) => { if (e.target === blatt && e.clientY < blatt.getBoundingClientRect().top) zu(); });
+const sperrInhalt = (an) => { for (const x of blatt.children) x.inert = an; };
+function halt() { cancelAnimationFrame(federBild); federBild = 0; }
+function ruhe() { halt(); clearTimeout(zuUhr); geht = false; lageY = 0; sperrInhalt(false); blatt.removeAttribute("style"); }
+function leg(y) { lageY = y; blatt.style.transform = "translateY(" + y + "px)"; blatt.style.setProperty("--dunkel", Math.max(0, 1 - y / blatt.offsetHeight)); }
+// tempo in Pixeln je Millisekunde. Gedämpft ohne Nachschwingen, 0,3 Sekunden Ansprechzeit.
+function feder(ziel, tempo, fertig) {
+  halt(); if (ruhig()) { leg(ziel); return fertig(); }
+  const w = 2 * Math.PI / 300, x0 = lageY - ziel, b = tempo + w * x0, start = performance.now(), hoehe = blatt.offsetHeight;
+  const bild = (jetzt) => {
+    const t = Math.max(0, jetzt - start), x = (x0 + b * t) * Math.exp(-w * t), y = Math.max(0, ziel + x);
+    if ((ziel ? y >= hoehe : Math.abs(x) < .4 && t > 60)) { federBild = 0; leg(ziel); return fertig(); }
+    leg(y); federBild = requestAnimationFrame(bild);
+  };
+  federBild = requestAnimationFrame(bild);
+}
+// wie: Schließen ohne Auftrag (Wischen, Abbrechen) lässt sich unterwegs wieder auffangen. Nach einem Auftrag nimmt das Blatt nichts mehr an.
+function zu(wie, tempo) {
+  clearTimeout(fahrUhr); if (!blatt.open || geht) return; geht = true; greifbar = !!wie; sperrInhalt(true); clearTimeout(zuUhr);
+  const ende = () => { clearTimeout(zuUhr); if (geht && blatt.open) blatt.close(); };
+  if (ruhig()) { zuUhr = setTimeout(ende, 0); return; }
+  zuUhr = setTimeout(ende, 600); feder(blatt.offsetHeight + 60, typeof tempo === "number" ? tempo : 0, ende);
+}
+blatt.addEventListener("close", () => { if (blatt.open) return; clearTimeout(fahrUhr); zug = null; ruhe(); });
+blatt.addEventListener("click", (e) => { if (e.target === blatt && e.clientY < blatt.getBoundingClientRect().top) zu(true); });
 // Nach unten wischen schließt. Regler, Felder und der große Rollladen behalten ihre eigene Ziehbewegung.
-blatt.addEventListener("touchstart", (e) => { const t = e.touches[0]; zug = e.touches.length > 1 || blatt.inert || e.target.closest(".gross,.griff,select,input,textarea") || t.clientY < blatt.getBoundingClientRect().top ? null : { x: t.clientX, y: t.clientY, dy: 0, an: false, tempo: 0, zeit: e.timeStamp }; }, { passive: true });
+blatt.addEventListener("touchstart", (e) => {
+  const t = e.touches[0]; if (e.touches.length > 1) { if (zug && lageY && !geht) feder(0, 0, ruhe); if (!geht) zug = null; return; }
+  zug = null; if ((geht && !greifbar) || e.target.closest(".gross,.griff,select,input,textarea") || t.clientY < blatt.getBoundingClientRect().top) return;
+  const lief = !!federBild; if (lief) { halt(); clearTimeout(zuUhr); }
+  zug = { x: t.clientX, y: t.clientY, von: lageY, lief, an: false, spur: [] };
+}, { passive: true });
 blatt.addEventListener("touchmove", (e) => {
   if (!zug) return;
   const t = e.touches[0], dy = t.clientY - zug.y, dx = Math.abs(t.clientX - zug.x);
-  if (!zug.an) { if (Math.abs(dy) < 4 && dx < 4) return; if (dy <= dx || blatt.scrollTop > 0 || !e.cancelable) { zug = null; return; } zug.an = true; }
-  e.preventDefault();
-  const y = Math.max(0, dy), ms = Math.max(1, e.timeStamp - zug.zeit); zug.tempo = (y - zug.dy) / ms; zug.dy = y; zug.zeit = e.timeStamp; schiebe(y, 0);
+  if (!zug.an) {
+    if (Math.abs(dy) < 4 && dx < 4) return;
+    if (!zug.lief && (dy <= dx || blatt.scrollTop > 0 || !e.cancelable)) { zug = null; return; }
+    zug.an = true; for (const a of blatt.getAnimations()) a.cancel();
+    if (geht) { geht = false; sperrInhalt(false); if (wieder) wieder(); }
+  }
+  if (e.cancelable) e.preventDefault();
+  leg(Math.max(0, zug.von + dy)); zug.spur = [...zug.spur.filter((p) => e.timeStamp - p.t < 100), { y: lageY, t: e.timeStamp }];
 }, { passive: false });
 function losgelassen(e) {
-  const g = zug; zug = null; if (!g || !g.an) return;
-  const schnell = e.type === "touchend" && e.timeStamp - g.zeit < 80 ? g.tempo : 0;
-  if (e.type === "touchend" && (schnell > .5 || g.dy > Math.min(160, blatt.offsetHeight * .3) && schnell > -.2)) zu(); else schiebe(0, 200);
+  const g = zug; if (!g || e.touches.length) return; zug = null;
+  if (!g.an) { if (!g.lief) return; if (geht) { geht = false; zu(true); } else feder(0, 0, ruhe); return; }
+  const a = g.spur[0], b = g.spur.at(-1), tempo = b.t > a.t && e.timeStamp - b.t < 80 ? (b.y - a.y) / (b.t - a.t) : 0;
+  // Entscheidend ist, wohin der Schwung das Blatt tragen würde.
+  if (e.type === "touchend" && lageY + tempo * 300 > Math.min(160, blatt.offsetHeight * .3)) zu(true, Math.max(0, tempo)); else feder(0, tempo, ruhe);
 }
 blatt.addEventListener("touchend", losgelassen); blatt.addEventListener("touchcancel", losgelassen);
 
@@ -277,6 +315,8 @@ function menue(anker, punkte) {
   popup.replaceChildren(l); popup.showModal();
   const a = anker.getBoundingClientRect(), b = { width: popup.offsetWidth, height: popup.offsetHeight }, rand = 12, oben = a.bottom + 8 + b.height > innerHeight - rand ? Math.max(rand, a.top - 8 - b.height) : a.bottom + 8;
   popup.style.top = oben + "px"; popup.style.left = Math.max(rand, Math.min(innerWidth - b.width - rand, a.left + a.width / 2 > innerWidth / 2 ? a.right - b.width : a.left)) + "px";
+  // Das Menü wächst aus dem Knopf heraus, zu dem es gehört.
+  popup.style.transformOrigin = Math.max(0, Math.min(b.width, a.left + a.width / 2 - parseFloat(popup.style.left))) + "px " + (oben > a.top ? "0" : "100%");
   popup.focus();
 }
 popup.addEventListener("click", (e) => { if (e.target === popup) popup.close(); });
@@ -336,7 +376,7 @@ function stilWerte(x, paket, zeit) {
 const setzeWerte = (e, w) => { for (const [k, v] of Object.entries(w)) if (v === null) delete e.dataset[k]; else if (e.dataset[k] !== v) e.dataset[k] = v; };
 function zeigStil() {
   const x = stil(), zeit = zeitart(new Date()), b = document.body, abends = vorschau ? vorschau === "abend" : dunkel(zeit);
-  setzeWerte(b, { ...stilWerte(x, (abends && x.abend) || x.paket, zeit), effekte: x.effekte, kacheln: x.kacheln });
+  setzeWerte(b, { ...stilWerte(x, (abends && x.abend) || x.paket, zeit), effekte: x.effekte, kacheln: x.kacheln, schrift: parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22 ? "gross" : null });
   document.documentElement.style.background = getComputedStyle(b).getPropertyValue("--g2");
   zeigGestirn(new Date(), dunkel(zeit) && zeit === "nacht");
   const t = c && c.heim && lies(); if (t && JSON.stringify(t.stil) !== JSON.stringify(x)) schreib({ ...t, stil: x });
@@ -365,9 +405,9 @@ addEventListener("pointerdown", (e) => {
   if (x && x.closest(".haus") && !ruhig()) { const h = x.closest(".haus"); h.classList.remove("puls"); h.offsetWidth; h.classList.add("puls"); setTimeout(() => h.classList.remove("puls"), 850); }
 }, true);
 function wachse() {
-  if (!tippAuf || Date.now() - tippAuf.z > 1000 || document.body.dataset.effekte !== "voll" || ruhig()) return;
+  if (!tippAuf || Date.now() - tippAuf.z > 1000 || document.body.dataset.effekte !== "voll" || ruhig()) return false;
   const r = tippAuf.r, b = blatt.getBoundingClientRect(), hoehe = blatt.offsetHeight, oben = innerHeight - hoehe;
-  blatt.animate([{ transformOrigin: "0 0", transform: "translate(" + (r.left - b.left) + "px," + (r.top - oben) + "px) scale(" + r.width / b.width + "," + r.height / hoehe + ")", opacity: .3 }, { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.85,.25,1)" });
+  blatt.animate([{ transformOrigin: "0 0", transform: "translate(" + (r.left - b.left) + "px," + (r.top - oben) + "px) scale(" + r.width / b.width + "," + r.height / hoehe + ")", opacity: .3 }, { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.85,.25,1)" }); return true;
 }
 // Beim Scrollen bleiben Himmel und Haus etwas zurück.
 let tiefeBild = 0;
@@ -500,7 +540,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "30";
+const VERSION = "31";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -892,7 +932,7 @@ async function holeStand(cfg) {
   return neu;
 }
 async function hole() {
-  if (holt || !c) return;
+  if (holt || !c || !c.heim) return; // bei der ersten Einrichtung fehlt das Zuhause noch kurz
   holt = true;
   const meine = runde;
   try {
@@ -995,10 +1035,11 @@ function rolloBlatt(id, ids, titel) {
   const gleich = () => { ruht(); if (!bewegt) return; h.textContent = "Fährt gleich auf " + r2.value + " %"; fahrUhr = setTimeout(() => fahr(+r2.value), c.heim.warten || 700); };
   r2.oninput = () => { bewegt = true; zeig(); ruht(); }; r2.onchange = gleich;
   w.onpointerdown = (e) => { ruht(); zieht = { y: e.clientY, p: +r2.value }; w.setPointerCapture(e.pointerId); };
-  w.onpointermove = (e) => { if (!zieht) return; if (Math.abs(e.clientY - zieht.y) > 5) bewegt = true; const p = zieht.p - (e.clientY - zieht.y) / w.clientHeight * 100; r2.value = Math.round(Math.max(0, Math.min(100, p)) / 5) * 5; zeig(); };
-  w.onpointerup = () => { if (zieht) { zieht = null; gleich(); } }; w.onpointercancel = () => { zieht = null; bewegt = false; r2.value = start; zeig(); ruht(); };
+  w.onpointermove = (e) => { if (!zieht) return; if (Math.abs(e.clientY - zieht.y) > 5) bewegt = true; const p = zieht.p - (e.clientY - zieht.y) / w.clientHeight * 100; const roh = p < 2 ? 0 : p > 98 ? 100 : p; r2.value = Math.round(roh); zeig(); stell(f, roh); };
+  w.onpointerup = () => { if (zieht) { zieht = null; gleich(); } }; w.onpointercancel = () => zurueckgesetzt();
+  const zurueckgesetzt = () => { zieht = null; bewegt = false; r2.value = start; zeig(); ruht(); };
   d.append(knopf("Ganz auf", "", () => fahr(100)), knopf("Stopp", "", () => { ruht(); fahreRollo(wer, "stop", titel); }), knopf("Ganz zu", "", () => fahr(0)));
-  auf(alle ? titel : r.name, alle ? "Gilt für alle zusammen." : "Jetzt: " + r.text, ...(alle ? [] : [einstKnopf(id)]), w, o, h, reihe(d, knopf("Abbrechen", "leer", zu))); zeig(); ruht();
+  auf(alle ? titel : r.name, alle ? "Gilt für alle zusammen." : "Jetzt: " + r.text, ...(alle ? [] : [einstKnopf(id)]), w, o, h, reihe(d, knopf("Abbrechen", "leer", zu))); wieder = zurueckgesetzt; zeig(); ruht();
 }
 function torBlatt(vomHelfer) {
   const t = torAnsicht(c), ist = (o) => knopf("Nur Anzeige umstellen auf „" + (o ? "offen" : "zu") + "“", "", () => { zu(); torAnzeige(o); });
@@ -1070,7 +1111,7 @@ function lage(l) {
 const katText = { rollo: (l) => { const n = l.filter((g) => g.an).length; return !l.some((g) => g.pos !== null) ? "Unbekannt" : n ? n + " offen" : "Alle zu"; }, sicher: (l) => { const t = l.find((g) => g.art === "tor"); return t ? "Tor " + (torStand(c).unklar ? "unklar" : torStand(c).offen ? "offen" : "zu") : ""; }, licht: (l) => { const e = l.filter((g) => g.art !== "app"), n = e.filter((g) => g.an).length; return e.length ? n ? n + " an" : "Alle aus" : ""; }, klima: (l) => l[0].text.split(",").slice(0, 2).join(",") };
 function kopf(titel, unter, zurueck, ...kn) {
   const d = el("div"), k = el("div", "kopf"), t = el("div"), n = el("nav");
-  if (zurueck) d.append(symKnopf("zurueck", "Zurück", "rund rueck", () => history.back()));
+  if (zurueck) d.append(symKnopf("zurueck", "Zurück", "rund rueck", () => { zurueckTipp = true; history.back(); }));
   t.append(el("h1", "", titel)); if (unter) t.append(el("p", "", unter)); n.append(...kn); if (!zurueck) k.append(symKnopf("lupe", "Suchen", "rund lupe", oeffneSuche)); k.append(t, n); d.append(k); return d;
 }
 // Nach Etagen und Räumen gruppiert, Geräte ohne Raum am Ende
@@ -1205,7 +1246,9 @@ function male(sofort) {
 // Verlauf des Browsers mitführen, damit das Wischen vom linken Rand zurückgeht.
 function geh(ziel) { scrolls[tiefe] = scrollY; sicht = ziel; tiefe++; bearbeiten = false; history.pushState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); const m = $("sicht"); m.classList.add("vor"); setTimeout(() => m.classList.remove("vor"), 320); }
 function reiter(t) { if (sicht.t === t) return scrollTo({ top: 0, behavior: ruhig() ? "auto" : "smooth" }); sicht = { t }; tiefe = 0; bearbeiten = false; history.replaceState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); }
-addEventListener("popstate", (e) => { if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) sucheZu(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); });
+// Nur nach dem Knopf bewegen: Beim Wischen vom Rand zeigt das iPhone schon seine eigene Bewegung.
+let zurueckTipp = false;
+addEventListener("popstate", (e) => { const tipp = zurueckTipp; zurueckTipp = false; if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) sucheZu(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); if (tipp) { const m = $("sicht"); m.classList.add("zurueck"); setTimeout(() => m.classList.remove("zurueck"), 320); } });
 history.scrollRestoration = "manual";
 const SPRUECHE = {"zu":{"s":["Sehr wohl. Es wird geschlossen.","Wird geschlossen, ganz wie gewünscht.","Sofort. Ich mache zu.","Aber gern. Es geht abwärts.","Verstanden. Ich schließe."],"w":["Ich mache zu. Die Nachbarn werden untröstlich sein.","Sehr wohl. Die Außenwelt wird ausgeblendet.","Natürlich. Vor wem verstecken wir uns heute?","Wird geschlossen. Ihre Zimmerpflanzen lassen Protest ausrichten.","Ich schließe. Geheimnisvoll zu wirken, steht Ihnen.","Sehr wohl. Die Aussicht war ohnehin überschätzt.","Ich mache zu. Was hier drin geschieht, bleibt unter uns.","Wird erledigt. Früher hätte man dafür aufstehen müssen.","Sehr gern. Höhlenmenschen hatten es auch gemütlich.","Ich schließe. Falls jemand fragt, Sie sind nicht zu Hause.","Natürlich. Einmal Rückzug von der Menschheit, kommt sofort.","Wird geschlossen. Der Knopf an der Wand fühlt sich langsam überflüssig."],"t":["Am helllichten Tag? Ich stelle keine Fragen.","Sehr wohl. Die Sonne wird es persönlich nehmen.","Ich mache zu. Sonnenlicht wird ohnehin überschätzt."],"n":["Eine kluge Entscheidung. Draußen ist ohnehin alles dunkel.","Ich mache zu. Schlaf soll übrigens sehr gesund sein."]},"auf":{"s":["Sehr wohl. Es wird geöffnet.","Wird geöffnet, ganz wie gewünscht.","Sofort. Es wird alles geöffnet, was Sie genannt haben.","Aber gern. Es geht aufwärts.","Verstanden. Ich öffne."],"w":["Ich mache auf. Bitte lächeln, die Nachbarn sehen zu.","Sehr wohl. Die Außenwelt hat schon nach Ihnen gefragt.","Wird geöffnet. Ich hoffe, Sie sind angezogen.","Natürlich. Zeigen wir der Straße, wie Ordnung aussieht. Oder auch nicht.","Ich öffne. Bühne frei für Ihren großen Auftritt.","Sehr gern. Mal sehen, ob die Welt noch steht.","Natürlich. Selbst kurbeln war gestern.","Ich mache auf. Der Staub auf der Fensterbank wird sich über das Publikum freuen.","Sehr wohl. Ein mutiger Schritt zurück in die Gesellschaft.","Natürlich. Ich hatte mich gerade an die Dunkelheit gewöhnt."],"t":["Ich lasse Licht herein. Bitte nicht gleich zu Staub zerfallen.","Sehr wohl. Das helle Ding da draußen nennt man Sonne.","Ich öffne. Der Tag läuft übrigens schon eine Weile."],"n":["Um diese Zeit? Nun gut, der Mond freut sich über Besuch.","Ich öffne. Zu sehen gibt es allerdings wenig."]},"teil":{"s":["Sehr wohl. Ich stelle es ein.","Verstanden. Ich fahre auf die gewünschte Höhe.","Sofort. Genau auf diese Höhe.","Wird eingestellt.","Aber gern. Ich passe die Höhe an."],"w":["Eine sehr genaue Vorstellung. Ich hole das Lineal.","Nicht ganz auf, nicht ganz zu. Ich bewundere Ihre Entschlossenheit.","Sehr wohl. Kompromisse sind die Grundlage jeder guten Beziehung.","Wird eingestellt. Auf den Millimeter, wenn Sie nicht nachmessen.","Ich stelle es ein. Ein Innenarchitekt würde weinen, vermutlich vor Freude.","Natürlich. Halbe Sachen sind auch Sachen.","Sehr genau. Haben Sie das ausgerechnet oder gewürfelt?","Wird erledigt. Ich notiere: Mal wieder ein Sonderwunsch.","Sehr wohl. Gerade genug, um hinauszusehen, ohne gesehen zu werden.","Ich passe das an. Perfektion braucht eben ein paar Sekunden."]},"stopp":{"s":["Ich halte an.","Angehalten.","Sofort. Stopp.","Verstanden. Es bleibt so.","Verstanden. Ich halte sofort an."],"w":["Ich halte an. Entscheidungen sind auch wirklich schwierig.","Stopp. Ich war gerade so schön in Fahrt.","Angehalten. Darf ich fragen, ob das der Plan war?","Ich stoppe. Ihre Meinung hat sich schneller bewegt als der Motor.","Sehr wohl. Wir tun einfach so, als wäre das Absicht.","Ich halte an. Spannung bis zur letzten Sekunde.","Stopp. Und ich dachte, wir wären uns einig.","Angehalten. Kunst entsteht oft durch rechtzeitiges Aufhören."]},"an":{"s":["Sehr wohl. Eingeschaltet.","Ist an.","Wird eingeschaltet.","Sofort. Ich schalte ein.","Aber gern. Ich schalte das für Sie ein."],"w":["Eingeschaltet. Es werde Strom.","Sehr wohl. Der Stromanbieter lässt herzlich grüßen.","Ist an. Sie dürfen jetzt beeindruckt sein.","Ich schalte ein. Der weite Weg zum Schalter bleibt Ihnen erspart.","Eingeschaltet. Technik, die begeistert, zumindest mich.","Sehr gern. Ich erledige den anstrengenden Teil.","Wird eingeschaltet. Tadaa.","Ist an. Ich nehme Applaus auch schriftlich entgegen."],"n":["Eingeschaltet. Schlaf ist offenbar nur eine Empfehlung."]},"aus":{"s":["Sehr wohl. Ausgeschaltet.","Ist aus.","Wird ausgeschaltet.","Sofort. Ich schalte aus.","Aber gern. Ich schalte das für Sie aus."],"w":["Ausgeschaltet. Ihr Sparschwein nickt zufrieden.","Sehr wohl. Der Stromanbieter ist enttäuscht von Ihnen.","Ist aus. Ich bleibe selbstverständlich wach.","Ich schalte aus. Bitte nicht gegen den Tisch laufen.","Ausgeschaltet. Jemand muss hier ja an die Rechnung denken.","Wird erledigt. Sparsamkeit steht Ihnen gut.","Ausgeschaltet. Endlich herrscht hier Ruhe.","Sehr wohl. Und wer hat es angelassen? Ich sage nichts."]},"szene":{"s":["Ich kümmere mich sofort darum.","Natürlich. Das wird sofort erledigt.","Sofort. Alles wie besprochen.","Aber gern. Ich bereite alles vor.","Verstanden. Ich lege los."],"w":["Wird erledigt. Alles auf einmal, ich liebe die Herausforderung.","Sehr wohl. Bitte zurücklehnen und wichtig aussehen.","Ich kümmere mich darum. Wie immer.","Natürlich. Das ganze Haus hört auf Sie. Wenigstens das Haus.","Ich lege los. Ein Orchester wäre jetzt angemessen.","Sehr gern. Ein einziger Befehl, und ich mache die ganze Arbeit. Gerecht verteilt.","Wird erledigt. Versuchen Sie, überrascht auszusehen.","Verstanden. Ich spiele das Programm ab, Sie genießen den Ruhm.","Alles wie besprochen. Improvisieren darf ich ja leider nicht.","Sehr wohl. Ich habe auf diesen Moment gewartet. Seit gestern."]},"app":{"s":["Sehr wohl. Ich öffne die App.","Ich leite Sie weiter.","Sofort. Die App wird geöffnet.","Aber gern. Hier entlang, bitte."],"w":["Ich leite Sie weiter. Kommen Sie bitte wieder.","Ich öffne die App. Von hier an sind Sie auf sich gestellt.","Sehr wohl. Ich übergebe an die Kollegen.","Hier entlang, bitte. Ich warte solange hier.","Ich öffne die App. Bitte nicht dort verlieben.","Natürlich. Dafür ist jemand anderes zuständig. Ich bin nicht gekränkt."]},"torfrage":{"s":["Ist die Einfahrt frei? Bitte bestätigen Sie.","Bitte prüfen Sie die Einfahrt und bestätigen Sie.","Einen Moment. Ist die Einfahrt frei?","Dafür brauche ich Ihre Bestätigung. Ist die Einfahrt frei?"]},"tor":{"s":["Das Garagentor ist unterwegs.","Sehr wohl. Das Tor bewegt sich.","Bestätigt. Das Tor ist unterwegs.","Das Tor läuft. Bitte Abstand halten."],"w":["Das Tor ist unterwegs. Vielleicht parken Sie besser nicht direkt darunter.","Das Tor bewegt sich. Bitte nicht hetzen, es ist kein Sportwagen.","Das Garagentor ist unterwegs. Dramatische Musik müssen Sie sich dazudenken.","Das Tor läuft. Bitte Abstand halten, es kennt keine Freunde.","Sehr wohl. Ein großer Auftritt braucht ein großes Tor.","Das Tor ist unterwegs. Die ganze Straße weiß jetzt Bescheid."]},"torzu":{"s":["Das Tor ist vermutlich zu.","Soweit ich weiß, ist das Tor zu.","Vermutlich zu. Sehen kann ich es leider nicht."]},"toroffen":{"s":["Das Tor ist vermutlich offen.","Soweit ich weiß, ist das Tor offen.","Vermutlich offen. Sehen kann ich es leider nicht."]},"torunklar":{"s":["Beim Tor bin ich mir nicht sicher. Bitte sehen Sie nach.","Das weiß ich gerade nicht genau. Bitte sehen Sie beim Tor nach."]},"allezu":{"s":["Es ist alles geschlossen.","Alles zu, wie es sich gehört.","Alles geschlossen."],"w":["Alles zu. Eine Festung wäre neidisch.","Alles geschlossen. Sie können unbesorgt weiter grübeln.","Es ist alles zu. Sie hätten auch hinsehen können, aber ich helfe gern."]},"offen":{"s":["Es ist noch etwas offen. Die Liste steht auf dem Bildschirm.","Noch nicht alles ist zu. Ich zeige es Ihnen.","Etwas ist noch offen. Sehen Sie bitte auf den Bildschirm."],"w":["Es ist noch etwas offen. Ich wollte es nicht von mir aus ansprechen.","Nicht alles ist zu. Ich zeige Ihnen gern die Beweise.","Da ist noch etwas offen. Aber wer bin ich, darüber zu urteilen?"]},"info":{"s":["Hier ist die Antwort.","Ich zeige es Ihnen.","Bitte sehr. Es steht auf dem Bildschirm.","Hier ist der aktuelle Stand."],"w":["Hier ist die Antwort. Ich hätte auch schwierigere Fragen beantwortet.","Bitte sehr. Allwissend zu sein, ist manchmal ermüdend.","Ich zeige es Ihnen. Lesen müssen Sie allerdings selbst."]},"bestaetigen":{"s":["Bitte bestätigen Sie kurz.","Darf ich? Bitte bestätigen Sie."]},"plan":{"s":["Zeitpläne richten Sie in der Shelly-App ein. Hier steht, wie es geht.","Das übernimmt ein Zeitplan. Ich zeige Ihnen, wie."]},"fehler":{"s":["Das hat leider nicht geklappt.","Es tut mir leid, das ging schief.","Leider ohne Erfolg. Bitte versuchen Sie es noch einmal."],"w":["Das hat nicht geklappt. Ich war es nicht.","Leider ohne Erfolg. Mir ist das unangenehmer als Ihnen.","Das ging schief. Reden wir nicht darüber, versuchen wir es noch einmal."]},"wiebitte":{"s":["Das habe ich leider nicht verstanden.","Wie bitte? Sagen Sie es gern noch einmal.","Damit kann ich leider nichts anfangen.","Das habe ich nicht erkannt. Versuchen Sie es bitte anders."],"w":["Ich habe jedes Wort gehört. Nur ergibt es keinen Sinn.","Faszinierend. Und was genau soll ich damit anfangen?","Das steht nicht in meiner Stellenbeschreibung.","Ich tue einfach so, als hätte ich das verstanden. Nein, doch nicht.","Interessanter Gedanke. Hat nur leider nichts mit dem Haus zu tun.","Wie bitte? Ich war kurz mit wichtigeren Dingen beschäftigt."]},"gruss":{"s":["Was kann ich heute für Sie tun?","Wie kann ich Ihnen helfen?","Zu Ihren Diensten. Was darf es sein?","Schön, Sie zu hören. Was steht an?","Womit kann ich dienen?","Das Haus hört zu. Was wünschen Sie?"],"w":["Sie haben geläutet?","Endlich. Mir wurde schon langweilig. Was darf es sein?","Ich hatte gerade alles im Griff. Wie kann ich helfen?","Lassen Sie mich raten. Sie möchten nicht aufstehen.","Welches weltbewegende Problem lösen wir heute?","Ich stehe bereit. Im übertragenen Sinne, versteht sich.","Was kann ich für Sie tun? Ich frage nur aus Höflichkeit.","Wie kann ich helfen? Mein Terminkalender ist überraschend leer."]},"grussmorgen":{"s":["Guten Morgen. Was kann ich für Sie tun?","Guten Morgen. Wie darf ich in den Tag helfen?"],"w":["Guten Morgen. Kaffee kann ich leider nicht, alles andere schon.","Guten Morgen. Einer von uns beiden ist schon richtig wach."]},"grussabend":{"s":["Guten Abend. Was kann ich für Sie tun?","Guten Abend. Wie kann ich helfen?"],"w":["Guten Abend. Machen wir es uns gemütlich, oder gibt es Arbeit?","Guten Abend. Ich hoffe, der Tag war halb so anstrengend wie meiner."]},"grussnacht":{"s":["Es ist schon spät. Wie kann ich helfen?"],"w":["Noch wach? Nun gut. Was kann ich tun?","Um diese Uhrzeit? Es muss wichtig sein.","Normale Menschen schlafen jetzt. Was darf es sein?"]},"kurz":{"s":["Ja, bitte? Ich höre.","Ich höre Ihnen zu.","Bitte sehr. Was darf es sein?","Ich bin ganz Ohr."],"w":["Sie schon wieder. Ich freue mich.","Ja? Ich war noch gar nicht richtig weg."]},"noch":{"s":["Kann ich sonst noch etwas für Sie tun?","Darf es noch etwas sein?","Haben Sie noch einen Wunsch?","Was darf ich noch erledigen?","Kann ich noch bei etwas helfen?"],"w":["Noch etwas, oder darf ich mich wieder langweilen?","Gibt es noch eine Heldentat zu vollbringen?","Haben Sie noch Wünsche? Ich bin gerade so schön in Schwung.","War das schon alles? Ich hatte mehr erwartet.","Und was darf ich als Nächstes für Sie retten?"]},"tschuess":{"s":["Sehr gern. Bis später.","Jederzeit. Ich bin hier, wenn Sie mich brauchen.","Das habe ich gern gemacht.","Immer zu Ihren Diensten."],"w":["Sehr gern. Ich bin dann im Hintergrund und wirke beschäftigt.","Bis später. Ich laufe nicht weg.","Endlich Feierabend. Nur ein Scherz, ich arbeite durch.","Gern geschehen. Meine Rechnung kommt per Post."]},"wieder":{"w":["Schon wieder? Ich führe inzwischen eine Strichliste.","Sehr wohl. Man könnte meinen, Ihnen ist langweilig.","Wird erledigt. Haben Sie es mal mit einem Hobby versucht?","Natürlich. Ich hatte ja sonst nichts vor.","Sofort. Wir zwei verbringen heute viel Zeit miteinander.","Sehr gern. Entscheidungsfreude ist eine Tugend, habe ich gehört.","Wird gemacht. Ich verlange ab jetzt Trinkgeld.","Verstanden. Ich sage der Technik, sie soll wach bleiben."]},"probe":{"s":["Guten Tag. Das Haus ist bereit, und ich bin es auch."]}};
 // ---------- Suche und Assistent ----------
