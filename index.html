@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gsSP7JwbSlD4aZDiySycJgnKnCRGGnC6RdqalZ5yqZs='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eZcCuOrrlogEQ55Pj0BOb/i8Ft9VXNzHbpomBJpt0Vc='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -96,7 +96,7 @@ svg{fill:currentColor;display:block}
 h1{font:var(--titel-dicke) 34px/1.1 var(--titel);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}h2{font:var(--titel-dicke) 25px/1.2 var(--titel);margin:0;overflow-wrap:anywhere}
 .himmel{position:relative;overflow:hidden;background:var(--himmel);color:var(--schrift);padding-top:calc(14px + env(safe-area-inset-top))}
 .kopf{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:0 20px;max-width:640px;margin:auto}
-.kopf p{margin:5px 0 0}.kopf nav{display:flex;gap:8px;flex:none}
+.kopf>div{flex:1;min-width:0}.kopf p{margin:5px 0 0}.kopf nav{display:flex;gap:8px;flex:none}
 #stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
 .rund{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--knopf-rund);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(var(--w),.28)}.rund svg{width:21px;height:21px}
 .fertig{min-height:44px;padding:0 20px;border-radius:22px;background:var(--hell);color:var(--tinte);font-weight:600}
@@ -111,7 +111,7 @@ h1{font:var(--titel-dicke) 34px/1.1 var(--titel);margin:0;letter-spacing:-.01em;
 #hausTor svg{position:absolute;left:10%;bottom:-4%;width:80%;height:auto;color:#3c4750}#hausTor.unklar{opacity:.45}
 main{max-width:640px;margin:auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
 main.tief{padding-top:calc(14px + env(safe-area-inset-top))}main .kopf{padding:0 4px;margin-bottom:22px}main .kopf>div{min-width:0}main .kopf p{color:var(--leise)}
-.rueck{margin-bottom:16px}
+.rueck{margin-bottom:16px}.lupe{flex:none}
 main.vor{animation:vor .3s cubic-bezier(.2,.9,.3,1)}@keyframes vor{from{transform:translateX(38%);opacity:0}}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 24px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 16px 5px 7px;border-radius:calc(var(--r) + 1px);box-shadow:var(--kante);background:var(--kachel);text-align:left;font-size:15px;font-weight:600;line-height:1.15}.chip small{display:block;font-size:13px;font-weight:400;color:var(--leise)}
@@ -162,12 +162,15 @@ output{display:block;text-align:center;font:var(--titel-dicke) var(--zahl)/1.1 v
 .innen input,.innen select{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:0;border-radius:18px;background:#fff;color:var(--tinte);font:17px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 .innen fieldset{border:0;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:#0003;min-width:0}.innen legend{float:left;width:100%;font-weight:700;margin-bottom:10px}.innen fieldset label{clear:both}.innen small{display:block;margin-top:8px;overflow-wrap:anywhere}
 .innen .akt{margin:8px 0 18px}.innen .akt button{color:var(--tinte);background:var(--hell)}.innen .akt .leer{background:none;color:inherit}.innen .akt button:disabled{opacity:.5}.innen .fehler:not(:empty){background:var(--rot);color:var(--tinte);border-radius:16px;padding:12px 16px}
-@media(max-width:350px){#leiste button{width:88px}.raeume{grid-template-columns:repeat(2,minmax(0,1fr))}.kachel .info{padding-right:8px}}
+#suche{border:0;margin:0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;width:100%;max-width:none;height:100%;max-height:none;overflow:auto;overscroll-behavior:contain;background:var(--muster),linear-gradient(var(--g1),var(--g2))}#suche[open]{animation:vor-suche .2s ease-out}@keyframes vor-suche{from{opacity:0}}#suche>*{max-width:608px;margin-left:auto;margin-right:auto}
+.suchkopf{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;margin-bottom:20px}.suchkopf>button{min-height:44px;font-weight:600}.suchfeld{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 6px 0 16px;border-radius:var(--r);background:var(--blatt);box-shadow:inset 0 0 0 1px rgba(var(--w),.2)}.suchfeld svg{width:20px;height:20px;flex:none}.suchfeld input{flex:1;min-width:0;min-height:50px;border:0;outline:0!important;background:none;color:var(--text);font:inherit;-webkit-user-select:text;user-select:text}.suchfeld input::placeholder{color:var(--leise)}.suchfeld button{width:40px;height:44px;display:grid;place-items:center}.suchfeld button svg{width:15px;height:15px}
+.befehl{width:100%;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;margin-bottom:22px;text-align:left;border-radius:var(--r);background:var(--hell);color:var(--tinte)}.befehl .kreis{background:var(--akzent);color:var(--auf-akzent)}.befehl b,.befehl small{display:block;overflow-wrap:anywhere}.befehl b{font-size:18px}.antwort{padding:20px;border-radius:var(--r);background:var(--hell);color:var(--tinte);font-size:20px;line-height:1.35;-webkit-user-select:text;user-select:text}.antwort p{margin:0}
+@media(max-width:350px){.kopf h1{font-size:27px!important}#leiste button{width:88px}.raeume{grid-template-columns:repeat(2,minmax(0,1fr))}.kachel .info{padding-right:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body data-paket="klassisch" data-effekte="voll">
 <div id="grund"></div>
 <div class="himmel"><svg class="sterne" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="38" cy="112" r="1.500"/><circle cx="96" cy="136" r="1"/><circle cx="168" cy="98" r="1.300"/><circle cx="232" cy="124" r="1"/><circle cx="276" cy="92" r="1.500"/><circle cx="372" cy="168" r="1.200"/><circle cx="24" cy="186" r="1"/><circle cx="318" cy="196" r="1"/><circle cx="212" cy="20" r="1.200"/><circle cx="250" cy="52" r="1"/></svg><div id="gestirn"></div>
-<div class="kopf"><div><h1 id="hausName">Zuhause</h1><p id="stand" role="status"></p></div><nav id="startKnoepfe"></nav></div>
+<div class="kopf"><button id="lupe" class="rund lupe" aria-label="Suchen"></button><div><h1 id="hausName">Zuhause</h1><p id="stand" role="status"></p></div><nav id="startKnoepfe"></nav></div>
 <div class="haus"><svg viewBox="0 0 390 250" aria-hidden="true"><path d="M26 171h92v79H26z" fill="var(--dach)"/>
 <path d="M118 44h244v206H118z" fill="var(--wand)"/><path d="M118 226l244-3v27H118z" fill="var(--dach)"/><g fill="var(--dach)"><path d="M134 46h7v8h-7z"/><path d="M158 46h7v8h-7z"/><path d="M182 46h7v8h-7z"/><path d="M206 46h7v8h-7z"/><path d="M230 46h7v8h-7z"/><path d="M254 46h7v8h-7z"/><path d="M278 46h7v8h-7z"/><path d="M302 46h7v8h-7z"/><path d="M326 46h7v8h-7z"/><path d="M350 46h7v8h-7z"/></g>
 <path d="M102 37l274 4v6l-274-3z" fill="var(--dach)"/><path d="M100 34l278 4v4L100 38z" fill="var(--metall)"/><path d="M116 42h5v204h-5z" fill="var(--metall)"/></svg>
@@ -462,7 +465,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "25";
+const VERSION = "26";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1033,7 +1036,7 @@ const katText = { rollo: (l) => { const n = l.filter((g) => g.an).length; return
 function kopf(titel, unter, zurueck, ...kn) {
   const d = el("div"), k = el("div", "kopf"), t = el("div"), n = el("nav");
   if (zurueck) d.append(symKnopf("zurueck", "Zurück", "rund rueck", () => history.back()));
-  t.append(el("h1", "", titel)); if (unter) t.append(el("p", "", unter)); n.append(...kn); k.append(t, n); d.append(k); return d;
+  t.append(el("h1", "", titel)); if (unter) t.append(el("p", "", unter)); n.append(...kn); if (!zurueck) k.append(symKnopf("lupe", "Suchen", "rund lupe", oeffneSuche)); k.append(t, n); d.append(k); return d;
 }
 // Nach Etagen und Räumen gruppiert, Geräte ohne Raum am Ende
 function nachRaum(l, art) {
@@ -1125,6 +1128,7 @@ const ANSICHT = {
       gruppe("Aussehen", infoZeile("Design", PAKETE[stil().paket][0], "pinsel", () => geh({ t: "design" })), infoZeile("Bereiche ordnen", "", "griff", bereicheBlatt), c.rollladen.length > 1 && infoZeile("Fenster anordnen", "", "rollo", fensterBlatt)),
       gruppe("Hinzufügen", infoZeile("Shelly-Gerät suchen", "", "lupe", sucheGeraete), infoZeile("App oder Kurzbefehl", "", "app", () => appBlatt())),
       gruppe("Bedienung", c.rollladen.length && infoZeile("Start nach dem Loslassen", String((h.warten || 700) / 1000).replace(".", ",") + " s", "rollo", () => wahlBlatt("Start nach dem Loslassen", "So lange wartet der Rollladen, bevor er losfährt.", [[300, "0,3 Sekunden"], [500, "0,5 Sekunden"], [700, "0,7 Sekunden"], [1000, "1 Sekunde"], [2000, "2 Sekunden"]], h.warten || 700, (w) => { h.warten = +w; })), c.garage && infoZeile("Fahrzeit des Garagentors", (h.fahrzeit || 28) + " s", "garage", () => textBlatt("Fahrzeit des Garagentors", "In Sekunden. Löst du währenddessen noch einmal aus, zeigt die App „Unklar“.", String(h.fahrzeit || 28), (x) => { h.fahrzeit = +x; }, (x) => /^\d{1,3}$/.test(x) && +x >= 5 && +x <= 120)), schaltZeile("Aktivität aufzeichnen", h.verlauf.an, verlaufAn)),
+      gruppe("Assistent", infoZeile("Name des Assistenten", helfer().name || "Keiner", "funkeln", () => textBlatt("Name des Assistenten", "So heißt er im Suchfeld.", helfer().name, (x) => { c.heim.helfer = { ...helfer(), name: x.slice(0, 30) }; })), schaltZeile("Antworten vorlesen", helfer().an, (x) => setzHelfer({ an: x })), infoZeile("Stimme", "", "musik", stimmeBlatt)),
       gruppe("Sicherheit", infoZeile("Wie oft entsperren?", DAUER[c.sperren || ""], "uhr", dauerBlatt), window.PublicKeyCredential && schaltZeile("Face ID", !!t.gesicht, gesichtUm), infoZeile("Code ändern", "", "schluessel", codeBlatt), infoZeile("Jetzt sperren", "", "schloss", sperre)),
       gruppe("Shelly", infoZeile("Server und Schlüssel", c.server.replace("https://", ""), "wind", zugangBlatt), infoZeile("Letzter Stand", s ? uhrzeit(s.zeit) : "Lädt …", "verlauf", () => { naechste = 0; melde("Wird aktualisiert"); })),
       gruppe("App", infoZeile("Nach Updates suchen", "Version " + VERSION, "neu", sucheUpdate), infoZeile("Einrichtung sichern", "", "teilen", sichernBlatt), infoZeile("Einrichtung laden", "", "buch", ladenBlatt), infoZeile("Neu einrichten", "", "muell", () => frage("Neu einrichten?", "Schlüssel, Geräte, Räume, Szenen und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", allesWeg]]))),
@@ -1152,6 +1156,7 @@ function male(sofort) {
   const start = sicht.t === "start", tor = c.garage && torAnsicht(c);
   document.querySelector(".himmel").hidden = !start; $("sicht").classList.toggle("tief", !start);
   $("hausName").textContent = h.name; $("stand").textContent = fehler || lage(l); $("stand").className = fehler ? "f" : "";
+  const lupe = $("lupe"); lupe.hidden = bearbeiten; if (!lupe.firstChild) { lupe.append(sym("lupe")); lupe.onclick = oeffneSuche; }
   $("startKnoepfe").replaceChildren(...(bearbeiten ? [knopf("Fertig", "fertig", () => { bearbeiten = false; male(true); })] : [symKnopf("plus", "Hinzufügen", "rund", plusMenue), symKnopf("mehr", "Mehr", "rund", mehrMenue)]));
   const f = $("fenster"), r = l.filter((g) => g.art === "rollo").slice(0, 4), PLATZ = [[40.5, 29], [64.3, 29], [40.5, 60], [64.3, 60]];
   while (f.children.length > r.length) f.lastChild.remove();
@@ -1165,8 +1170,134 @@ function male(sofort) {
 // Verlauf des Browsers mitführen, damit das Wischen vom linken Rand zurückgeht.
 function geh(ziel) { scrolls[tiefe] = scrollY; sicht = ziel; tiefe++; bearbeiten = false; history.pushState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); const m = $("sicht"); m.classList.add("vor"); setTimeout(() => m.classList.remove("vor"), 320); }
 function reiter(t) { if (sicht.t === t) return scrollTo({ top: 0, behavior: ruhig() ? "auto" : "smooth" }); sicht = { t }; tiefe = 0; bearbeiten = false; history.replaceState({ sicht, tiefe }, ""); male(true); scrollTo(0, 0); }
-addEventListener("popstate", (e) => { if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); });
+addEventListener("popstate", (e) => { if (!c) return; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) suche.close(); const z = e.state || {}; sicht = z.sicht && ANSICHT[z.sicht.t] ? z.sicht : { t: "start" }; tiefe = z.tiefe || 0; bearbeiten = false; male(true); scrollTo(0, scrolls[tiefe] || 0); });
 history.scrollRestoration = "manual";
+// ---------- Suche und Assistent ----------
+// Zuhören darf eine App vom Home-Bildschirm auf dem iPhone nicht selbst. Gesprochen wird deshalb über das Mikrofon der Tastatur.
+const suche = el("dialog"); suche.id = "suche"; suche.tabIndex = -1; suche.setAttribute("aria-label", "Suchen und befehlen"); document.body.append(suche);
+const glatt = (t) => t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9%]+/g, " ").trim();
+// Ein Tippfehler oder eine Endung mehr ist bei längeren Wörtern erlaubt.
+function aehnlich(a, b) {
+  if (a === b) return true; if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return Math.max(a.length, b.length) - i - j <= 1;
+}
+const hatName = (woerter, name) => { const n = glatt(name).split(" ").filter(Boolean); return n.length > 0 && n.every((x) => woerter.some((w) => aehnlich(w, x))); };
+const ZAHLEN = { null: 0, zehn: 10, zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90, hundert: 100 };
+const aufzaehlen = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " und " + l[l.length - 1];
+
+// Macht aus einem Satz höchstens eine Aktion: { text, icon, los, sagt } oder eine Antwort { text, antwort }. Unklares ergibt null.
+function verstehe(satz) {
+  const t = glatt(satz), w = t.split(" "), l = geraete(), h = c.heim, hat = (r) => new RegExp("\\b(" + r + ")\\b").test(t); if (!t) return null;
+  const istFrage = /\?\s*$/.test(satz) || /^(ist|sind|steht|stehen|welche|welcher|welches|wie|was|status|laeuft|brennt)\b/.test(t);
+  // Ohne "außer" gehören alle genannten Namen dazu.
+  const [vor, ohne] = t.split(/\bausser\b/), wv = vor.split(" "), wo = (ohne || "").split(" "), nenntRaum = (g, wx) => { const r = raumVon(g.raum); return !!r && (hatName(wx, r.name) || hatName(wx, r.etage) || (/^ober/i.test(r.etage) && wx.includes("oben")) || (/^erd/i.test(r.etage) && wx.includes("unten"))); };
+  const torWort = hat("tor|garagentor|garage|garagentuer"), genannt = (g, wx) => hatName(wx, g.name), alleWort = hat("alle|alles|ueberall|haus|saemtliche"), rolloWort = hat("rolllaeden|rollladen|rolladen|rollaeden|rollo|rollos|jalousie|jalousien|laeden"), lichtWort = hat("licht|lichter|lampe|lampen|beleuchtung");
+  const waehle = (art) => { const p = l.filter(art); let z = p.filter((g) => genannt(g, wv)); if (!z.length) z = p.filter((g) => nenntRaum(g, wv)); return z; };
+  const weg = (z) => ohne === undefined ? z : z.filter((g) => !genannt(g, wo) && !nenntRaum(g, wo));
+  const rollos = (g) => g.art === "rollo", schaltbar = (g) => g.art === "licht" || g.art === "schalter", tor = l.find((g) => g.art === "tor");
+  if (istFrage) {
+    if (torWort && tor) return { text: "Garagentor", icon: "garage", antwort: tor.name + ": " + tor.text + "." };
+    let z = l.filter((g) => g.art !== "app" && genannt(g, w)); if (!z.length) z = l.filter((g) => g.art !== "app" && nenntRaum(g, w));
+    if (z.length) return { text: aufzaehlen(z.map((g) => g.name)), icon: z[0].icon, antwort: z.map((g) => g.name + ": " + g.text + ".").join(" ") };
+    const offen = l.filter((g) => rollos(g) && g.pos > 1), an = l.filter((g) => schaltbar(g) && g.an);
+    if (lichtWort) return { text: "Licht", icon: "lampe", antwort: l.some(schaltbar) ? an.length ? "An: " + aufzaehlen(an.map((g) => g.name)) + "." : "Alle Shelly-Lichter sind aus." : "Den Zustand deiner Lampen sehe ich nicht." };
+    if (rolloWort || alleWort || hat("offen|status|zuhause|los|stand")) return { text: "Zustand", icon: "haus", antwort: (!l.some((g) => rollos(g) && g.pos !== null) ? "Die Positionen der Rollläden sind unbekannt." : offen.length ? "Offen: " + aufzaehlen(offen.map((g) => g.name)) + "." : "Alle Rollläden sind zu.") + (tor && !rolloWort ? " " + tor.name + ": " + tor.text + "." : "") };
+    return null;
+  }
+  if (hat("nicht|kein|keine|niemals")) return null;
+  const sz = h.szenen.filter((x) => hatName(w, x.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  if (sz) return { text: "Szene „" + sz.name + "“ starten", icon: sz.icon, los: () => starteSzene(sz), sagt: sz.frage ? "Bitte bestätige " + sz.name + "." : "Sehr wohl. " + sz.name + "." };
+  if (/\bum \d|\buhr\b|\bin (\d+|einer|einem|fuenf|zehn) |\b(spaeter|wenn|sobald|jeden|taeglich|morgen|heute abend|sonnenuntergang|sonnenaufgang)\b/.test(t)) return { text: "Zeitpläne laufen über Shelly", icon: "uhr", los: () => reiter("auto"), sagt: "Zeitpläne richtest du in der Shelly-App ein. Hier steht, wie es geht." };
+  const m = t.match(/\b(\d{1,3}) ?(%|prozent\b)/) || t.match(/\bauf (\d{1,3})$/), wort = w.find((x) => ZAHLEN[x] !== undefined), zahl = m ? +m[1] : wort && hat("prozent") ? ZAHLEN[wort] : hat("halb|haelfte") ? 50 : null;
+  if (zahl !== null && zahl > 100) return null;
+  const stopp = hat("stopp|stop|halt|anhalten|stoppe"), hoch = hat("hoch|oeffne|oeffnen|aufmachen|hochfahren|rauf|auf"), runter = hat("zu|runter|schliesse|schliessen|herunter|zumachen|runterfahren|runterlassen"), an = hat("an|ein|einschalten|anmachen|anschalten"), aus = hat("aus|ausschalten|ausmachen");
+  // Das Tor nur, wenn nichts anderes gemeint ist. Es fragt immer nach.
+  if (torWort && tor && !rolloWort && (stopp || hoch || runter || hat("ausloesen|loese"))) return { text: "Garagentor auslösen", icon: "garage", los: torBlatt, sagt: "Ist die Einfahrt frei? Bitte bestätige." };
+  if ((an || aus) && an !== aus && zahl === null) {
+    const z = weg(alleWort && !waehle(schaltbar).length ? l.filter((g) => schaltbar(g) && (!lichtWort || g.kat === "licht")) : waehle(schaltbar)), apps = l.filter((g) => g.art === "app" && (an ? g.roh.an : g.roh.aus)), a = apps.find((g) => genannt(g, w)) || (!z.length && lichtWort ? apps.find((g) => nenntRaum(g, w)) : null);
+    if (a && !(z.length && !genannt(a, w))) return { text: a.name + (an ? " einschalten" : " ausschalten"), icon: a.icon, los: () => oeffneApp(a, an ? a.roh.an : a.roh.aus, an ? "eingeschaltet" : "ausgeschaltet"), sagt: "Sehr wohl. " + a.name + (an ? " an." : " aus.") };
+    if (z.length) return { text: aufzaehlen(z.map((g) => g.name)) + (an ? " einschalten" : " ausschalten"), icon: z[0].icon, los: async () => { for (const g of z) await schalteGeraet(g, { on: an }); }, sagt: "Sehr wohl. " + aufzaehlen(z.map((g) => g.name)) + (an ? " an." : " aus.") };
+  }
+  if (stopp || zahl !== null || (hoch || runter)) {
+    if (!stopp && zahl === null && hoch && runter) return null; // "auf" und "zu" zugleich
+    let z = waehle(rollos); const app = !rolloWort && l.find((g) => g.art === "app" && genannt(g, w));
+    if (!z.length && (alleWort || rolloWort || (stopp && w.length < 3))) z = !alleWort && rolloWort && w.some((x) => /^(im|in|vom|am|beim)$/.test(x)) ? [] : l.filter(rollos);
+    z = weg(z);
+    if (z.length && !(app && !z.some((g) => genannt(g, w)))) {
+      const p = stopp ? "stop" : zahl !== null ? zahl : hoch ? 100 : 0, wer = z.length === l.filter(rollos).length && z.length > 1 ? "Alle Rollläden" : aufzaehlen(z.map((g) => g.name)), wie = p === "stop" ? "anhalten" : p === 100 ? "ganz auf" : p === 0 ? "ganz zu" : "auf " + p + " %";
+      return { text: wer + " " + wie, icon: "rollo", los: async () => { if ((await fahreRollo(z.map((g) => g.k), p)) === false) sprich("Das hat leider nicht geklappt."); }, sagt: "Sehr wohl. " + wer + " " + wie + "." };
+    }
+    if (app && app.roh.ziel) return { text: app.name + " öffnen", icon: app.icon, los: () => oeffneApp(app, app.roh.ziel), sagt: "Ich öffne die App für " + app.name + "." };
+  }
+  return null;
+}
+
+// Alles, was man finden kann. Die Einstellungen kommen direkt aus ihrer Ansicht, neue Punkte sind damit automatisch dabei.
+const SYNONYME = { "Design": "aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Stimme": "sprache vorlesen maennlich" };
+function funde() {
+  const h = c.heim, l = geraete(), aus = [], dazu = (art, name, unter, icon, los, mehr = "") => aus.push({ art, name, unter, icon, los, voll: glatt([name, unter, mehr, SYNONYME[name] || ""].join(" ")), kurz: glatt(name) });
+  for (const g of l) dazu("Geräte", g.name, [g.text, g.raum && raumVon(g.raum).name].filter(Boolean).join(", "), g.icon, () => tippInfo(g), KATEGORIEN[g.kat][0] + (g.art === "rollo" ? " rollo rollladen jalousie" : ""));
+  for (const z of h.szenen) dazu("Szenen", z.name, "Szene starten", z.icon, () => starteSzene(z));
+  for (const r of h.raeume) dazu("Räume", r.name, r.etage, r.icon, () => geh({ t: "raum", id: r.id }), "raum");
+  for (const [k, [n, i]] of Object.entries(KATEGORIEN)) if (l.some((g) => g.kat === k)) dazu("Bereiche", n, "Alle anzeigen", i, () => geh({ t: "kat", id: k }));
+  dazu("Bereiche", "Automation", "Zeitpläne und Kurzbefehle", "uhr", () => reiter("auto"), "zeitplan timer uhrzeit nfc"); dazu("Bereiche", "Aktivität", "Was zuletzt passiert ist", "verlauf", () => reiter("aktiv"), "protokoll historie");
+  dazu("Funktionen", "Startansicht bearbeiten", "Kacheln verschieben und entfernen", "bereiche", () => { if (sicht.t !== "start") reiter("start"); bearbeite(); }, "favoriten umsortieren"); dazu("Funktionen", "Aktualisieren", "Stand neu laden", "neu", () => { naechste = 0; melde("Wird aktualisiert"); });
+  dazu("Funktionen", "Szene hinzufügen", "", "zauber", szeneNeu, "neu anlegen"); dazu("Funktionen", "Raum hinzufügen", "", "haus", () => raumBlatt(), "neu anlegen"); dazu("Funktionen", "Etage hinzufügen", "", "treppe", () => etageBlatt(), "neu anlegen stockwerk");
+  for (const g of l) dazu("Einstellungen", g.name + " einstellen", "Name, Raum, Symbol", g.icon, () => geraetEinstellen(g.k), "einstellungen umbenennen");
+  for (const gr of ANSICHT.einst(l)) if (gr.classList.contains("gruppe")) for (const z of gr.querySelectorAll(".zeile")) {
+    const name = (z.querySelector(".mit > span") || z.firstChild).textContent;
+    dazu("Einstellungen", name, gr.querySelector("h3").textContent, null, z.matches("button") ? z.onclick : () => geh({ t: "einst" }), "einstellung"); aus[aus.length - 1].bild = z.querySelector(".mit > svg");
+  }
+  return aus;
+}
+function finde(satz) {
+  const w = glatt(satz).split(" ").filter(Boolean); if (!w.length) return [];
+  return funde().map((f) => { const vw = f.voll.split(" "); if (!w.every((x) => f.voll.includes(x) || vw.some((y) => aehnlich(x, y)))) return null; const g = w.join(" "); return { f, p: f.kurz === g ? 0 : f.kurz.startsWith(g) ? 1 : w.every((x) => f.kurz.includes(x)) ? 2 : 3 }; }).filter(Boolean).sort((a, b) => a.p - b.p).slice(0, 30).map((x) => x.f);
+}
+
+const helfer = () => ({ name: "", an: true, stimme: "", ...(c && c.heim && c.heim.helfer) });
+const setzHelfer = (x) => { c.heim.helfer = { ...helfer(), ...x }; return speichere(); };
+const beispiele = () => { const r = c.rollladen.map((g) => kurzName(g.name)); return [...(r[0] ? [r[0] + " auf 50 %", "Alle Rollläden zu"] : []), ...(r[1] ? ["Alle auf außer " + r[1]] : []), ...(c.garage ? ["Ist die Garage zu?"] : []), ...(c.heim.szenen[0] ? [c.heim.szenen[0].name] : [])]; };
+function oeffneSuche() {
+  if (suche.open) return;
+  const i = eingabe("", helfer().name ? "Frag " + helfer().name + " …" : "Suchen oder befehlen"), liste = el("div", "funde"), feld = el("div", "suchfeld"), leeren = symKnopf("kreuz", "Leeren", "", () => { i.value = ""; zeig(); i.focus(); });
+  i.setAttribute("aria-label", "Suchen oder befehlen"); i.enterKeyHint = "go"; i.autocapitalize = "off"; i.spellcheck = false; liste.setAttribute("role", "status");
+  let erste = null;
+  const tue = (x) => { if (x.antwort) { sprich(x.antwort); erste = null; i.blur(); liste.replaceChildren(antwortKarte(x)); return; } suche.close(); if (x.sagt) sprich(x.sagt); x.los(); };
+  const eintrag = (x) => { const b = infoZeile(x.name, "", x.icon || "zahnrad", () => tue(x), x.unter); if (x.bild) b.querySelector("svg").replaceWith(x.bild.cloneNode(true)); return b; };
+  function zeig() {
+    leeren.hidden = !i.value; erste = null; const aus = [], satz = i.value.trim();
+    if (!satz) {
+      aus.push(gruppe("Zum Beispiel", ...beispiele().map((t) => infoZeile(t, "", "funkeln", () => { i.value = t; zeig(); }))), el("p", "leer-text", "Zum Sprechen das Mikrofon auf der Tastatur antippen. Danach auf „Öffnen“ tippen oder den Vorschlag antippen."));
+    } else {
+      const v = verstehe(satz), f = finde(satz); erste = v || f[0] || null;
+      if (v) { const b = knopf("", "befehl", () => tue(v)), k = el("span", "kreis"), t = el("span"); k.append(sym(v.icon)); t.append(el("b", "", v.antwort ? "Frage beantworten" : v.text), el("small", "", v.antwort ? v.text : "Antippen zum Ausführen")); b.append(k, t); aus.push(b); }
+      for (const a of [...new Set(f.map((x) => x.art))]) aus.push(gruppe(a, ...f.filter((x) => x.art === a).map(eintrag)));
+      if (!aus.length) aus.push(el("p", "leer-text", "Dazu habe ich nichts gefunden. Nenne zum Beispiel einen Rollladen und „auf“, „zu“ oder „50 %“."));
+    }
+    liste.replaceChildren(...aus); suche.scrollTop = 0;
+  }
+  i.oninput = zeig; i.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (erste) tue(erste); } };
+  feld.append(sym("lupe"), i, leeren); const oben = el("div", "suchkopf"); oben.append(feld, knopf("Fertig", "", () => suche.close())); suche.replaceChildren(oben, liste); zeig(); suche.showModal(); i.focus();
+}
+function antwortKarte(x) { const d = el("div", "antwort"); d.append(el("p", "", x.antwort)); return d; }
+suche.addEventListener("close", () => suche.replaceChildren());
+
+// ---------- Stimme ----------
+const RUHIG = /martin|markus|viktor|yannick|conrad|stefan|male|männlich/i; // bevorzugte Stimmen, wenn das Gerät sie anbietet
+const stimmen = () => window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => /^de/i.test(v.lang) && v.localService) : [];
+if (window.speechSynthesis) speechSynthesis.getVoices(); // lädt die Liste
+function sprich(text, probe) {
+  if (!window.speechSynthesis || !c || (!probe && !helfer().an)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/%/g, "Prozent")), l = stimmen(), v = l.find((x) => x.voiceURI === (probe || helfer().stimme)) || l.find((x) => RUHIG.test(x.name)) || l[0];
+  u.lang = "de-DE"; if (v) u.voice = v; u.rate = .96; u.pitch = v && RUHIG.test(v.name) ? .85 : .6; // tief und ruhig
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function stimmeBlatt() {
+  const l = stimmen(), jetzt = helfer().stimme, probe = "Guten Tag. Alle Systeme sind bereit.";
+  auf("Stimme", l.length ? "Antippen zum Anhören. Welche Stimmen es gibt, bestimmt dein iPhone." : "Dein Gerät bietet der App keine deutsche Stimme an.", gruppe("", ...l.map((v) => infoZeile(v.name, jetzt === v.voiceURI ? "Gewählt" : "", "musik", () => { sprich(probe, v.voiceURI); setzHelfer({ stimme: v.voiceURI }); stimmeBlatt(); }))), reihe(knopf("Fertig", "haupt", zu)));
+}
 // ---------- Einstellungsblätter ----------
 
 const fertigReihe = (f, ...mehr) => reihe(knopf("Fertig", "haupt", f), ...mehr, knopf("Abbrechen", "leer", zu));
@@ -1350,7 +1481,7 @@ function pruefeEinrichtung(text) {
     apps: liste(h.apps).map((a) => ({ id: id(a.id), name: str(a.name) || "App", kat: kat(a.kat), ziel: ziel(a.ziel), an: ziel(a.an), aus: ziel(a.aus) })).filter((a) => a.id),
     shelly: liste(h.shelly).map((g) => ({ ...geraet(g), art: ["schalter", "licht", "sensor"].includes(g.art) ? g.art : "sensor", kanal: Math.min(9, Math.max(0, g.kanal | 0)), ...(g.kat ? { kat: kat(g.kat) } : {}) })).filter((g) => g.id && !(n.garage && g.id === n.garage.id && g.art === "schalter" && !g.kanal)),
     szenen: liste(h.szenen).map((z) => ({ id: id(z.id) || kennung(), name: str(z.name) || "Szene", icon: icon(z.icon) || "zauber", ziele: Object.fromEntries(Object.entries(z.ziele || {}).filter(([k, p]) => id(k) && Number.isFinite(p)).map(([k, p]) => [k, Math.round(Math.max(0, Math.min(100, p)))])), danach: str(z.danach), start: !!z.start, frage: z.frage !== false })),
-    folge: [...new Set([...liste(h.folge).filter((b) => Object.hasOwn(BEREICHE, b)), ...Object.keys(BEREICHE)])], aus: liste(h.aus).filter((b) => Object.hasOwn(BEREICHE, b)), favoriten: [...new Set(liste(h.favoriten, 200).map(id).filter(Boolean))], breit: liste(h.breit, 200).map(id).filter(Boolean), grund: GRUENDE.some((g) => g[0] === h.grund) ? h.grund : "", stil: pruefeStil(h.stil), fahrzeit: h.fahrzeit >= 5 && h.fahrzeit <= 120 ? +h.fahrzeit : 28, warten: h.warten >= 300 && h.warten <= 2000 ? +h.warten : 700, garagenName: str(h.garagenName), shellyApp: ziel(h.shellyApp) };
+    folge: [...new Set([...liste(h.folge).filter((b) => Object.hasOwn(BEREICHE, b)), ...Object.keys(BEREICHE)])], aus: liste(h.aus).filter((b) => Object.hasOwn(BEREICHE, b)), favoriten: [...new Set(liste(h.favoriten, 200).map(id).filter(Boolean))], breit: liste(h.breit, 200).map(id).filter(Boolean), grund: GRUENDE.some((g) => g[0] === h.grund) ? h.grund : "", stil: pruefeStil(h.stil), helfer: { name: str((h.helfer || {}).name, 30), an: (h.helfer || {}).an !== false, stimme: "" }, fahrzeit: h.fahrzeit >= 5 && h.fahrzeit <= 120 ? +h.fahrzeit : 28, warten: h.warten >= 300 && h.warten <= 2000 ? +h.warten : 700, garagenName: str(h.garagenName), shellyApp: ziel(h.shellyApp) };
   if (!n.heim.etagen.length) n.heim.etagen = ["Erdgeschoss"];
   return n;
 }
@@ -1363,7 +1494,7 @@ function ladenBlatt() {
 }
 
 // ---------- Sperren, Starten ----------
-function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
+function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) suche.close(); if (window.speechSynthesis) speechSynthesis.cancel(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
 function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
 async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
 function start() {
