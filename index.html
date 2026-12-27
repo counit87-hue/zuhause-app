@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mqe9jFXjH3Uf+lbqlE07i63so5ibnZxEnm/sG74xKoA='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UH8ZFGDeAY6mVbnTLPo3iYawqcG6fTeLZ/fiRLZrnxM='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#222426">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@ body[data-zeit=abend]{--himmel:linear-gradient(#28304f,#7a5474 60%,#ef9f6c);--sc
 body[data-zeit=nacht]{--himmel:linear-gradient(#0f1930,#2c3d5a);--schrift:#fff;--gestirn:#e8edf5;--wand:#74829a;--wand2:#58657c;--dach:#1c2538;--glas:linear-gradient(#ffd58a,#f7ad55);--sterne:.8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html{background:var(--boden);-webkit-text-size-adjust:100%}
-body{margin:0;color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;min-height:100vh;background:var(--boden);color:#fff;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,opacity .15s}
 button:active{transform:scale(.97);opacity:.8}button:focus-visible{outline:3px solid #6db7ff;outline-offset:3px}
 svg{fill:currentColor;display:block}
@@ -22,7 +22,7 @@ svg{fill:currentColor;display:block}
 h1{font:700 34px/1.1 var(--rund);margin:0;letter-spacing:-.01em}
 #stand{margin-top:5px;font-size:17px}#stand.f{background:var(--rot);color:var(--tinte);border-radius:12px;padding:7px 12px;font-size:15px}
 .kopf nav{display:flex;gap:4px;margin:-3px -10px 0 0}.kopf nav button{width:44px;height:44px;display:grid;place-items:center}.kopf nav svg{width:25px;height:25px}
-#gestirn{position:absolute;top:92px;right:12%;width:46px;height:46px;border-radius:50%;background:var(--gestirn)}
+#gestirn{position:absolute;top:calc(92px + env(safe-area-inset-top));right:12%;width:46px;height:46px;border-radius:50%;background:var(--gestirn)}
 .sterne{position:absolute;inset:0;opacity:var(--sterne);width:100%;height:100%;fill:#fff}
 .haus{position:relative;width:100%;max-width:480px;aspect-ratio:390/250;margin:6px auto 0}
 .haus>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -50,7 +50,7 @@ main{max-width:560px;margin:auto;padding:20px 20px calc(34px + env(safe-area-ins
 .liste b{font-weight:500;min-width:0;overflow-wrap:anywhere}.liste span{color:var(--leise);text-align:right;flex:none;max-width:60%}
 dialog{border:0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:94vh;background:#292c2e;color:#fff;border-radius:30px 30px 0 0;overflow:auto}
 dialog[open]{animation:hoch .32s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{from{transform:translateY(100%)}}
-dialog::backdrop{background:#000a}dialog:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#6a7075;margin:0 auto 18px}
+dialog:focus{outline:none}dialog::backdrop{background:#000a}dialog:before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#6a7075;margin:0 auto 18px}
 dialog h2{font-size:25px}dialog p{color:var(--leise);margin:6px 0 20px}dialog .liste{margin:0}
 .gross{position:relative;width:min(74vw,250px);height:min(38vh,270px);margin:0 auto 12px;touch-action:none;cursor:ns-resize}
 .gross .fenster{position:absolute;inset:0;border-width:7px;border-radius:8px}.gross .fenster:before{background:linear-gradient(90deg,transparent calc(50% - 3px),#fff 0 calc(50% + 3px),transparent 0)}
@@ -86,13 +86,15 @@ output{display:block;text-align:center;font:700 40px/1.1 var(--rund);font-varian
 <button id="kette"><i><svg viewBox="0 0 24 24"><path d="M10 3l1.900 5.600L17.500 10.500l-5.600 1.900L10 18l-1.900-5.600L2.500 10.500l5.600-1.900zM18 14l1 2.900 2.900 1-2.900 1-1 2.900-1-2.900-2.900-1 2.900-1z"/></svg></i><span>Lichterkette</span></button></div>
 <div id="rollo"><div class="titel"><h2>Rollläden</h2><button id="alle">Alle</button></div><div class="liste" id="liste"></div></div>
 <div id="sprung"><div class="titel"><h2>Klingel und Kameras</h2></div><div class="liste" style="margin-top:8px"><button data-app="klingel"><b>Klingel</b><span></span></button><button data-app="kameras"><b>Kameras</b><span></span></button></div></div>
-</main><dialog id="blatt"></dialog><div id="toast" role="status"></div>
+</main><dialog id="blatt" tabindex="-1"></dialog><div id="toast" role="status"></div>
 <script>
 const $=(i)=>document.getElementById(i),blatt=$("blatt");let v=null,letzte="",toastUhr=0;const schlange=[];
 // Sonnenstand grob für Deutschland, in Stunden nach Weltzeit
 function zeitart(d){const tag=(d-new Date(d.getFullYear(),0,1))/864e5,k=Math.cos(2*Math.PI*(tag+10)/365),h=d.getUTCHours()+d.getUTCMinutes()/60,auf=5.6+1.9*k,unter=17.4-2*k;
   return h<auf-.7||h>unter+.8?"nacht":h<auf+1?"morgen":h<unter-.8?"tag":"abend"}
-function himmel(){document.body.dataset.zeit=zeitart(new Date())}himmel();setInterval(himmel,60000);
+function himmel(){const z=zeitart(new Date());document.body.dataset.zeit=z;
+  // Die Statusleiste übernimmt die Farbe des Himmels.
+  const f={tag:"#8fbad6",morgen:"#47607f",abend:"#28304f",nacht:"#0f1930"}[z],m=document.querySelector("meta[name=theme-color]");document.documentElement.style.backgroundColor=f;if(m)m.content=f}himmel();setInterval(himmel,60000);
 function sende(b){schlange.push(b)}
 // Scriptable ruft das mehrmals pro Sekunde auf und holt dabei neue Befehle ab.
 function tausch(p){if(p){zeichne(p.ansicht);for(const m of p.post)toast(m)}return JSON.stringify(schlange.splice(0))}
@@ -114,7 +116,7 @@ function zeichne(a){const t=JSON.stringify(a);if(t===letzte)return;letzte=t;v=a;
     k.onclick=()=>rollo(r.id);k.firstChild.textContent=r.name;k.lastChild.textContent=r.text;
     if(n>=platz.length)return;let f=h.children[n];if(!f){f=el("button","fenster");f.append(el("i"));f.style.left=platz[n][0]+"%";f.style.top=platz[n][1]+"%";h.append(f)}
     f.onclick=()=>rollo(r.id);f.setAttribute("aria-label","Rollladen "+r.name+", "+r.text);stell(f,r.pos)})}
-function auf(titel,text,...teile){blatt.replaceChildren(el("h2","",titel),el("p","",text),...teile);blatt.setAttribute("aria-label",titel);if(!blatt.open)blatt.showModal()}
+function auf(titel,text,...teile){blatt.replaceChildren(el("h2","",titel),el("p","",text),...teile);blatt.setAttribute("aria-label",titel);if(!blatt.open)blatt.showModal();blatt.focus()}
 function knopf(t,k,f){const b=el("button",k,t);b.onclick=f;return b}
 const zu=()=>blatt.close();
 function frage(titel,text,wahl){const g=el("div","akt");for(const [t,k,b] of wahl)g.append(knopf(t,k,()=>{zu();sende(b)}));g.append(knopf("Abbrechen","leer",zu));auf(titel,text,g)}
@@ -248,7 +250,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "16"; 
+const VERSION = "17"; 
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
