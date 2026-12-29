@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/6H2ennLZIPZZCAvcCzFQLBTHx2uz1JpifLqrp4ai2U='; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planer">
+<link rel="icon" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Unser Planer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17161c);--ink:light-dark(#1c1a24,#f3f1f7);--soft:light-dark(#66616f,#aca6b8);--line:light-dark(#dcd8e0,#37343f);--feld:light-dark(#f5f3f7,#232129);--top:light-dark(#ffcf3a,#4a3a06);--a:light-dark(#1d4fd0,#8fb0ff);--b:light-dark(#c4321f,#ff9a87);--p1:light-dark(#d5e1ff,#1f2f5c);--p2:light-dark(#ffdad3,#5a251c);--p3:light-dark(#d3f0d8,#1b4527);--p4:light-dark(#eadbff,#412861);--p5:light-dark(#ffddb8,#5a3512);--p6:light-dark(#cdeef0,#14444a);--cb:light-dark(#fff0b8,#453810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--feld);cursor:pointer;font-weight:600}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.voll{background:var(--ink);color:var(--bg)}
+.klein{color:var(--soft);font-size:14px}
+header{background:var(--top);padding:20px max(3vw,16px)}
+header>div,main,#hinweis{max-width:1320px;margin:auto}
+.kopf,.nav,.reihe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;flex:1 1 220px}
+h2{font-size:24px;margin:0;line-height:1.1}
+.nav{margin-top:16px}.nav button,.kopf button:not(.voll){background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.nav input{width:auto;background:color-mix(in srgb,var(--bg) 55%,transparent);border:0}
+.filter{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.filter button[aria-pressed=true],#tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#hinweis{padding:12px max(3vw,16px);font-weight:500}
+main{padding:0 max(3vw,16px) 90px}
+#woche{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tag{padding:12px 6px 16px;border-left:1px solid var(--line);min-height:300px}.tag:first-child{border-left:0}
+.tag>button{display:flex;width:100%;align-items:baseline;gap:8px;background:none;padding:4px 6px;text-align:left}
+.tag>button b{font-size:28px;line-height:1}.tag>button span{color:var(--soft);font-weight:500}.tag>button i{margin-left:auto;font-style:normal;font-size:20px;color:var(--soft)}
+.heute>button{background:var(--ink);color:var(--bg)}.heute>button span,.heute>button i{color:inherit}
+.t{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;background:var(--cb)}
+.t small{display:block;font-size:13px;font-weight:500}
+.t.fertig{text-decoration:line-through;opacity:.65}
+#woche.sparten{display:block}
+.sp{display:grid;grid-template-columns:120px repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}.sp:last-child{border:0}
+.sp>*{padding:8px 5px;border-left:1px solid var(--line)}.sp>:first-child{border:0}
+.sp h3{margin:0;padding:12px 10px;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.sp h3 button{display:none}
+.tk{display:flex;gap:7px;align-items:baseline}.tk b{font-size:26px;line-height:1}.tk span{color:var(--soft)}.tk.heute{background:var(--ink);color:var(--bg)}.tk.heute span{color:inherit}
+.z{min-height:84px;display:flex;flex-direction:column}.z .t{margin:0 0 5px;padding:7px 8px}.z em{display:none}.z .neu{flex:1;min-height:36px;background:none;color:var(--soft);padding:0;font-weight:500}.z .neu:hover{background:var(--feld)}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}
+fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:10px;font-size:16px;cursor:pointer}fieldset input{width:20px;height:20px;min-height:0;margin:0!important;accent-color:var(--ink)}
+#listen{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding-top:32px}
+form.neu{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}form.neu input:first-child{flex:1 1 180px;width:auto}form.neu select{width:auto}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li label{display:grid;place-items:center;width:44px;height:48px;flex:none;cursor:pointer}
+li input{appearance:none;width:24px;min-height:24px;height:24px;padding:0;border:2px solid var(--soft);border-radius:7px;margin:0;cursor:pointer}
+li input:checked{background:var(--ink) linear-gradient(var(--bg),var(--bg)) center/10px 10px no-repeat;border-color:var(--ink)}
+li>button{flex:1;text-align:left;background:none;padding:8px 6px;font-weight:500;overflow-wrap:anywhere}
+li.fertig>button{text-decoration:line-through;color:var(--soft)}
+.alle{background:var(--cb)}.w{flex:none;font-size:13px;font-weight:600;border-radius:7px;padding:3px 8px;background:var(--cb);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}.p4{background:var(--p4)}.p5{background:var(--p5)}.p6{background:var(--p6)}
+.spaet{color:var(--b);font-weight:600}
+#rA,#rE{margin-top:14px}
+.leer{color:var(--soft);padding:14px 0;margin:0}
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog form>*{grid-column:1/-1}dialog .halb{grid-column:span 1}
+dialog label{font-size:14px;font-weight:600}dialog label>input,dialog label>select,dialog label>textarea{margin-top:4px;font-weight:400}
+.fehler{color:var(--b);font-weight:600;margin:0}.reihe .weg{margin-right:auto;color:var(--b)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);z-index:5}
+#toast button{background:none;text-decoration:underline}
+#tabs{display:none}
+@media(max-width:1000px){#woche{display:block;border:0}.tag{display:grid;grid-template-columns:112px 1fr;min-height:0;border:0;border-bottom:1px solid var(--line);padding:8px 0;gap:0 10px;align-items:start}.tag .t:first-child{margin-top:0}.tag>div{align-self:center}
+.sp.oben,.z.nix,.z .neu{display:none}.sp{display:block;border:0;padding-bottom:12px}.sp>*{border:0}
+.sp h3{display:flex;align-items:center;justify-content:space-between;border-radius:10px;padding:4px 4px 4px 14px;margin-top:12px}.sp h3 button{display:block;background:none;font-size:20px}
+.z{display:grid;grid-template-columns:92px 1fr;min-height:0;padding:8px 0 3px;border-bottom:1px solid var(--line)}.z em{display:block;font-style:normal;font-weight:600;padding:8px 6px;grid-row:1/9}.z .t{grid-column:2}}
+@media(min-width:1001px){.frei,.sp .leer{display:none}}
+@media(max-width:680px){h1{flex-basis:100%;font-size:27px}#listen{display:block;padding-top:20px}.filter{margin-left:0;width:100%}.filter button{flex:1 1 28%;overflow:hidden;text-overflow:ellipsis}
+main[data-tab=woche] #listen,main[data-tab=aufgaben] #woche,main[data-tab=einkauf] #woche,main[data-tab=aufgaben] #sEinkauf,main[data-tab=einkauf] #sAufgaben{display:none}
+#tabs{display:flex;position:fixed;inset:auto 0 0;gap:4px;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}#tabs button{flex:1;padding:8px 4px}#toast{bottom:78px}}
+#start{max-width:560px;margin:auto;padding:28px 16px 60px;display:grid;gap:16px}#start p{margin:0}#start form{display:grid;gap:14px}#start label{font-size:15px;font-weight:600}#start label input,#start label textarea{margin-top:4px;font-weight:400}
+#start details{border-top:1px solid var(--line);padding-top:12px}#start summary{font-weight:600;font-size:18px;min-height:44px;cursor:pointer}
+footer{max-width:1320px;margin:auto;padding:0 max(3vw,16px) 110px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}main{padding-bottom:32px!important}
+body.zu>header,body.zu>main,body.zu>footer,body.zu>#tabs,body.zu>#hinweis{display:none}
+</style></head><body class="zu">
+<section id="start" hidden><h1>Unser Planer</h1><p>Eure Einträge werden auf diesem Handy verschlüsselt und so bei GitHub abgelegt.</p><p class="fehler" id="sFehler" role="alert"></p>
+<details open id="sZwei"><summary>Mit Einrichtungscode verbinden</summary><form id="fCode"><p>Den Code zeigt das erste Handy unten auf der Seite unter „Verbindung“.</p><label>Einrichtungscode<textarea id="sCode" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea></label><button class="voll">Verbinden</button></form></details>
+<details id="sEins"><summary>Erstes Handy einrichten</summary><form id="fNeu"><label>Privater Speicher bei GitHub<input id="sRepo" placeholder="name/planer-daten" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><label>Zugangsschlüssel (beginnt mit github_pat_)<input id="sToken" type="password" autocomplete="off" required></label><label>Gemeinsames Passwort<input id="sPw" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><p class="klein">Das Passwort ist zufällig erzeugt. Notiert es an einem sicheren Ort. Ohne Passwort und ohne eingerichtetes Handy sind die Einträge verloren.</p><button class="voll">Einrichten</button></form></details></section>
+<header><div><div class="kopf"><h1 id="titel">Unsere Woche</h1><button id="namen">Personen</button><button id="plus" class="voll">Termin eintragen</button></div>
+<div class="nav"><button id="vor" aria-label="Vorige Woche">←</button><button id="jetzt">Heute</button><button id="nach" aria-label="Nächste Woche">→</button><input type="date" id="sprung" aria-label="Zu Datum springen"><button id="sicht"></button><div class="filter" id="filter" role="group" aria-label="Wessen Einträge"></div></div></div></header>
+<div id="hinweis" role="status">Einträge werden geladen …</div>
+<main data-tab="woche"><section id="woche" aria-label="Wochenansicht"></section>
+<div id="listen">
+<section id="sAufgaben"><div class="reihe"><h2>Aufgaben</h2></div>
+<form class="neu" id="fA"><input id="aText" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" maxlength="200" autocomplete="off"><select id="aWer" aria-label="Wer"></select><button class="voll">Hinzufügen</button></form>
+<ul id="lA"></ul><button id="rA" hidden>Erledigte entfernen</button></section>
+<section id="sEinkauf"><div class="reihe"><h2>Einkaufsliste</h2></div>
+<form class="neu" id="fE"><input id="eText" placeholder="Milch, Brot, Äpfel" aria-label="Neuer Einkauf, mehrere mit Komma trennen" maxlength="500" autocomplete="off"><button class="voll">Hinzufügen</button></form>
+<ul id="lE"></ul><button id="rE" hidden>Gekauftes entfernen</button></section>
+</div></main>
+<footer><span class="klein" id="status"></span><button id="verb">Verbindung</button></footer>
+<nav id="tabs" aria-label="Ansicht"><button data-t="woche">Woche</button><button data-t="aufgaben">Aufgaben</button><button data-t="einkauf">Einkauf</button></nav>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(n,k,t,p)=>{const e=document.createElement(n);if(k)e.className=k;if(t!=null)e.textContent=t;return Object.assign(e,p)};
+// Datum: immer lokale Tage als "JJJJ-MM-TT"
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tag=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=tag(s);d.setDate(d.getDate()+n);return iso(d)};
+const abstand=(a,b)=>Math.round((tag(b)-tag(a))/864e5);
+const montag=s=>plus(s,-((tag(s).getDay()+6)%7));
+const heute=()=>iso(new Date());
+const fmt=(s,o)=>tag(s).toLocaleDateString('de-DE',o);
+const REP={'':'Einmalig',w:'Jede Woche',w2:'Alle 2 Wochen',m:'Jeden Monat',j:'Jedes Jahr'};
+
+const daten={termine:null,aufgaben:null,einkauf:null};
+const PLAETZE=['p1','p2','p3','p4','p5','p6'];
+let namen={p1:'Person 1',p2:'Person 2',p3:'Person 3',p4:'Person 4'},sicht='person',namenDa=null,db=null,woche=montag(heute()),filter='',tab='woche',offen=null,gestern=heute(),toastUhr;
+try{if(localStorage.getItem('planer.sicht')==='tag')sicht='tag'}catch{}
+const leute=()=>PLAETZE.filter(p=>namen[p]);
+// wer: Liste von Plätzen; leer (oder nur entfernte Personen) heißt alle
+const fuer=w=>(Array.isArray(w)?w:[]).filter(p=>namen[p]);
+const wer=w=>fuer(w).map(p=>namen[p]).join(', ')||'Alle';
+const klasse=w=>fuer(w).length===1?fuer(w)[0]:'';
+const passt=x=>!filter||!fuer(x.wer).length||fuer(x.wer).includes(filter);
+
+// Fällt ein (wiederholter) Termin mit seinem Beginn auf den Tag s?
+function beginnt(e,s){
+  if(s<e.datum||(e.ende&&s>e.ende)||(e.ohne||[]).includes(s))return false;
+  if(s===e.datum)return true;
+  if(!e.rep)return false;
+  const n=abstand(e.datum,s);
+  if(e.rep==='w')return n%7===0;
+  if(e.rep==='w2')return n%14===0;
+  const a=tag(e.datum),d=tag(s),letzter=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  return d.getDate()===Math.min(a.getDate(),letzter)&&(e.rep==='m'||a.getMonth()===d.getMonth());
+}
+function amTag(s){
+  const l=[];
+  for(const e of daten.termine||[]){
+    if(!e.datum||!passt(e))continue;
+    const dauer=e.bis?Math.min(60,Math.max(0,abstand(e.datum,e.bis))):0;
+    for(let i=0;i<=dauer;i++){const st=plus(s,-i);if(beginnt(e,st)){l.push({e,st,i,dauer});break}}
+  }
+  return l.sort((x,y)=>(x.i?'':x.e.von||'').localeCompare(y.i?'':y.e.von||'')||String(x.e.titel).localeCompare(String(y.e.titel)));
+}
+
+function melde(t,rueck){
+  const b=$('toast');b.replaceChildren(el('span','',t));
+  if(rueck)b.append(el('button','','Rückgängig',{onclick(){b.hidden=true;rueck()}}));else b.append(el('button','','OK',{onclick(){b.hidden=true}}));
+  b.hidden=false;clearTimeout(toastUhr);toastUhr=setTimeout(()=>b.hidden=true,rueck?8000:6000);
+}
+// Schreiben: je Dokument nacheinander, bei kurzer Störung ein zweiter Versuch
+const ketten={};
+function schreib(pfad,art,wert){
+  if(!db){melde('Noch nicht verbunden. Bitte gleich noch einmal.');return Promise.resolve(false)}
+  const tu=()=>db.doc(pfad)[art](wert);
+  const p=(ketten[pfad]||Promise.resolve()).then(()=>tu().catch(async f=>{
+    if(f?.code!=='unavailable')throw f;
+    await new Promise(r=>setTimeout(r,600+Math.random()*600));return tu();
+  })).then(()=>true,f=>{
+    melde(f?.code==='invalid_argument'?'Nicht gespeichert. Der Eintrag wurde gerade gelöscht.':f?.code==='quota_exceeded'?'Der Speicher ist voll. Bitte alte Einträge löschen.':'Nicht gespeichert. Bitte Verbindung prüfen und noch einmal versuchen.');return false});
+  ketten[pfad]=p;return p;
+}
+const neueId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ohneId=({id,...x})=>x;
+async function loesche(art,liste,text){
+  const ok=await Promise.all(liste.map(x=>schreib(art+'/'+x.id,'delete')));
+  if(ok.every(Boolean))melde(text,()=>liste.forEach(x=>schreib(art+'/'+x.id,'set',ohneId(x))));
+}
+
+function maleKopf(){
+  const so=plus(woche,6);
+  $('titel').textContent=(woche.slice(0,7)===so.slice(0,7)?tag(woche).getDate()+'.':fmt(woche,{day:'numeric',month:'long'}))+' bis '+fmt(so,{day:'numeric',month:'long'});
+  $('sprung').value=woche;
+  $('filter').replaceChildren(...[['','Alle'],...leute().map(p=>[p,namen[p]])].map(([w,t])=>{const b=el('button','',t,{id:'f'+w,onclick(){filter=w;male()}});b.setAttribute('aria-pressed',filter===w);return b}));
+  if(filter&&!namen[filter])filter='';$('sicht').textContent=sicht==='person'?'Nach Tagen':'Nach Personen';const v=namen[$('aWer').value]?$('aWer').value:'';$('aWer').replaceChildren(...wahl());$('aWer').value=v;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  document.querySelector('main').dataset.tab=tab;
+}
+const wahl=()=>[['','Alle'],...leute().map(p=>[p,namen[p]])].map(([v,t])=>el('option','',t,{value:v}));
+function karten(s,i,spur,passtHier){
+  const l=[];
+  for(const {e,st,i:n,dauer} of amTag(s))if(passtHier(e)){
+    const b=el('button','t '+(spur||klasse(e.wer)),e.titel,{id:'t'+spur+i+e.id,onclick:()=>terminDlg(e,st)});
+    const zeit=dauer?`Tag ${n+1} von ${dauer+1}`+(!n&&e.von?', ab '+e.von:''):e.von?e.von+(e.zu?' bis '+e.zu:''):'';
+    const mit=sicht==='tag'?wer(e.wer):fuer(e.wer).length>1?'mit '+fuer(e.wer).filter(p=>p!==spur).map(p=>namen[p]).join(', '):'';
+    const u=[zeit,mit,e.ort].filter(Boolean).join(' · ');if(u)b.append(el('small','',u));l.push(b);
+  }
+  for(const a of daten.aufgaben||[])if(a.bis===s&&passt(a)&&passtHier(a)){
+    const b=el('button','t '+(spur||klasse(a.wer))+(a.fertig?' fertig':''),a.text,{id:'w'+spur+a.id,onclick:()=>aufgabeDlg(a)});b.append(el('small','','Aufgabe'+(sicht==='tag'?' · '+wer(a.wer):'')));l.push(b);
+  }
+  return l;
+}
+const tage=()=>Array.from({length:7},(_,i)=>plus(woche,i));
+const lang=s=>fmt(s,{weekday:'long',day:'numeric',month:'long'});
+function maleWoche(){
+  $('woche').className=sicht==='person'?'sparten':'';
+  if(sicht==='tag')return $('woche').replaceChildren(...tage().map((s,i)=>{
+    const d=el('div','tag'+(s===heute()?' heute':'')),k=el('button','','',{id:'tag'+i,onclick:()=>terminDlg(null,s)}),box=el('div');
+    k.append(el('b','',tag(s).getDate()),el('span','',fmt(s,{weekday:'short'})),el('i','','+'));k.setAttribute('aria-label',lang(s)+', Termin eintragen');
+    box.append(...karten(s,i,'',()=>true));if(!box.children.length)box.append(el('span','klein frei','Nichts geplant'));
+    d.append(k,box);return d;
+  }));
+  const oben=el('div','sp oben');oben.append(el('div'),...tage().map(s=>{const t=el('div','tk'+(s===heute()?' heute':''));t.append(el('b','',tag(s).getDate()),el('span','',fmt(s,{weekday:'short'})));return t}));
+  $('woche').replaceChildren(oben,...[...(filter?[filter]:leute()),''].map(p=>{
+    const name=p?namen[p]:'Alle zusammen',d=el('section','sp'),h=el('h3',p||'alle',name),auf=el('button','','+',{id:'n'+p,onclick:()=>terminDlg(null,standard(),p?[p]:[])});
+    auf.setAttribute('aria-label','Termin für '+name+' eintragen');h.append(auf);let voll=0;
+    d.append(h,...tage().map((s,i)=>{
+      const l=karten(s,i,p,x=>p?fuer(x.wer).includes(p):!fuer(x.wer).length),z=el('div','z'+(l.length?'':' nix')),n=el('button','neu','+',{id:'n'+p+i,onclick:()=>terminDlg(null,s,p?[p]:[])});voll+=l.length;
+      n.setAttribute('aria-label',lang(s)+', Termin für '+name+' eintragen');z.append(el('em','',fmt(s,{weekday:'short',day:'numeric'})),...l,n);return z}));
+    if(!voll)d.append(el('p','leer','Nichts geplant'));return d;
+  }));
+}
+function zeile(art,x,name,klick,zusatz){
+  const an=art==='aufgaben'?x.fertig:x.da,li=el('li',an?'fertig':''),l=el('label'),c=el('input','','',{type:'checkbox',id:'c'+x.id,checked:!!an});
+  c.setAttribute('aria-label',name+' abhaken');c.onchange=()=>schreib(art+'/'+x.id,'update',art==='aufgaben'?{fertig:c.checked}:{da:c.checked});
+  const b=el('button','',name,{id:'z'+x.id,onclick:klick});l.append(c);li.append(l,b);if(zusatz)zusatz(li,b);return li;
+}
+function maleListen(){
+  const a=(daten.aufgaben||[]).filter(passt).sort((x,y)=>!!x.fertig-!!y.fertig||(x.bis||'9').localeCompare(y.bis||'9')||x.ts-y.ts);
+  $('lA').replaceChildren(...a.map(x=>zeile('aufgaben',x,x.text,()=>aufgabeDlg(x),(li,b)=>{
+    if(x.bis){const spaet=!x.fertig&&x.bis<heute();b.append(el('span',spaet?'spaet':'klein',(spaet?' überfällig seit ':' bis ')+fmt(x.bis,{weekday:'short',day:'numeric',month:'short'})))}
+    li.append(el('span','w '+klasse(x.wer),wer(x.wer)));})));
+  if(daten.aufgaben&&!a.length)$('lA').append(el('p','leer','Keine Aufgaben offen.'));
+  $('rA').hidden=!a.some(x=>x.fertig);
+  const e=[...(daten.einkauf||[])].sort((x,y)=>!!x.da-!!y.da||x.ts-y.ts);
+  $('lE').replaceChildren(...e.map(x=>zeile('einkauf',x,x.text,()=>einkaufDlg(x))));
+  if(daten.einkauf&&!e.length)$('lE').append(el('p','leer','Die Einkaufsliste ist leer.'));
+  $('rE').hidden=!e.some(x=>x.da);
+}
+function male(){const f=document.activeElement?.id;maleKopf();maleWoche();maleListen();if(f&&document.activeElement?.id!==f&&!$('dlg').open)$(f)?.focus({preventScroll:true})}
+
+// Dialoge. offen merkt sich, was bearbeitet wird, damit ein Neuladen nichts verliert.
+function feld(name,id,art,wert,halb,extra){const l=el('label',halb?'halb':'',name),i=el(art==='text*'?'textarea':'input');if(art!=='text*')i.type=art;i.id=id;i.value=wert||'';Object.assign(i,extra);l.append(i);return l}
+function werFeld(w){const f=el('fieldset'),x=fuer(w);f.append(el('legend','','Für wen (nichts ausgewählt heißt alle)'),...leute().map(p=>{const l=el('label',p);l.append(el('input','','',{type:'checkbox',id:'d'+p,checked:x.includes(p)}),namen[p]);return l}));return f}
+const werWert=()=>leute().filter(p=>$('d'+p)?.checked);
+function liste(name,id,opt,wert,halb){const l=el('label',halb?'halb':'',name),s=el('select','','',{id});s.append(...opt);s.value=wert;l.append(s);return l}
+function dialog(art,titel,teile,sichern,weg){
+  offen=art;const f=el('form'),fehler=el('p','fehler'),r=el('div','reihe'),d=$('dlg');fehler.setAttribute('role','alert');
+  if(weg)r.append(el('button','weg','Löschen',{type:'button',onclick:weg}));else r.append(el('span','weg'));
+  const ok=el('button','voll','Speichern');r.append(el('button','','Abbrechen',{type:'button',onclick:()=>d.close()}),ok);
+  f.append(el('h2','',titel,{id:'dT'}),...teile,fehler,r);
+  f.onsubmit=async v=>{v.preventDefault();const x=sichern();if(typeof x==='string'){fehler.textContent=x;return}ok.disabled=true;if(await x)d.close();ok.disabled=false};
+  d.replaceChildren(f);if(!d.open)d.showModal();
+}
+$('dlg').addEventListener('close',()=>{offen=null;$('dlg').replaceChildren()});
+function terminDlg(e,s,w=[]){
+  const x=e||{datum:s,wer:w,rep:''};
+  dialog({art:'termin',id:e?.id,s},e?'Termin bearbeiten':'Neuer Termin',[
+    feld('Was','dTitel','text',x.titel,0,{maxLength:120,required:true,autocomplete:'off'}),
+    werFeld(x.wer),liste('Wiederholung','dRep',Object.entries(REP).map(([v,t])=>el('option','',t,{value:v})),x.rep||''),
+    feld('Datum','dDatum','date',x.datum,1,{required:true}),feld('Letzter Tag','dBis','date',x.bis,1),
+    feld('Von','dVon','time',x.von,1),feld('Bis','dZu','time',x.zu,1),
+    feld('Wiederholen bis','dEnde','date',x.ende),feld('Ort','dOrt','text',x.ort,0,{maxLength:120}),feld('Notiz','dNotiz','text*',x.notiz,0,{maxLength:2000,rows:2})
+  ],()=>{
+    const v=i=>$(i).value.trim(),n={titel:v('dTitel'),wer:werWert(),rep:v('dRep'),datum:v('dDatum'),bis:v('dBis'),von:v('dVon'),zu:v('dZu'),ende:v('dRep')?v('dEnde'):'',ort:v('dOrt'),notiz:v('dNotiz'),ohne:e&&e.datum===v('dDatum')&&(e.rep||'')===v('dRep')?e.ohne||[]:[]};
+    if(!n.titel)return'Bitte eintragen, worum es geht.';
+    if(n.bis&&n.bis<n.datum)return'Der letzte Tag liegt vor dem Beginn.';
+    if(n.bis&&abstand(n.datum,n.bis)>60)return'Ein Termin kann höchstens 61 Tage dauern.';
+    if(n.zu&&!n.von)return'Bitte auch eine Anfangszeit eintragen.';
+    if(n.zu&&n.zu<=n.von&&!(n.bis>n.datum))return'Das Ende liegt vor dem Anfang.';
+    if(n.ende&&n.ende<n.datum)return'Die Wiederholung endet vor dem ersten Termin.';
+    if(!e){woche=montag(n.datum);male()}
+    return schreib('termine/'+(e?.id||neueId()),'set',n);
+  },e&&(()=>{
+    if(!e.rep){$('dlg').close();return loesche('termine',[e],'Termin gelöscht.')}
+    const f=$('dlg').querySelector('form'),r=el('div','reihe');
+    r.append(el('button','','Nur am '+fmt(s,{day:'numeric',month:'long'}),{type:'button',onclick(){$('dlg').close();const vor=e.ohne||[];schreib('termine/'+e.id,'update',{ohne:[...vor,s]}).then(ok=>ok&&melde('Dieser eine Termin ist gelöscht.',()=>schreib('termine/'+e.id,'update',{ohne:vor})))}}),
+      el('button','','Ganze Serie',{type:'button',onclick(){$('dlg').close();loesche('termine',[e],'Serie gelöscht.')}}),el('button','','Abbrechen',{type:'button',onclick:()=>$('dlg').close()}));
+    f.replaceChildren(el('h2','','Was soll gelöscht werden?',{id:'dT'}),el('p','',e.titel),r);offen=null;
+  }));
+  const zeig=()=>{$('dEnde').parentElement.hidden=!$('dRep').value};$('dRep').onchange=zeig;zeig();
+}
+function aufgabeDlg(a){dialog({art:'aufgabe',id:a.id},'Aufgabe bearbeiten',[feld('Was','dTitel','text',a.text,0,{maxLength:200,required:true}),werFeld(a.wer),feld('Bis wann','dDatum','date',a.bis)],
+  ()=>$('dTitel').value.trim()?schreib('aufgaben/'+a.id,'update',{text:$('dTitel').value.trim(),wer:werWert(),bis:$('dDatum').value}):'Bitte eintragen, was zu tun ist.',()=>{$('dlg').close();loesche('aufgaben',[a],'Aufgabe gelöscht.')})}
+function einkaufDlg(x){dialog({art:'einkauf',id:x.id},'Einkauf bearbeiten',[feld('Was','dTitel','text',x.text,0,{maxLength:200,required:true})],
+  ()=>$('dTitel').value.trim()?schreib('einkauf/'+x.id,'update',{text:$('dTitel').value.trim()}):'Bitte eintragen, was fehlt.',()=>{$('dlg').close();loesche('einkauf',[x],'Eintrag gelöscht.')})}
+function namenDlg(){dialog({art:'namen'},'Wer plant mit?',[...PLAETZE.map((p,i)=>{const l=feld('Person '+(i+1),'dN'+p,'text',namenDa?namen[p]:'',1,{maxLength:24,autocomplete:'off'});l.lastChild.classList.add(p);return l}),el('p','klein','Bis zu sechs Personen. Leere Felder werden nicht angezeigt. Wer entfernt wird, dessen Einträge stehen danach bei „Alle zusammen“.')],
+  ()=>{const n={};for(const p of PLAETZE){const t=$('dN'+p).value.trim();if(t)n[p]=t}return Object.keys(n).length?schreib('einstellungen/namen','set',n):'Bitte mindestens einen Namen eintragen.'})}
+
+const standard=()=>heute()>=woche&&heute()<=plus(woche,6)?heute():woche;
+$('sicht').onclick=()=>{sicht=sicht==='person'?'tag':'person';try{localStorage.setItem('planer.sicht',sicht)}catch{}male()};
+$('plus').onclick=()=>terminDlg(null,standard(),filter?[filter]:[]);
+$('namen').onclick=namenDlg;
+$('vor').onclick=()=>{woche=plus(woche,-7);male()};$('nach').onclick=()=>{woche=plus(woche,7);male()};$('jetzt').onclick=()=>{woche=montag(heute());male()};
+$('sprung').onchange=e=>{if(e.target.value){woche=montag(e.target.value);male()}};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;maleKopf();scrollTo(0,0)}};
+$('fA').onsubmit=async e=>{e.preventDefault();const i=$('aText'),t=i.value.trim();if(!t)return;const w=$('aWer').value;i.value='';if(!await schreib('aufgaben/'+neueId(),'set',{text:t,wer:w?[w]:[],bis:'',fertig:false,ts:Date.now()})&&!i.value)i.value=t};
+$('fE').onsubmit=async e=>{e.preventDefault();const i=$('eText'),roh=i.value,l=roh.split(/,\s+|,(?!\d)/).map(t=>t.trim()).filter(Boolean);if(!l.length)return;i.value='';const j=Date.now(),ok=await Promise.all(l.map((t,n)=>schreib('einkauf/'+neueId(),'set',{text:t,da:false,ts:j+n})));if(!i.value)i.value=l.filter((_,n)=>!ok[n]).join(', ')};
+$('rA').onclick=()=>loesche('aufgaben',daten.aufgaben.filter(x=>x.fertig&&passt(x)),'Erledigte Aufgaben entfernt.');
+$('rE').onclick=()=>loesche('einkauf',daten.einkauf.filter(x=>x.da),'Gekauftes entfernt.');
+// Um Mitternacht und beim Zurückkommen den Tag nachziehen
+const neuerTag=()=>{const h=heute();if(h!==gestern){if(woche===montag(gestern))woche=montag(h);gestern=h;male()}};
+setInterval(neuerTag,60000);document.addEventListener('visibilitychange',neuerTag);
+
+
+// ---------- Verschlüsselung ----------
+const enc=new TextEncoder(),dec=new TextDecoder(),RUNDEN=600000,AAD=enc.encode('planer-1');
+const zufall=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=u=>{let t='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const strom=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
+async function ableiten(pw,salz,runden){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw.trim()),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unb64(salz),iterations:runden},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function packe(key,x){const iv=zufall(12),d=await strom(enc.encode(JSON.stringify(x)),new CompressionStream('gzip'));return{iv:b64(iv),d:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AAD},key,d))}}
+async function entpacke(key,p){const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p.iv),additionalData:AAD},key,unb64(p.d));return JSON.parse(dec.decode(await strom(new Uint8Array(d),new DecompressionStream('gzip'))))}
+function neuesPasswort(){const z='abcdefghjkmnpqrstuvwxyz23456789+',u=zufall(25);return Array.from(u,(x,i)=>(i&&i%5===0?'-':'')+z[x&31]).join('')}
+
+// ---------- Ablage auf dem Handy ----------
+const idb=new Promise((ja,nein)=>{const r=indexedDB.open('planer',1);r.onupgradeneeded=()=>r.result.createObjectStore('x');r.onsuccess=()=>ja(r.result);r.onerror=()=>nein(r.error)});
+idb.catch(()=>{});
+const ablage=async(art,...a)=>{const d=await idb;return new Promise((ja,nein)=>{const t=d.transaction('x',art==='get'?'readonly':'readwrite'),r=t.objectStore('x')[art](...a);t.oncomplete=()=>ja(r.result);t.onerror=t.onabort=()=>nein(t.error)})};
+
+// ---------- Stand: je Eintrag {z: Zeitstempel, v: Inhalt} oder {z, weg:1}. Der neuere Eintrag gewinnt. ----------
+let stand={},z=null,sha=null,etag=null,laeuft=null,nochmal=false,uhrSync,sperre=false,pause=0,sicherung=Promise.resolve();
+// z: {repo,token,pw,salz,runden,key}
+const neuer=(a,b)=>!b||a.z>b.z||(a.z===b.z&&JSON.stringify(a)>JSON.stringify(b));
+function vereine(fern){let hier=false,dort=false;for(const k in fern)if(neuer(fern[k],stand[k])){stand[k]=fern[k];hier=true}for(const k in stand)if(neuer(stand[k],fern[k]))dort=true;return{hier,dort}}
+function sichern(){const w=z;sicherung=sicherung.then(async()=>{if(w&&w===z)await ablage('put',await packe(w.key,stand),'stand')});return sicherung}
+db={doc:p=>({
+  set:v=>aendere(p,v),delete:()=>aendere(p,null),
+  update:v=>stand[p]?.v?aendere(p,{...stand[p].v,...v}):Promise.reject({code:'invalid_argument'})})};
+async function aendere(p,v){
+  if(!z)throw{code:'aus'};
+  const t=Math.max(Date.now(),(stand[p]?.z||0)+1);stand[p]=v?{z:t,v}:{z:t,weg:1};zeige();
+  await sichern();clearTimeout(uhrSync);uhrSync=setTimeout(gleicheAb,1200);
+}
+function zeige(){
+  for(const k in daten)daten[k]=[];
+  for(const p in stand)if(stand[p].v){const[k,id]=p.split('/');if(daten[k])daten[k].push({...stand[p].v,id})}
+  const n=stand['einstellungen/namen']?.v;namenDa=!!n;if(n)namen=Object.fromEntries(PLAETZE.filter(p=>n[p]).map(p=>[p,String(n[p])]));
+  $('hinweis').hidden=!!n;if(!n)$('hinweis').textContent='Tragt über „Personen“ zuerst ein, wer mitplant.';
+  male();
+}
+
+// ---------- GitHub ----------
+class Fehler extends Error{constructor(t,fest){super(t);this.fest=fest}}
+async function gh(w,pfad,o={},kopf={}){
+  let r;try{r=await fetch('https://api.github.com/repos/'+w.repo+pfad,{...o,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(25000),headers:{Authorization:'Bearer '+w.token,'X-GitHub-Api-Version':'2022-11-28',Accept:'application/vnd.github+json',...kopf}})}
+  catch{throw new Fehler('Kein Netz. Änderungen sind auf diesem Handy gespeichert.')}
+  if(r.status===401)throw new Fehler('Der Zugangsschlüssel ist ungültig oder abgelaufen. Bitte unter „Verbindung“ einen neuen eintragen.',1);
+  if(r.status===429||r.status===403&&(r.headers.get('retry-after')||r.headers.get('x-ratelimit-remaining')==='0')){pause=Date.now()+5*60000;throw new Fehler('GitHub bremst gerade. Nächster Versuch in fünf Minuten.')}
+  if(r.status===403)throw new Fehler('Der Zugangsschlüssel darf hier nicht schreiben. Nötig ist „Contents: Read and write“.',1);
+  if(r.status>=500)throw new Fehler('GitHub antwortet gerade nicht. Der Planer versucht es weiter.');
+  return r;
+}
+// Vor der Einrichtung: nur ein privater Speicher ist erlaubt
+async function pruefeRepo(w){
+  const r=await gh(w,'');if(!r.ok)throw new Fehler('Speicher nicht gefunden. Bitte den Namen prüfen und ob der Schlüssel dafür gilt.',1);
+  const x=await r.json();if(x.private!==true)throw new Fehler('Dieser Speicher ist öffentlich. Bitte bei GitHub auf „Private“ stellen.',1);
+}
+async function gitSha(u){const k=enc.encode('blob '+u.length+'\0'),a=new Uint8Array(k.length+u.length);a.set(k);a.set(u,k.length);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',a)),x=>x.toString(16).padStart(2,'0')).join('')}
+// Liefert null (unverändert), {neu:true} (noch keine Datei) oder {datei,sha,etag}
+async function hole(w,marke){
+  const r=await gh(w,'/contents/planer.json',{},{Accept:'application/vnd.github.raw+json',...(marke?{'If-None-Match':marke}:{})});
+  if(r.status===304)return null;
+  if(r.status===404){await pruefeRepo(w);return{neu:true}}
+  if(!r.ok)throw new Fehler('GitHub meldet Fehler '+r.status+'.');
+  const u=new Uint8Array(await r.arrayBuffer());let datei;
+  try{datei=JSON.parse(dec.decode(u))}catch{throw new Fehler('Die Datei im Speicher ist beschädigt. Es wird nichts überschrieben.',1)}
+  if(datei?.v!==1||!(datei.runden>=RUNDEN&&datei.runden<=5e6)||typeof datei.salz!=='string')throw new Fehler('Die Datei im Speicher ist unbekannt. Es wird nichts überschrieben.',1);
+  return{datei,sha:await gitSha(u),etag:r.headers.get('etag')};
+}
+async function lege(w,alt){
+  const inhalt=enc.encode(JSON.stringify({v:1,salz:w.salz,runden:w.runden,...await packe(w.key,stand)}));
+  const r=await gh(w,'/contents/planer.json',{method:'PUT',body:JSON.stringify({message:'Stand',content:b64(inhalt),...(alt?{sha:alt}:{})})},{'Content-Type':'application/json'});
+  if(r.status===409||r.status===422)return null;
+  if(!r.ok)throw new Fehler(r.status===404?'Der Zugangsschlüssel darf hier nicht schreiben. Nötig ist „Contents: Read and write“.':'GitHub meldet Fehler '+r.status+'.',r.status===404);
+  return(await r.json()).content.sha;
+}
+const warte=ms=>new Promise(r=>setTimeout(r,ms));
+async function abgleich(w){
+  for(let i=0;i<6;i++){
+    const h=await hole(w,i?null:etag);if(w!==z)return;
+    let dort;
+    if(h?.neu){sha=etag=null;dort=true}
+    else if(h){
+      if(h.datei.salz!==w.salz){sperre=true;throw new Fehler('Das Passwort wurde geändert. Bitte dieses Handy unter „Verbindung“ mit einem neuen Einrichtungscode verbinden.',1)}
+      let fern;try{fern=await entpacke(w.key,h.datei)}catch{sperre=true;throw new Fehler('Die Daten im Speicher passen nicht zu diesem Passwort. Es wird nichts überschrieben.',1)}
+      if(w!==z)return;
+      const v=vereine(fern);sha=h.sha;etag=h.etag;dort=v.dort;w.fern=fern;if(v.hier){zeige();await sichern()}
+    }else dort=Object.keys(stand).some(k=>neuer(stand[k],w.fern?.[k]));
+    if(!dort)return;
+    const kopie={...stand},neu=await lege(w,sha);if(w!==z)return;
+    if(neu){sha=neu;etag=null;w.fern=kopie;if(Object.keys(stand).some(k=>neuer(stand[k],kopie[k])))nochmal=true;return}
+    await warte(300*2**i+Math.random()*500);
+  }
+  throw new Fehler('Gerade wird viel gleichzeitig geändert. Der Planer versucht es gleich noch einmal.');
+}
+function gleicheAb(){
+  if(!z||sperre||Date.now()<pause)return Promise.resolve();
+  if(laeuft){nochmal=true;return laeuft}
+  const w=z;nochmal=false;
+  laeuft=abgleich(w).then(()=>{if(w===z)melden('Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))},f=>{if(w===z)melden(f instanceof Fehler?f.message:'Abgleich fehlgeschlagen. Änderungen sind auf diesem Handy gespeichert.',1)})
+    .finally(()=>{laeuft=null;if(nochmal&&z){clearTimeout(uhrSync);uhrSync=setTimeout(gleicheAb,800)}});
+  return laeuft;
+}
+function melden(t,schlecht){$('status').textContent=t;$('status').classList.toggle('spaet',!!schlecht)}
+setInterval(()=>{if(!document.hidden)gleicheAb()},25000);
+document.addEventListener('visibilitychange',gleicheAb);addEventListener('online',gleicheAb);
+
+// ---------- Einrichten ----------
+async function merkeZugang(){const{repo,token,pw,salz,runden,key}=z;await ablage('put',{key,salz,runden,...await packe(key,{repo,token,pw})},'zugang')}
+async function verbinde(repo,token,pw){
+  repo=repo.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,'');token=token.trim();pw=pw.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||repo.split('/').some(t=>/^\.+$/.test(t)))throw new Fehler('Der Speicher hat die Form name/planer-daten.');
+  if(!/^github_pat_\w+$/.test(token))throw new Fehler('Bitte einen „Fine-grained token“ verwenden. Er beginnt mit github_pat_ und gilt nur für diesen einen Speicher.');
+  if(pw.length<16)throw new Fehler('Das Passwort braucht mindestens 16 Zeichen.');
+  const w={repo,token,pw};await pruefeRepo(w);
+  const h=await hole(w);w.salz=h.neu?b64(zufall(16)):h.datei.salz;w.runden=h.neu?RUNDEN:h.datei.runden;w.key=await ableiten(pw,w.salz,w.runden);
+  if(!h.neu)try{await entpacke(w.key,h.datei)}catch{throw new Fehler('Das Passwort passt nicht zu den gespeicherten Einträgen.')}
+  z=w;sha=etag=null;sperre=false;await merkeZugang();await sichern();navigator.storage?.persist?.().catch(()=>{});
+}
+const code=()=>'PLANER1.'+b64(enc.encode(JSON.stringify([z.repo,z.token,z.pw]))).replace(/=+$/,'');
+function lesCode(t){try{t=t.replace(/\s/g,'');if(!t.startsWith('PLANER1.'))throw 0;const x=JSON.parse(dec.decode(unb64(t.slice(8))));if(x.length!==3||x.some(y=>typeof y!=='string'))throw 0;return x}catch{throw new Fehler('Das ist kein vollständiger Einrichtungscode.')}}
+function oeffne(){document.body.classList.remove('zu');$('start').hidden=true;zeige();melden('Wird abgeglichen …');return gleicheAb()}
+function einrichten(){document.body.classList.add('zu');$('start').hidden=false;$('sPw').value=neuesPasswort()}
+const formular=(id,tu)=>$(id).onsubmit=async e=>{e.preventDefault();const k=$(id).querySelector('.voll');k.disabled=true;$('sFehler').textContent='';
+  try{await verbinde(...tu());for(const i of['sCode','sToken','sPw'])$(i).value='';oeffne()}catch(f){$('sFehler').textContent=f instanceof Fehler?f.message:'Einrichten hat nicht geklappt. Bitte noch einmal versuchen.';scrollTo(0,0)}k.disabled=false};
+formular('fCode',()=>lesCode($('sCode').value));formular('fNeu',()=>[$('sRepo').value,$('sToken').value,$('sPw').value]);
+
+$('verb').onclick=()=>{
+  const d=$('dlg'),f=el('form'),fehler=el('p','fehler'),c=el('textarea','','',{rows:3,readOnly:true,value:code(),id:'vCode',hidden:true}),zu=()=>d.close();fehler.setAttribute('role','alert');c.setAttribute('aria-label','Einrichtungscode');
+  const tu=(k,fn)=>async()=>{k.disabled=true;fehler.textContent='';try{await fn()}catch(x){fehler.textContent=x instanceof Fehler?x.message:'Das hat nicht geklappt.'}k.disabled=false};
+  const neuTok=feld('Neuer Zugangsschlüssel','vTok','password','',0,{autocomplete:'off'}),kTok=el('button','','Schlüssel austauschen',{type:'button'}),neuPw=feld('Neues gemeinsames Passwort','vPw','text',neuesPasswort(),0,{autocomplete:'off'}),kPw=el('button','','Passwort ändern',{type:'button'});
+  kTok.onclick=tu(kTok,async()=>{const alt=z;await verbinde(alt.repo,neuTok.lastChild.value,alt.pw);zu();melde('Schlüssel ausgetauscht. Auf den anderen Handys bitte genauso eintragen.');gleicheAb()});
+  kPw.onclick=tu(kPw,async()=>{
+    const pw=neuPw.lastChild.value.trim();if(pw.length<16)throw new Fehler('Das Passwort braucht mindestens 16 Zeichen.');
+    clearTimeout(uhrSync);await laeuft;if(sperre)throw new Fehler($('status').textContent);
+    await abgleich(z);sperre=true;try{
+    const w={...z,pw,salz:b64(zufall(16)),runden:RUNDEN};w.key=await ableiten(pw,w.salz,w.runden);
+    const kopie={...stand},n=await lege(w,sha);if(!n)throw new Fehler('Gerade hat jemand etwas geändert. Bitte noch einmal versuchen.');
+    z=w;sha=n;etag=null;w.fern=kopie;await merkeZugang();await sichern();}finally{sperre=false}
+    gleicheAb();zu();melde('Passwort geändert. Die anderen Handys brauchen jetzt einen neuen Einrichtungscode.');
+  });
+  const neuCode=feld('Einrichtungscode','vNeu','text','',0,{autocomplete:'off'}),kCode=el('button','','Mit neuem Code verbinden',{type:'button'});
+  kCode.onclick=tu(kCode,async()=>{await verbinde(...lesCode(neuCode.lastChild.value));zu();gleicheAb()});
+  const kC=el('button','voll','Einrichtungscode kopieren',{type:'button',async onclick(){c.hidden=false;try{await navigator.clipboard.writeText(code());kC.textContent='Kopiert'}catch{c.focus();c.select();kC.textContent='Code markiert, bitte kopieren'}}});
+  const weg=el('button','weg','Dieses Handy trennen',{type:'button'});let sicher=false;
+  weg.onclick=tu(weg,async()=>{if(!sicher){sicher=true;weg.textContent='Wirklich trennen? Nicht Abgeglichenes geht verloren';return}z=null;await sicherung.catch(()=>{});await ablage('clear');location.reload()});
+  const mehr=el('details','','',{open:sperre});mehr.append(el('summary','','Code, Schlüssel oder Passwort ändern'),neuCode,kCode,neuTok,kTok,neuPw,kPw);
+  f.append(el('h2','','Verbindung',{id:'dT'}),el('p','klein','Speicher: '+z.repo),el('p','','Mit dem Einrichtungscode verbindest du ein weiteres Handy. Wer den Code hat, kann alles lesen und ändern. Am besten per AirDrop schicken und danach löschen.'),kC,c,mehr,fehler);
+  const r=el('div','reihe');r.append(weg,el('button','','Schließen',{type:'button',onclick:zu}));f.append(r);f.onsubmit=e=>e.preventDefault();d.replaceChildren(f);d.showModal();
+};
+
+async function los(){
+  if(top!==self)return; // nicht in fremde Seiten einbetten
+  if(!window.CompressionStream||!crypto?.subtle||!AbortSignal.timeout){document.body.classList.add('zu');$('start').hidden=false;$('start').replaceChildren(el('p','','Dieser Browser ist zu alt für den Planer. Nötig ist iOS 16.4 oder ein aktueller Browser.'));return}
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  let g;try{g=await ablage('get','zugang')}catch{einrichten();$('sFehler').textContent='Der Browser speichert hier nichts. Bitte nicht im privaten Modus öffnen.';return}
+  if(!g)return einrichten();
+  try{z={...await entpacke(g.key,g),key:g.key,salz:g.salz,runden:g.runden};}
+  catch{z=null;stand={};einrichten();$('sFehler').textContent='Die Daten auf diesem Handy sind nicht lesbar. Bitte neu verbinden.';return}
+  // Ist nur der gemerkte Stand unlesbar, kommt er beim Abgleich neu
+  try{const s=await ablage('get','stand');if(s)stand=await entpacke(z.key,s)}catch{stand={}}
+  oeffne();
+}
+los();
+}
+</script></body></html>
