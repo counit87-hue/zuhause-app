@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w6naPamDMmgC71uyDp766DdJmOgG8avBIvFL1pK7d0Q='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZa86VuVF19OuQ5kJdHha/YWLAaNisyPvevukrtLnS0='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud wss://*.ui.nabu.casa wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -494,7 +494,7 @@ async function shellyAlle(c) {
 async function holeStatus(c) {
   const s = { pos: {}, faehrt: {}, online: {}, schloss: null, tuer: null, shellyOk: true, fehler: [], zeit: new Date() };
   const shellyTeil = (async () => {
-    const g = [...c.rollladen, ...(c.garage ? [c.garage] : [])];
+    const g = [...c.rollladen.filter((x) => !ueberHa(x.id)), ...(c.garage ? [c.garage] : [])];
     for (let i = 0; i < g.length; i += 10) {
       const liste = await shelly(c, "/v2/devices/api/get", { ids: g.slice(i, i + 10).map((x) => x.id), select: ["status"] });
       for (const d of liste || []) {
@@ -522,7 +522,7 @@ function prozent(text) {
 async function fahre(c, geraete, position) {
   const fehler = [];
   for (const g of geraete) {
-    try { await shelly(c, "/v2/devices/api/set/cover", { id: g.id, channel: 0, position }); } catch (e) { fehler.push(g.name + ": " + e.message); }
+    try { await sende(g.id, () => haFahre(g.id, position), () => shelly(c, "/v2/devices/api/set/cover", { id: g.id, channel: 0, position })); } catch (e) { fehler.push(g.name + ": " + e.message); }
   }
   return fehler;
 }
@@ -540,7 +540,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "31";
+const VERSION = "32";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -797,9 +797,10 @@ function starteFahrt(id, nach, selbst = true) {
   fahrten[id] = { von: ist, nach: klemm(nach), start: Date.now(), beginn: Date.now(), anfang: ist, tempo: laufzeit(id) * 10, selbst, luecke: false, blick: Date.now() };
 }
 // Nach jeder Abfrage mit dem abgleichen, was Shelly wirklich meldet.
-function pruefeFahrten(neu) {
+function pruefeFahrten(neu, nur = () => true) {
   const jetzt = Date.now(); let gelernt = false;
   for (const { id } of c.rollladen) {
+    if (!nur(id)) continue;
     const zustand = neu.faehrt[id], p = neu.pos[id]; let f = fahrten[id];
     if (neu.online[id] === false) { delete fahrten[id]; continue; }
     if (zustand) {
@@ -920,7 +921,7 @@ async function holeStand(cfg) {
   neu.werte = {};
   if (!neu.shellyOk) return neu;
   try {
-    const ids = [...new Set(cfg.heim.shelly.map((g) => g.id))];
+    const ids = [...new Set(cfg.heim.shelly.filter((g) => !ueberHa(g.id + ":" + g.art + ":" + g.kanal)).map((g) => g.id))];
     for (let i = 0; i < ids.length; i += 10) for (const d of (await shelly(cfg, "/v2/devices/api/get", { ids: ids.slice(i, i + 10), select: ["status"] })) || []) {
       neu.online[d.id] = !!d.online;
       for (const g of cfg.heim.shelly.filter((x) => x.id === d.id)) {
@@ -939,13 +940,16 @@ async function hole() {
     const neu = await holeStand(c);
     if (meine !== runde || !c) return;
     if (!neu.shellyOk && s) { neu.pos = s.pos; neu.online = s.online; neu.zeit = s.zeit; neu.werte = s.werte; }
-    const gelernt = neu.shellyOk && pruefeFahrten(neu);
+    haEintragen(neu); if (ausfall()) neu.fehler.push(ha.fehler);
+    const gelernt = pruefeFahrten(neu, neu.shellyOk ? undefined : haWert);
     s = neu; if (gelernt) speichere().catch(() => {}); else male();
   } finally {
     holt = false;
     naechste = Date.now() + ((s && Object.keys(s.faehrt).length) || Object.keys(fahrten).length || Date.now() < schnellBis ? 3000 : 20000);
   }
 }
+// Ohne Home Assistant fehlt nur dann etwas, wenn ein Gerät keinen anderen Weg hat.
+const ausfall = () => !!c.ha && !ha.bereit && !!ha.fehler && [...c.rollladen, ...c.heim.shelly].some((g) => ausHa(g.id));
 const bald = () => { schnellBis = Date.now() + 8000; naechste = Date.now() + 1500; };
 
 // ---------- Aktionen ----------
@@ -983,7 +987,7 @@ async function schalteGeraet(g, daten) {
   if (sendet.has(g.k)) return;
   const cfg = c; sendet.add(g.k); male();
   try {
-    await shelly(cfg, "/v2/devices/api/set/" + (g.art === "licht" ? "light" : "switch"), { id: g.roh.id, channel: g.roh.kanal, ...daten });
+    await sende(g.k, () => haSchalte(g.k, daten), () => shelly(cfg, "/v2/devices/api/set/" + (g.art === "licht" ? "light" : "switch"), { id: g.roh.id, channel: g.roh.kanal, ...daten }));
     if (c !== cfg) return;
     if (s && s.werte[g.k]) s.werte[g.k] = { ...s.werte[g.k], an: daten.on, ...(daten.brightness ? { hell: daten.brightness } : {}) };
     merkVerlauf(g.name, daten.on ? "eingeschaltet" + (daten.brightness ? ", " + daten.brightness + " %" : "") : "ausgeschaltet", g.icon, g.kat);
@@ -1126,7 +1130,7 @@ function nachRaum(l, art) {
   const ohne = l.filter((g) => !g.raum); if (ohne.length) teile.push(teil(teile.length ? "Ohne Raum" : "Geräte", [kacheln(ohne, art)]));
   return teile;
 }
-const plusMenue = (e) => menue(e.currentTarget, [["Szene hinzufügen", "zauber", szeneNeu], ["App oder Kurzbefehl", "app", () => appBlatt()], ["Shelly-Gerät suchen", "lupe", sucheGeraete], ["Raum hinzufügen", "haus", () => raumBlatt()]]);
+const plusMenue = (e) => menue(e.currentTarget, [["Szene hinzufügen", "zauber", szeneNeu], ["App oder Kurzbefehl", "app", () => appBlatt()], ["Shelly-Gerät suchen", "lupe", sucheGeraete], ...(c.ha ? [["Home-Assistant-Gerät suchen", "lupe", haSuche]] : []), ["Raum hinzufügen", "haus", () => raumBlatt()]]);
 const mehrMenue = (e) => menue(e.currentTarget, [["Startansicht bearbeiten", "bereiche", bearbeite], ["Bereiche ordnen", "griff", bereicheBlatt], ["Aktualisieren", "neu", () => { naechste = 0; melde("Wird aktualisiert"); }], null, ...c.heim.etagen.flatMap((x) => c.heim.raeume.filter((r) => r.etage === x)).map((r) => [r.name, r.icon, () => geh({ t: "raum", id: r.id })]), null, ["Einstellungen", "zahnrad", () => geh({ t: "einst" })]]);
 const ANSICHT = {
   start(l) {
@@ -1207,6 +1211,7 @@ const ANSICHT = {
       gruppe("Assistent", infoZeile("Name des Assistenten", helfer().name || "Keiner", "funkeln", nameBlatt), schaltZeile("Antworten vorlesen", helfer().an, (x) => setzHelfer({ an: x })), Erkennung() && schaltZeile("Auf den Namen hören", helfer().rufen && !!helfer().name, rufenUm), Erkennung() && schaltZeile("Begrüßen und nachfragen", helfer().plaudern, (x) => setzHelfer({ plaudern: x })), Erkennung() && schaltZeile("Beim Öffnen zuhören", helfer().hoeren, (x) => setzHelfer({ hoeren: x })), infoZeile("Stimme", helfer().art === "butler" ? "Butler" : "iPhone", "musik", stimmeBlatt), infoZeile("Trockener Humor", HUMOR[helfer().humor][0], "zauber", () => wahlBlatt("Trockener Humor", "Wie oft der Assistent sarkastisch antwortet. Die Rückfrage beim Garagentor bleibt immer sachlich.", Object.entries(HUMOR).map(([k, x]) => [k, x[0]]), helfer().humor, (x) => { c.heim.helfer = { ...helfer(), humor: x }; }))),
       gruppe("Sicherheit", infoZeile("Wie oft entsperren?", DAUER[c.sperren || ""], "uhr", dauerBlatt), window.PublicKeyCredential && schaltZeile("Face ID", !!t.gesicht, gesichtUm), infoZeile("Code ändern", "", "schluessel", codeBlatt), infoZeile("Jetzt sperren", "", "schloss", sperre)),
       gruppe("Shelly", infoZeile("Server und Schlüssel", c.server.replace("https://", ""), "wind", zugangBlatt), infoZeile("Letzter Stand", s ? uhrzeit(s.zeit) : "Lädt …", "verlauf", () => { naechste = 0; melde("Wird aktualisiert"); })),
+      gruppe("Home Assistant", infoZeile(c.ha ? "Verbindung" : "Home Assistant verbinden", c.ha ? ha.bereit ? "Verbunden" : ha.fehler ? "Nicht verbunden" : "Verbindet …" : "", "haus", haBlatt, c.ha && !ha.bereit ? ha.fehler : ""), c.ha && infoZeile("Home-Assistant-Gerät suchen", "", "lupe", haSuche), c.ha && infoZeile("Shelly-Geräte darüber", String(Object.keys(c.ha.karte).filter((k) => !k.endsWith(":watt")).length), "wind")),
       gruppe("App", infoZeile("Nach Updates suchen", "Version " + VERSION, "neu", sucheUpdate), infoZeile("Einrichtung sichern", "", "teilen", sichernBlatt), infoZeile("Einrichtung laden", "", "buch", ladenBlatt), infoZeile("Neu einrichten", "", "muell", () => frage("Neu einrichten?", "Schlüssel, Geräte, Räume, Szenen und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", allesWeg]]))),
       el("p", "leer-text", "Symbole: Phosphor Icons, MIT-Lizenz. Butler-Stimme: vom Computer erzeugt mit Supertonic 3.")];
   },
@@ -1226,7 +1231,7 @@ function male(sofort) {
   ausstehend = false;
   if (sicht.t !== "design") vorschau = "";
   zeigStil();
-  const l = geraete(), h = c.heim, fehler = (s && s.fehler[0]) || "", stand = JSON.stringify([sicht, bearbeiten, h, l, fehler, c.sperren, c.server, c.tor, sicht.t === "einst" && [s && uhrzeit(s.zeit), !!(lies() || {}).gesicht]]);
+  const l = geraete(), h = c.heim, fehler = (s && s.fehler[0]) || "", stand = JSON.stringify([sicht, bearbeiten, h, l, fehler, c.sperren, c.server, c.tor, sicht.t === "einst" && [s && uhrzeit(s.zeit), ha.bereit, ha.fehler, c.ha && c.ha.host, c.ha && c.ha.karte, !!(lies() || {}).gesicht]]);
   if (stand === letzte) return;
   letzte = stand;
   const start = sicht.t === "start", tor = c.garage && torAnsicht(c);
@@ -1279,7 +1284,7 @@ function verstehe(satz) {
     let z = l.filter((g) => g.art !== "app" && genannt(g, w)); if (!z.length) z = l.filter((g) => g.art !== "app" && nenntRaum(g, w));
     if (z.length) return { text: aufzaehlen(z.map((g) => g.name)), icon: z[0].icon, antwort: z.map((g) => g.name + ": " + g.text + ".").join(" ") };
     const offen = l.filter((g) => rollos(g) && g.pos > 1), an = l.filter((g) => schaltbar(g) && g.an);
-    if (lichtWort) return { text: "Licht", icon: "lampe", antwort: l.some(schaltbar) ? an.length ? "An: " + aufzaehlen(an.map((g) => g.name)) + "." : "Alle Shelly-Lichter sind aus." : "Den Zustand deiner Lampen sehe ich nicht." };
+    if (lichtWort) return { text: "Licht", icon: "lampe", antwort: l.some(schaltbar) ? an.length ? "An: " + aufzaehlen(an.map((g) => g.name)) + "." : "Alle verbundenen Lichter sind aus." : "Den Zustand deiner Lampen sehe ich nicht." };
     if (rolloWort || alleWort || hat("offen|status|zuhause|los|stand")) return { text: "Zustand", icon: "haus", kat: offen.length ? "offen" : l.filter(rollos).every((g) => g.pos !== null) && l.some(rollos) && (!tor || rolloWort || !(torAnsicht(c).offen || torAnsicht(c).unklar)) ? "allezu" : "info", antwort: (!l.some((g) => rollos(g) && g.pos !== null) ? "Die Positionen der Rollläden sind unbekannt." : offen.length ? "Offen: " + aufzaehlen(offen.map((g) => g.name)) + "." : "Alle Rollläden sind zu.") + (tor && !rolloWort ? " " + tor.name + ": " + tor.text + "." : "") };
     return null;
   }
@@ -1312,7 +1317,7 @@ function verstehe(satz) {
 }
 
 // Alles, was man finden kann. Die Einstellungen kommen direkt aus ihrer Ansicht, neue Punkte sind damit automatisch dabei.
-const SYNONYME = { "Design": "reaktor visier hud technik aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Auf den Namen hören": "rufen wecken aktivierungswort mikrofon dauerhaft", "Begrüßen und nachfragen": "gespraech unterhaltung dialog rueckfragen interaktion", "Beim Öffnen zuhören": "mikrofon sprechen automatisch start hoeren", "Stimme": "sprache vorlesen maennlich butler", "Trockener Humor": "witz witze sarkasmus sarkastisch lustig frech" };
+const SYNONYME = { "Design": "reaktor visier hud technik aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Home Assistant verbinden": "hass nabu casa tailscale token", "Verbindung": "home assistant hass nabu casa tailscale token", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Auf den Namen hören": "rufen wecken aktivierungswort mikrofon dauerhaft", "Begrüßen und nachfragen": "gespraech unterhaltung dialog rueckfragen interaktion", "Beim Öffnen zuhören": "mikrofon sprechen automatisch start hoeren", "Stimme": "sprache vorlesen maennlich butler", "Trockener Humor": "witz witze sarkasmus sarkastisch lustig frech" };
 function funde() {
   const h = c.heim, l = geraete(), aus = [], dazu = (art, name, unter, icon, los, mehr = "") => aus.push({ art, name, unter, icon, los, voll: glatt([name, unter, mehr, SYNONYME[name] || ""].join(" ")), kurz: glatt(name) });
   for (const g of l) dazu("Geräte", g.name, [g.text, g.raum && raumVon(g.raum).name].filter(Boolean).join(", "), g.icon, () => tippInfo(g), KATEGORIEN[g.kat][0] + (g.art === "rollo" ? " rollo rollladen jalousie" : ""));
@@ -1615,7 +1620,7 @@ function geraetEinstellen(k) {
       if (sek && !(/^\d{1,3}$/.test(sek) && +sek >= 5 && +sek <= 120)) return melde2("Bitte eine Fahrzeit von 5 bis 120 Sekunden eingeben oder das Feld leer lassen.");
       if (g.art === "rollo") { c.rollladen[i].name = t; if (platz && +platz.value !== i) { const l = c.rollladen, j = +platz.value; [l[i], l[j]] = [l[j], l[i]]; } } else if (g.art === "tor") h.garagenName = t; else { g.roh.name = t; if (kat) g.roh.kat = kat.value; }
       merkeGeraet(k, raum.value, icon.wert, fav.checked, breit.checked); if (dauer) h.geraete[k].zeit = +sek || 0; zu(); speichere();
-    }, knopf("Aus der App entfernen", "", () => frage(g.name + " entfernen?", "Das Gerät selbst bleibt unverändert. Du kannst es über „Shelly-Gerät suchen“ wieder hinzufügen.", [["Entfernen", "gefahr", () => { entferne(k); speichere(); }]]))));
+    }, knopf("Aus der App entfernen", "", () => frage(g.name + " entfernen?", "Das Gerät selbst bleibt unverändert. Du kannst es über die Gerätesuche wieder hinzufügen.", [["Entfernen", "gefahr", () => { entferne(k); speichere(); }]]))));
 }
 const ORTE = ["Oben links", "Oben rechts", "Unten links", "Unten rechts"];
 function merkeGeraet(k, raum, icon, fav, breit) {
@@ -1725,7 +1730,184 @@ async function sucheGeraete() {
       if (art === "rollo") cfg.rollladen.push({ id: g.id, name: t }); else if (art === "garage") { cfg.garage = { id: g.id, name: "Garage" }; cfg.heim.garagenName = t; delete cfg.tor; k = "garage"; } else { cfg.heim.shelly.push({ id: g.id, art: g.art, kanal: g.kanal, name: t, ...(art === "lampe" ? { kat: "licht" } : {}) }); k = g.id + ":" + g.art + ":" + g.kanal; }
       cfg.heim.geraete[k] = { raum: raum.value, icon: "" }; cfg.heim.favoriten.push(k); if (art === "garage") cfg.heim.breit.push(k);
     }
-    zu(); if (n) { speichere(); naechste = 0; melde(n === 1 ? "Ein Gerät hinzugefügt" : n + " Geräte hinzugefügt"); }
+    zu(); if (n) { speichere(); haAbgleich(); naechste = 0; melde(n === 1 ? "Ein Gerät hinzugefügt" : n + " Geräte hinzugefügt"); }
+  }));
+}
+
+// ---------- Home Assistant ----------
+// Die App hält eine offene Leitung und bekommt jede Änderung sofort. Geräte von dort haben als ID ihre Entität, zum Beispiel "light.stehlampe".
+// Shelly-Geräte behalten ihre ID. c.ha.karte nennt die passende Entität. Fehlt die Leitung, laufen sie weiter über die Shelly-Cloud.
+const HA_ART = { cover: "rollo", light: "licht", switch: "schalter", input_boolean: "schalter", fan: "schalter", sensor: "sensor" }, HA_TOR = ["garage", "gate", "door"];
+const ausHa = (id) => String(id).includes(".");
+const haBereich = (e) => e.split(".")[0];
+// Nur Adressen, die auch oben in der Seite unter connect-src freigegeben sind.
+function pruefeHa(text) {
+  try { const u = new URL(/^[a-z]+:\/\//i.test(text) ? text : "https://" + text); return u.protocol === "https:" && !u.port && /^([a-z0-9-]+\.)+(ui\.nabu\.casa|ts\.net)$/.test(u.hostname) ? u.hostname : null; } catch (e) { return null; }
+}
+function haLeitung(host, token, ende) {
+  return new Promise((fertig, nein) => {
+    const w = new WebSocket("wss://" + host + "/api/websocket"), offen = new Map(); let nr = 0, steht = false, aus = false, puls = 0;
+    const schluss = (f) => {
+      if (aus) return; aus = true; clearTimeout(frist); clearInterval(puls); try { w.close(); } catch (e) { /* schon zu */ }
+      for (const x of offen.values()) { clearTimeout(x.uhr); const g = new Error("Die Verbindung zu Home Assistant ist abgerissen."); g.unklar = true; x.nein(g); }
+      offen.clear(); if (steht) ende(); else nein(f || new Error("Home Assistant ist nicht erreichbar."));
+    };
+    const frist = setTimeout(() => schluss(), 12000);
+    const ruf = (daten, hoer) => new Promise((ok, n) => {
+      const id = ++nr, x = { ok, nein: n, hoer }; if (aus || w.readyState !== 1) return n(new Error("Home Assistant ist nicht verbunden."));
+      x.uhr = setTimeout(() => { offen.delete(id); const f = new Error("Home Assistant antwortet nicht."); f.unklar = true; n(f); }, 12000);
+      offen.set(id, x); w.send(JSON.stringify({ id, ...daten }));
+    });
+    w.onclose = w.onerror = () => schluss();
+    w.onmessage = (e) => {
+      if (aus) return; let m; try { m = JSON.parse(e.data); } catch (f) { return; }
+      if (m.type === "auth_required") return w.send(JSON.stringify({ type: "auth", access_token: token }));
+      if (m.type === "auth_invalid") { const f = new Error("Home Assistant lehnt den Zugangstoken ab."); f.token = true; return schluss(f); }
+      if (m.type === "auth_ok") { steht = true; clearTimeout(frist); puls = setInterval(() => ruf({ type: "ping" }).catch(() => schluss()), 25000); return fertig({ ruf, zu: () => { ende = () => {}; schluss(); } }); }
+      const x = offen.get(m.id); if (!x) return;
+      if (m.type === "event") return x.hoer && x.hoer(m.event);
+      clearTimeout(x.uhr); if (!x.hoer || m.success === false) offen.delete(m.id);
+      if (m.success === false) x.nein(new Error("Home Assistant meldet: " + String((m.error && m.error.message) || "Fehler").slice(0, 160))); else x.ok(m.result);
+    };
+  });
+}
+
+const ha = { leitung: null, stand: new Map(), bereit: false, fehler: "", runde: 0, uhr: 0, pause: 2000 };
+const haFuer = (k) => ausHa(k) ? k.split(":")[0] : (c && c.ha && c.ha.karte[k]) || "";
+const haWert = (k) => { const x = ha.bereit && ha.stand.get(haFuer(k)); return x && x.s !== "unavailable" && x.s !== "unknown" ? x : null; };
+const ueberHa = (k) => ausHa(k) || !!haWert(k);
+function haAus() { ha.runde++; clearTimeout(ha.uhr); if (ha.leitung) ha.leitung.zu(); ha.leitung = null; ha.stand = new Map(); ha.bereit = false; ha.fehler = ""; }
+function haStart() { haAus(); ha.pause = 2000; return haVerbinde(); }
+async function haVerbinde() {
+  const cfg = c, meine = ha.runde; if (!cfg || !cfg.ha || !cfg.heim || document.hidden) return;
+  const nochmal = () => { clearTimeout(ha.uhr); ha.uhr = setTimeout(haVerbinde, ha.pause); ha.pause = Math.min(60000, ha.pause * 2); };
+  try {
+    const l = await haLeitung(cfg.ha.host, cfg.ha.token, () => { if (meine !== ha.runde) return; ha.leitung = null; ha.bereit = false; naechste = 0; nochmal(); });
+    if (meine !== ha.runde) return l.zu();
+    ha.leitung = l; ha.stand = new Map();
+    const ids = [...new Set([...cfg.rollladen.map((g) => g.id), ...cfg.heim.shelly.map((g) => g.id)].filter(ausHa).concat(Object.values(cfg.ha.karte)))];
+    const da = () => { ha.fehler = ""; ha.pause = 2000; if (!ha.bereit) { ha.bereit = true; naechste = 0; } haNeu(); };
+    if (!ids.length) return da();
+    await l.ruf({ type: "subscribe_entities", entity_ids: ids }, (e) => { if (meine === ha.runde && ha.leitung === l) { haEreignis(e); da(); } });
+  } catch (e) {
+    if (meine !== ha.runde) return;
+    if (ha.leitung) { ha.leitung.zu(); ha.leitung = null; } ha.bereit = false; ha.fehler = e.message; naechste = 0; male();
+    if (!e.token) nochmal(); // Ein abgelehnter Token wird nicht wiederholt, sonst sperrt Home Assistant das iPhone aus.
+  }
+}
+// Kurzform der Meldungen: a neu, c geändert, r entfernt.
+function haEreignis(e) {
+  for (const [id, x] of Object.entries(e.a || {})) ha.stand.set(id, { s: x.s, a: { ...x.a } });
+  for (const [id, d] of Object.entries(e.c || {})) { const x = ha.stand.get(id), p = d["+"] || {}; if (!x) continue; if (p.s !== undefined) x.s = p.s; Object.assign(x.a, p.a); for (const k of (d["-"] && d["-"].a) || []) delete x.a[k]; }
+  for (const id of e.r || []) ha.stand.delete(id);
+}
+// Trägt ein, was Home Assistant weiß. Was gerade niemand weiß, bleibt beim letzten Stand.
+function haEintragen(neu) {
+  if (!c.ha) return neu;
+  for (const { id } of c.rollladen) {
+    const x = haWert(id);
+    if (x) {
+      neu.online[id] = true; delete neu.faehrt[id]; const p = x.a.current_position;
+      if (x.s === "opening" || x.s === "closing") neu.faehrt[id] = x.s;
+      neu.pos[id] = typeof p === "number" ? p : x.s === "open" || x.s === "closing" ? 100 : 0;
+    } else if (ausHa(id) && (ha.bereit || ha.fehler)) { neu.online[id] = false; delete neu.faehrt[id]; }
+    else if (s && s !== neu && neu.online[id] === undefined) { neu.online[id] = s.online[id]; if (s.pos[id] !== undefined) neu.pos[id] = s.pos[id]; }
+  }
+  for (const g of c.heim.shelly) {
+    const k = g.id + ":" + g.art + ":" + g.kanal, x = haWert(k), alt = (s && s.werte && s.werte[k]) || {};
+    if (x && g.art === "sensor") { const v = Number.isFinite(+x.s) ? Math.round(x.s * 10) / 10 : undefined; neu.online[g.id] = true; neu.werte[k] = x.a.device_class === "humidity" ? { feuchte: v } : { temp: v }; }
+    else if (x) {
+      const m = x.a.supported_color_modes, dimmbar = haBereich(haFuer(k)) === "light" && Array.isArray(m) && m.some((y) => y !== "onoff"), w = haWert(k + ":watt");
+      neu.online[g.id] = true; neu.werte[k] = { an: x.s === "on", ...(dimmbar ? { hell: typeof x.a.brightness === "number" ? Math.max(1, Math.round(x.a.brightness / 2.55)) : alt.hell || 100 } : {}), ...(w && +w.s ? { watt: +w.s } : {}) };
+    } else if (ausHa(g.id) && (ha.bereit || ha.fehler)) neu.online[g.id] = false;
+    else if (neu.werte[k] === undefined && s && s !== neu) { neu.werte[k] = alt; if (neu.online[g.id] === undefined) neu.online[g.id] = s.online[g.id]; }
+  }
+  return neu;
+}
+function haNeu() {
+  if (!s || !c) return;
+  haEintragen(s); if (pruefeFahrten(s, haWert)) speichere().catch(() => {}); else male();
+}
+async function haDienst(k, dienst, daten) {
+  const e = haFuer(k), b = haBereich(e); if (!Object.hasOwn(HA_ART, b)) throw new Error("Dieses Gerät lässt sich nicht steuern.");
+  if (!ha.leitung || !ha.bereit) throw new Error("Home Assistant ist nicht verbunden.");
+  return ha.leitung.ruf({ type: "call_service", domain: b, service: dienst, service_data: daten || {}, target: { entity_id: e } });
+}
+// Shelly-Geräte weichen auf die Cloud aus, aber nur, wenn der erste Befehl sicher nicht angekommen ist.
+async function sende(k, direkt, cloud) {
+  if (ausHa(k)) return direkt();
+  if (!haWert(k)) return cloud();
+  try { return await direkt(); } catch (e) { if (e.unklar) throw e; return cloud(); }
+}
+async function haFahre(id, position) {
+  if (position === "stop") return haDienst(id, "stop_cover");
+  const x = haWert(id); if (x && x.a.supported_features & 4) return haDienst(id, "set_cover_position", { position });
+  if (position > 0 && position < 100) throw new Error("Dieser Rollladen kann nur ganz auf oder ganz zu.");
+  return haDienst(id, position ? "open_cover" : "close_cover");
+}
+const haSchalte = (k, d) => haDienst(k, d.on ? "turn_on" : "turn_off", d.on && d.brightness && haBereich(haFuer(k)) === "light" ? { brightness_pct: d.brightness } : {});
+
+// Die Shelly-ID ist die MAC-Adresse. Home Assistant führt sie in der eindeutigen Kennung, zum Beispiel "A8032AB12345-cover:0".
+const macVon = (id) => (/^[0-9a-f]{12}$/i.test(id) ? id : /^\d{13,15}$/.test(id) ? BigInt(id).toString(16).padStart(12, "0") : "").toUpperCase();
+function haKarte(cfg, liste) {
+  const nach = new Map(liste.filter((e) => e.platform === "shelly" && !e.disabled_by).map((e) => [e.unique_id, e.entity_id])), karte = {};
+  const nimm = (k, id, teil, ...arten) => { const m = macVon(id), e = m && nach.get(m + "-" + teil); if (e && arten.includes(haBereich(e))) karte[k] = e; };
+  for (const { id } of cfg.rollladen) if (!ausHa(id)) nimm(id, id, "cover:0", "cover");
+  for (const g of cfg.heim.shelly) if (!ausHa(g.id) && g.art !== "sensor") { const k = g.id + ":" + g.art + ":" + g.kanal, t = (g.art === "licht" ? "light:" : "switch:") + g.kanal; nimm(k, g.id, t, "light", "switch"); if (karte[k]) nimm(k + ":watt", g.id, t + "-power", "sensor"); }
+  return karte;
+}
+function haBlatt() {
+  const cfg = c, alt = cfg.ha, host = eingabe(alt ? alt.host : "", "name.ui.nabu.casa"), token = passwort(alt ? "Unverändert" : "Token einfügen"); token.maxLength = 500; host.autocapitalize = "off"; host.spellcheck = false; host.inputMode = "url";
+  auf("Home Assistant", "Die Adresse kommt von Nabu Casa (endet auf .ui.nabu.casa) oder Tailscale (endet auf .ts.net). Den Token legst du in Home Assistant an: unten links auf dein Profil, dann Sicherheit, dann „Langlebige Zugriffstokens“.", gruppe("", zeile("Adresse", host), zeile("Token", token)), fertigReihe(async () => {
+    const h = pruefeHa(host.value.trim()), t = token.value.trim() || (alt && alt.host === h ? alt.token : "");
+    if (!h) return melde2("Die Adresse muss mit https erreichbar sein und auf .ui.nabu.casa oder .ts.net enden."); if (!t) return melde2("Bitte den Token einfügen.");
+    melde2("Wird geprüft …"); let l, karte;
+    try { l = await haLeitung(h, t, () => {}); karte = haKarte(cfg, await l.ruf({ type: "config/entity_registry/list" })); } catch (e) { return blatt.open && melde2(e.message); } finally { if (l) l.zu(); }
+    if (c !== cfg || !blatt.open) return;
+    cfg.ha = { host: h, token: t, karte }; zu(); speichere(); haStart(); const n = Object.keys(karte).filter((k) => !k.endsWith(":watt")).length;
+    melde("Verbunden. " + (n ? n + (n === 1 ? " Shelly-Gerät läuft" : " Shelly-Geräte laufen") + " jetzt über Home Assistant." : "Von deinen Shelly-Geräten wurde dort keines gefunden."));
+  }, ...(alt ? [knopf("Verbindung trennen", "", () => frage("Home Assistant trennen?", "Geräte, die nur über Home Assistant laufen, verschwinden aus der App. Shelly-Geräte laufen wieder über die Cloud. Lösche danach auch den Token in Home Assistant.", [["Trennen", "gefahr", haTrennen]]))] : [])));
+}
+// Nach neuen Shelly-Geräten oder einer geladenen Sicherung neu zuordnen.
+async function haAbgleich() {
+  const cfg = c, l = ha.leitung; if (!cfg || !cfg.ha) return;
+  if (l && ha.bereit) try { const karte = haKarte(cfg, await l.ruf({ type: "config/entity_registry/list" })); if (c !== cfg || !cfg.ha) return; cfg.ha.karte = karte; speichere(); } catch (e) { /* Die alte Zuordnung gilt weiter. */ }
+  if (c === cfg) haStart();
+}
+function haTrennen() {
+  haAus(); delete c.ha;
+  for (const g of [...c.rollladen]) if (ausHa(g.id)) entferne(g.id);
+  for (const g of [...c.heim.shelly]) if (ausHa(g.id)) entferne(g.id + ":" + g.art + ":" + g.kanal);
+  naechste = 0; speichere(); melde("Home Assistant ist getrennt.");
+}
+async function haSuche() {
+  const cfg = c, l = ha.leitung; if (!l || !ha.bereit) return melde(ha.fehler || "Home Assistant ist noch nicht verbunden.", true);
+  melde("Suche Geräte …"); let staende, liste, dinge, bereiche;
+  try { [staende, liste, dinge, bereiche] = await Promise.all(["get_states", "config/entity_registry/list", "config/device_registry/list", "config/area_registry/list"].map((type) => l.ruf({ type }))); } catch (e) { return melde(e.message, true); }
+  if (c !== cfg || !cfg.ha) return;
+  const karte = haKarte(cfg, liste), geaendert = JSON.stringify(karte) !== JSON.stringify(cfg.ha.karte); if (geaendert) { cfg.ha.karte = karte; speichere(); haStart(); }
+  const kennt = new Set([...cfg.rollladen, ...cfg.heim.shelly].map((g) => g.id).concat(Object.values(karte))), eintrag = new Map(liste.map((e) => [e.entity_id, e])), ding = new Map(dinge.map((d) => [d.id, d])), bereich = new Map(bereiche.map((b) => [b.area_id, b.name]));
+  const torMac = cfg.garage ? macVon(cfg.garage.id) : "", neu = [];
+  for (const x of staende) {
+    const e = x.entity_id, b = haBereich(e), r = eintrag.get(e) || {}, a = x.attributes || {}; if (!Object.hasOwn(HA_ART, b) || kennt.has(e) || e.length > 110 || r.entity_category || r.hidden_by) continue;
+    if (b === "sensor" && !["temperature", "humidity"].includes(a.device_class)) continue;
+    // Tore und Türen bewegt die App nie nebenbei. Der Schalter des Garagentors braucht einen kurzen Impuls und gehört nicht hierher.
+    if ((b === "cover" && HA_TOR.includes(a.device_class)) || (torMac && String(r.unique_id).toUpperCase().startsWith(torMac + "-"))) continue;
+    const ort = bereich.get(r.area_id || (ding.get(r.device_id) || {}).area_id) || "", raum = ort && cfg.heim.raeume.find((y) => glatt(y.name) === glatt(ort));
+    neu.push({ id: e, art: HA_ART[b], name: String(a.friendly_name || e).slice(0, 80), ort, raum: raum ? raum.id : "" });
+  }
+  if (!neu.length) return melde("Keine neuen Geräte gefunden.");
+  neu.sort((x, y) => x.name.localeCompare(y.name, "de"));
+  const ART = { rollo: "Rollläden", licht: "Lichter", schalter: "Schalter", sensor: "Temperatur und Feuchte" };
+  for (const g of neu) { g.wahl = schalter(false); g.wahl.setAttribute("aria-label", g.name); g.zeile = zeile(g.name, g.wahl); g.zeile.firstChild.append(el("small", "", [g.ort, g.id].filter(Boolean).join(", "))); }
+  auf("Geräte aus Home Assistant", "Wähle, was in die App soll. Nimm nie den Schalter eines Tors, sonst bleibt der Kontakt geschlossen. Tore, Türen und Schlösser fehlen hier mit Absicht.", ...Object.entries(ART).map(([k, n]) => [n, neu.filter((g) => g.art === k)]).filter(([, g]) => g.length).map(([n, g]) => gruppe(n, ...g.map((x) => x.zeile))), fertigReihe(() => {
+    const l = neu.filter((g) => g.wahl.checked);
+    for (const g of l) {
+      const k = g.art === "rollo" ? g.id : g.id + ":" + g.art + ":0";
+      if (g.art === "rollo") cfg.rollladen.push({ id: g.id, name: g.name }); else cfg.heim.shelly.push({ id: g.id, art: g.art, kanal: 0, name: g.name });
+      cfg.heim.geraete[k] = { raum: g.raum, icon: "" }; cfg.heim.favoriten.push(k);
+    }
+    zu(); if (l.length) { speichere(); haStart(); melde(l.length === 1 ? "Ein Gerät hinzugefügt" : l.length + " Geräte hinzugefügt"); }
   }));
 }
 
@@ -1760,11 +1942,11 @@ async function sucheUpdate() { try { if (!(await sucheNeu())) return melde("Vers
 // ---------- Sichern und Laden, ohne Schlüssel und Code ----------
 function sichernBlatt() {
   const { verlauf, ...heim } = c.heim, t = JSON.stringify({ art: "zuhause", v: 1, rollladen: c.rollladen, garage: c.garage, heim }), f = el("textarea"); f.value = t; f.readOnly = true; f.setAttribute("aria-label", "Sicherung");
-  auf("Einrichtung sichern", "Räume, Szenen, Apps und Geräte-IDs. Der Shelly-Schlüssel und dein Code sind nicht dabei. Speichere den Text zum Beispiel in Notizen und gib ihn nicht weiter.", f, reihe(...(navigator.share ? [knopf("Teilen", "haupt", () => navigator.share({ text: t }).catch(() => {}))] : []), knopf("Kopieren", navigator.share ? "" : "haupt", async () => { try { await navigator.clipboard.writeText(t); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
+  auf("Einrichtung sichern", "Räume, Szenen, Apps und Geräte-IDs. Der Shelly-Schlüssel, der Token für Home Assistant und dein Code sind nicht dabei. Speichere den Text zum Beispiel in Notizen und gib ihn nicht weiter.", f, reihe(...(navigator.share ? [knopf("Teilen", "haupt", () => navigator.share({ text: t }).catch(() => {}))] : []), knopf("Kopieren", navigator.share ? "" : "haupt", async () => { try { await navigator.clipboard.writeText(t); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
 }
 // Nimmt nur bekannte Felder mit passendem Typ an. Alles andere fällt weg.
 function pruefeEinrichtung(text) {
-  const x = JSON.parse(text), str = (v, n = 80) => typeof v === "string" ? v.slice(0, n) : "", liste = (v, n = 100) => Array.isArray(v) ? v.slice(0, n).filter((y) => y !== null && y !== undefined) : [], id = (v) => /^[a-z0-9:_-]{1,64}$/i.test(v) ? String(v) : "", ziel = (v) => { const t = str(v, 200); return erlaubt(t) ? t : ""; }, icon = (v) => WAHLSYMBOLE.includes(v) ? v : "", kat = (v) => Object.hasOwn(KATEGORIEN, v) ? v : "andere";
+  const x = JSON.parse(text), str = (v, n = 80) => typeof v === "string" ? v.slice(0, n) : "", liste = (v, n = 100) => Array.isArray(v) ? v.slice(0, n).filter((y) => y !== null && y !== undefined) : [], id = (v) => /^[a-z0-9:_-]{1,64}$/i.test(v) || /^(cover|light|switch|input_boolean|fan|sensor)\.[a-z0-9_]{1,110}(:(schalter|licht|sensor):0)?$/.test(v) ? String(v) : "", ziel = (v) => { const t = str(v, 200); return erlaubt(t) ? t : ""; }, icon = (v) => WAHLSYMBOLE.includes(v) ? v : "", kat = (v) => Object.hasOwn(KATEGORIEN, v) ? v : "andere";
   if (!x || x.art !== "zuhause" || !x.heim) throw new Error();
   const h = x.heim, geraet = (g) => ({ id: id(g.id), name: str(g.name) || "Gerät" }), n = { rollladen: liste(x.rollladen).map(geraet).filter((g) => g.id), garage: x.garage && id(x.garage.id) ? geraet(x.garage) : null };
   const raeume = liste(h.raeume).map((r) => ({ id: id(r.id), name: str(r.name) || "Raum", etage: str(r.etage) || "Erdgeschoss", icon: icon(r.icon) || "haus" })).filter((r) => r.id);
@@ -1781,18 +1963,18 @@ function ladenBlatt() {
   const f = el("textarea"); f.placeholder = "Gesicherten Text hier einfügen"; f.setAttribute("aria-label", "Sicherung"); f.spellcheck = false;
   auf("Einrichtung laden", "Ersetzt Räume, Szenen, Apps und Geräte. Schlüssel und Code bleiben.", f, fertigReihe(() => {
     let n; try { n = pruefeEinrichtung(f.value.trim()); } catch (e) { return melde2("Das ist keine gültige Sicherung."); }
-    frage("Diese Einrichtung laden?", n.rollladen.length + " Rollläden, " + n.heim.raeume.length + " Räume, " + n.heim.szenen.length + " Szenen. Deine jetzige Einrichtung wird ersetzt.", [["Laden", "gefahr", () => { const v = c.heim.verlauf; if (!n.garage || !c.garage || n.garage.id !== c.garage.id) delete c.tor; c.rollladen = n.rollladen; c.garage = n.garage; c.heim = { ...n.heim, verlauf: v }; naechste = 0; speichere(); melde("Einrichtung geladen"); }]]);
+    frage("Diese Einrichtung laden?", n.rollladen.length + " Rollläden, " + n.heim.raeume.length + " Räume, " + n.heim.szenen.length + " Szenen. Deine jetzige Einrichtung wird ersetzt.", [["Laden", "gefahr", () => { const v = c.heim.verlauf; if (!n.garage || !c.garage || n.garage.id !== c.garage.id) delete c.tor; c.rollladen = n.rollladen; c.garage = n.garage; c.heim = { ...n.heim, verlauf: v }; naechste = 0; speichere(); haAbgleich(); melde("Einrichtung geladen"); }]]);
   }));
 }
 
 // ---------- Sperren, Starten ----------
-function raeumeAuf() { vergiss(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) sucheZu(); wacheAus(); still(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
+function raeumeAuf() { vergiss(); haAus(); c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) sucheZu(); wacheAus(); still(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
 function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
 async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
 function start() {
   wand.hidden = true; wand.replaceChildren(); innenGesperrt(false);
   if (!c.heim) { heimAnlegen(c); speichere().catch(() => {}); }
-  vorschau = ""; sicht = { t: "start" }; tiefe = 0; history.replaceState({ sicht, tiefe }, ""); naechste = 0; male(true); scrollTo(0, 0);
+  vorschau = ""; sicht = { t: "start" }; tiefe = 0; history.replaceState({ sicht, tiefe }, ""); naechste = 0; male(true); scrollTo(0, 0); haStart();
   if (helfer().hoeren && Erkennung() && !mikroKaputt) setTimeout(() => { if (c && !document.hidden && !blatt.open && !popup.open) oeffneSuche("auto"); }, 400);
 }
 blatt.addEventListener("close", () => male());
@@ -1800,7 +1982,7 @@ setInterval(() => { if (c && !document.hidden && Date.now() >= naechste) hole().
 // Nach zwei Minuten im Hintergrund sperren.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { wegSeit = Date.now(); if (ohr) sucheZu(); wacheAus(); }
-  else if (c && wegSeit && (offenBis ? Date.now() >= offenBis : Date.now() - wegSeit > 120000)) sperre(); else naechste = 0;
+  else if (c && wegSeit && (offenBis ? Date.now() >= offenBis : Date.now() - wegSeit > 120000)) sperre(); else { naechste = 0; if (c && c.ha && (!ha.bereit || Date.now() - wegSeit > 5000)) haStart(); }
   if (!document.hidden) { geoeffnet = Date.now(); beruehrt = false; pruefeNeu(); }
 });
 
