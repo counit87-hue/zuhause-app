@@ -2,6 +2,10 @@
 
 Web-App zum Steuern von Shelly-Geräten. Einstellungen und Schlüssel bleiben verschlüsselt auf dem eigenen Gerät.
 
+Auf Wunsch läuft die Steuerung über Home Assistant, erreichbar über Tailscale (`*.ts.net`). Fehlt die Verbindung, übernimmt für Shelly-Geräte die Cloud. Das Garagentor läuft immer über Shelly.
+
+Nach jeder Änderung am Skript in `index.html` muss der `sha256`-Wert in der Content-Security-Policy neu berechnet werden.
+
 Symbole: [Phosphor Icons](https://phosphoricons.com), MIT-Lizenz, siehe LICENSE-ICONS.
 
 Stimme: Alle Tondateien im Ordner `stimme` sind vom Computer erzeugt (Supertonic 3 von Supertone, Modell unter BigScience Open RAIL-M). Sie ahmen keine bestimmte Person nach.
