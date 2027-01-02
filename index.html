@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2hujWyi2G6Xod7aKhsxd5D3ycdS1N4NQ6NcITgp8gWA='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ixaSijjYEbiuZckYallx1QpsLYEEmBgonn6hPx94bN4='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -598,7 +598,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "35";
+const VERSION = "36";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1074,20 +1074,44 @@ const istTuerApp = (a) => a.id === "tuer" || /^(haus|eingangs)t(ü|ue)r$/i.test(
 const tuerWarnt = (t) => !!t && (t.art === "offen" || t.art === "klemmt");
 function zeigTuer(t) {
   const b = $("tuerInfo"), d = $("hausTuer"); b.hidden = !t; d.disabled = !t; d.className = t && t.art === "offen" ? "offen" : ""; if (!t) return;
-  const i = el("span"); i.append(sym(t.icon)); b.className = t.art; b.replaceChildren(i, t.text); b.setAttribute("aria-label", "Haustür, " + t.text); b.onclick = d.onclick = tuerBlatt;
+  const i = el("span"); i.append(sym(t.icon)); b.className = t.art; b.replaceChildren(i, t.text); b.setAttribute("aria-label", "Haustür, " + t.text); b.onclick = () => tuerBlatt(); d.onclick = () => tuerBlatt(true);
 }
-function tuerBlatt() {
+// Steuern geht nur mit einem echten Schloss, nicht mit einem Sensor.
+const tuerSchloss = () => { const id = (c.ha && c.ha.tuer && c.ha.tuer.schloss) || "", x = ha && id.startsWith("lock.") && ha.stand[id]; return x && x.s !== "unavailable" ? { id, s: x.s, falle: !!(x.a.supported_features & 1) } : null; };
+const TUER_TUN = { lock: ["Abschließen", "haupt", "Haustür abschließen?", "abgeschlossen", ["locked"]], unlock: ["Aufschließen", "gefahr", "Haustür aufschließen?", "aufgeschlossen", ["unlocked", "open"]], open: ["Tür öffnen", "gefahr", "Haustür öffnen?", "geöffnet", ["open", "opening", "unlocked"]] };
+let tuerLaeuft = false;
+// Fragt immer nach. Das Schild und die Kachel meinen das Schloss, die Tür im Bild meint das Öffnen (tuer).
+function tuerBlatt(tuer) {
   const t = tuerStand(), a = c.heim.apps.find((x) => istTuerApp(x) && x.ziel); if (!t) return tuerWahlBlatt();
   const d = new Date(t.seit * 1000), seit = t.seit ? ", seit " + (d.toDateString() === new Date().toDateString() ? "" : d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", ") + uhrzeit(d) + " Uhr" : "";
-  auf("Haustür", t.text + seit, symKnopf("zahnrad", "Schloss und Türkontakt auswählen", "rund einst", tuerWahlBlatt), gruppe("", c.ha.tuer.kontakt && infoZeile("Tür", t.tuer, "tuer"), c.ha.tuer.schloss && infoZeile("Schloss", t.schloss, t.icon === "schlossauf" ? "schlossauf" : "schloss")),
-    reihe(...(a ? [knopf("App öffnen", "haupt", () => { zu(); oeffneApp(geraet(a.id), a.ziel); })] : []), knopf("Schließen", "leer", zu)));
+  const l = tuerSchloss(), offen = t.art === "offen", ruht = l && !tuerLaeuft && !["locking", "unlocking", "opening"].includes(l.s), auf1 = l && l.falle && !offen ? ["open"] : [];
+  // Bei offener Tür nicht abschließen, sonst fährt der Riegel ins Leere.
+  const zuerst = !ruht ? [] : l.s === "locked" ? ["unlock"] : offen ? [] : l.s === "jammed" || l.s === "unknown" ? ["lock", "unlock"] : ["lock"], tun = ruht ? tuer === true ? [...auf1, ...zuerst] : [...zuerst, ...auf1] : [];
+  auf(tun.length ? TUER_TUN[tun[0]][2] : "Haustür", "Jetzt: " + t.text + seit + "." + (ruht && offen && l.s !== "locked" ? " Mach sie zum Abschließen zuerst zu." : ""), symKnopf("zahnrad", "Schloss und Türkontakt auswählen", "rund einst", tuerWahlBlatt), gruppe("", c.ha.tuer.kontakt && infoZeile("Tür", t.tuer, "tuer"), c.ha.tuer.schloss && infoZeile("Schloss", t.schloss, t.icon === "schlossauf" ? "schlossauf" : "schloss")),
+    reihe(...tun.map((x, n) => knopf(TUER_TUN[x][0], n ? "" : TUER_TUN[x][1], () => {
+      // Hat sich inzwischen etwas geändert, neu fragen statt einen überholten Befehl zu senden.
+      const jetzt = tuerSchloss(), neu = tuerStand(); if (!jetzt || jetzt.s !== l.s || neu.tuer !== t.tuer) { tuerBlatt(tuer); return melde2("Der Zustand hat sich geändert. Bitte noch einmal wählen."); }
+      zu(); schalteTuer(x, l.id);
+    })), ...(a ? [knopf("App öffnen", tun.length ? "" : "haupt", () => { zu(); oeffneApp(geraet(a.id), a.ziel); })] : []), knopf(tun.length ? "Abbrechen" : "Schließen", "leer", zu)));
+}
+// Sendet genau einmal und wartet, bis das Schloss den neuen Zustand selbst meldet.
+async function schalteTuer(dienst, id) {
+  if (tuerLaeuft || !ha) return tuerLaeuft ? undefined : melde(HA_WEG, true);
+  tuerLaeuft = true; const cfg = c, [name, , , fertig, ziele] = TUER_TUN[dienst], ende = (text, fehler, kurz) => { if (c !== cfg) return; melde(text, fehler); merkVerlauf("Haustür", kurz, dienst === "lock" ? "schloss" : "schlossauf", "sicher"); };
+  melde("Haustür: " + name + " …");
+  try {
+    await ha.ruf({ type: "call_service", domain: "lock", service: dienst, service_data: {}, target: { entity_id: id } }, 25000);
+    const da = () => !!ha && !!ha.stand[id] && ziele.includes(ha.stand[id].s);
+    for (let i = 0; i < 60 && !da() && ha && c === cfg; i++) await warte(250);
+    if (da()) ende("Die Haustür ist " + (dienst === "open" ? "entriegelt und lässt sich öffnen." : fertig + "."), false, fertig); else ende("Das Schloss hat „" + name + "“ nicht bestätigt. Bitte nachsehen.", true, name + ", nicht bestätigt");
+  } catch (e) { ende(/meldet/.test(e.message) ? "Haustür: " + e.message : "Unklar, ob „" + name + "“ geklappt hat. Bitte nachsehen.", true, name + ", nicht bestätigt"); } finally { tuerLaeuft = false; }
 }
 async function tuerWahlBlatt() {
   const cfg = c; if (!(await haBereit())) return c === cfg && melde(HA_WEG, true);
   if (c !== cfg || !ha) return;
   const alt = cfg.ha.tuer || {}, wahl = (was) => { const l = tuerListe(was), a = alt[was]; return auswahl([["", "Keins"], ...(a && !l.includes(a) ? [[a, a]] : []), ...l.map((id) => [id, haName(id)])], a || ""); }, schloss = wahl("schloss"), kontakt = wahl("kontakt");
   if (schloss.options.length + kontakt.options.length < 3) return melde("In Home Assistant gibt es kein Schloss und keinen Türkontakt.");
-  auf("Haustür", "Welches Schloss und welcher Türkontakt in Home Assistant gehören zur Haustür? Die App zeigt nur den Zustand und schließt nichts auf oder zu.", gruppe("", zeile("Schloss", schloss), zeile("Türkontakt", kontakt)), fertigReihe(() => {
+  auf("Haustür", "Welches Schloss und welcher Türkontakt in Home Assistant gehören zur Haustür? Auf- und abschließen kann die App nur nach Rückfrage.", gruppe("", zeile("Schloss", schloss), zeile("Türkontakt", kontakt)), fertigReihe(() => {
     cfg.ha.tuer = { schloss: schloss.value, kontakt: kontakt.value }; zu(); speichere(); melde("Haustür gespeichert");
   }));
 }
@@ -1421,6 +1445,7 @@ function tippSymbol(g) {
 function tippInfo(g) {
   if (g.art === "rollo") return rolloBlatt(g.k);
   if (g.art === "tor") return torBlatt();
+  if (g.art === "app" && istTuerApp(g.roh) && tuerSchloss()) return tuerBlatt();
   if (g.art === "app") return g.roh.an ? lichtBlatt(g) : oeffneApp(g, g.roh.ziel);
   geraetBlatt(g);
 }
