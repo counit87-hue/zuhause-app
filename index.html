@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ogc03seN+mYSUmW7UI64fYHvnVF0XKvTNf4fUIMJ4KA='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jf23aQ4D5NEJ1ur/DwP5rDsnkpJwgzlnq/7Z47hG+5I='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -1166,7 +1166,7 @@ const pushText = () => { const p = c.ha.push; return !p ? "Aus" : !pushGeht() ||
 async function haWeb(cfg, methode, pfad, daten) {
   let r;
   try { r = await fetch("https://" + cfg.ha.host + pfad, { method: methode, headers: { Authorization: "Bearer " + cfg.ha.token, "Content-Type": "application/json" }, ...(daten ? { body: JSON.stringify(daten) } : {}), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: AbortSignal.timeout(10000) }); }
-  catch (e) { throw new Error(ha ? "Home Assistant lässt diese App noch nicht zu. Trage dort unter Einstellungen, System, Netzwerk bei den erlaubten CORS-Adressen ein: " + location.origin : HA_WEG); }
+  catch (e) { throw new Error(ha ? "Home Assistant lässt diese App noch nicht zu. Trage dort unter Einstellungen, System, Netzwerk, HTTP-Server bei „Erlaubte CORS-Origins“ ein: " + location.origin : HA_WEG); }
   if (!r.ok) { const t = await r.json().catch(() => ({})); throw Object.assign(new Error("Home Assistant meldet: " + (t.message || "Fehler " + r.status)), { status: r.status }); }
 }
 // Abmelden beim Push-Dienst reicht, damit nichts mehr ankommt. Das geht auch ohne Home Assistant.
