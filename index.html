@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tPMzxU/pig9G4PIQ9vr4wXnef63/KwMYGvpjByzBt+U='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B/5gCj3Gdj0qkyCNl7i7cqMaoT+RDDtt6A7HbYNW/cQ='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -200,7 +200,7 @@ dialog:focus{outline:none}#blatt::backdrop{background:#0009;opacity:var(--dunkel
 .gross .fenster i{transition:none;background:repeating-linear-gradient(var(--rollo1) 0 14px,var(--rollo2) 14px 16px);box-shadow:inset 0 -8px var(--rollo3)}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
 output{display:block;text-align:center;font:var(--titel-dicke) var(--zahl)/1.1 var(--titel);font-variant-numeric:tabular-nums}#blatt>.hinweis{text-align:center;margin:2px 0 18px}
 .akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px 12px;border-radius:calc(var(--r)*.83);background:rgba(var(--w),.13);font-weight:600}.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.schieber.rot{--sf:var(--rot)}.schieber.gruen{--sf:#43cf7c}.schieber.gruen b{color:#0c2016}.schieber{--z:0px;position:relative;height:64px;border-radius:32px;background:rgba(var(--w),.13);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.schieber:has(:focus-visible){outline:3px solid var(--akzent);outline-offset:2px}
+.schieber.hell{--sf:var(--hell)}.schieber.rot{--sf:var(--rot)}.schieber.gruen{--sf:#43cf7c}.schieber.gruen b{color:#0c2016}.schieber{--z:0px;position:relative;height:64px;border-radius:32px;background:rgba(var(--w),.13);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.schieber:has(:focus-visible){outline:3px solid var(--akzent);outline-offset:2px}
 .schieber i{position:absolute;inset:0 auto 0 0;width:calc(64px + var(--z));border-radius:32px;background:var(--sf);opacity:.38}.schieber span{position:absolute;inset:0 20px 0 72px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2}
 .schieber b{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sf);color:var(--tinte);transform:translateX(var(--z))}.schieber b svg{width:24px;height:24px}.schieber:not(.zieht) :is(i,b){transition:transform .28s,width .28s}.schieber.da b{box-shadow:0 0 0 4px rgba(var(--w),.35)}
 .akt .schieber button{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
@@ -602,7 +602,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "39";
+const VERSION = "40";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1481,7 +1481,7 @@ function rolloBlatt(id, ids, titel) {
 function torBlatt(vomHelfer) {
   const t = torAnsicht(c), ist = (o) => knopf("Nur Anzeige umstellen auf „" + (o ? "offen" : "zu") + "“", "", () => { zu(); torAnzeige(o); });
   auf("Garagentor auslösen?", (t.unklar ? "Ob das Tor offen oder zu ist, ist gerade unklar. Bitte nachsehen." : "Das Tor ist vermutlich " + (t.offen ? "offen und müsste jetzt zufahren." : "zu und müsste jetzt auffahren.")) + " Ist die Einfahrt frei? " + t.zaehler, einstKnopf("garage"),
-    reihe(knopf("Auslösen", "gefahr", () => { zu(); loeseTorAus(vomHelfer === true); }), ...(t.unklar ? [ist(false), ist(true)] : [ist(!t.offen)]), knopf("Abbrechen", "leer", zu)));
+    reihe(schieber("Zum Auslösen schieben", "Auslösen", t.unklar ? "hell" : t.offen ? "rot" : "gruen", "garage", () => { zu(); loeseTorAus(vomHelfer === true); }), ...(t.unklar ? [ist(false), ist(true)] : [ist(!t.offen)]), knopf("Abbrechen", "leer", zu)));
 }
 function lichtBlatt(g) {
   const los = (z, t) => () => { zu(); oeffneApp(g, z, t); };
