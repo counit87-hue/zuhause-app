@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ixaSijjYEbiuZckYallx1QpsLYEEmBgonn6hPx94bN4='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Edy1oIC+MBlxTCcNmjAL6M/N/PBwckKex4NDOwcQK8U='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -598,7 +598,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "36";
+const VERSION = "37";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1087,12 +1087,14 @@ function tuerBlatt(tuer) {
   const l = tuerSchloss(), offen = t.art === "offen", ruht = l && !tuerLaeuft && !["locking", "unlocking", "opening"].includes(l.s), auf1 = l && l.falle && !offen ? ["open"] : [];
   // Bei offener Tür nicht abschließen, sonst fährt der Riegel ins Leere.
   const zuerst = !ruht ? [] : l.s === "locked" ? ["unlock"] : offen ? [] : l.s === "jammed" || l.s === "unknown" ? ["lock", "unlock"] : ["lock"], tun = ruht ? tuer === true ? [...auf1, ...zuerst] : [...zuerst, ...auf1] : [];
-  auf(tun.length ? TUER_TUN[tun[0]][2] : "Haustür", "Jetzt: " + t.text + seit + "." + (ruht && offen && l.s !== "locked" ? " Mach sie zum Abschließen zuerst zu." : ""), symKnopf("zahnrad", "Schloss und Türkontakt auswählen", "rund einst", tuerWahlBlatt), gruppe("", c.ha.tuer.kontakt && infoZeile("Tür", t.tuer, "tuer"), c.ha.tuer.schloss && infoZeile("Schloss", t.schloss, t.icon === "schlossauf" ? "schlossauf" : "schloss")),
+  // Ohne Knöpfe immer sagen, woran es liegt.
+  const wahl = c.ha.tuer.schloss || "", echte = haListe("lock").length, grund = !ha || l && !tuerLaeuft ? "" : l ? " Ein Befehl läuft noch." : !wahl ? " Zum Auf- und Abschließen fehlt noch das Schloss." : wahl.startsWith("binary_sensor.") ? " Ausgewählt ist ein Sensor. Er zeigt den Zustand nur an." : " Das Schloss ist gerade nicht erreichbar.", fehlt = !!ha && !l && !wahl.startsWith("lock.");
+  auf(tun.length ? TUER_TUN[tun[0]][2] : "Haustür", "Jetzt: " + t.text + seit + "." + grund + (fehlt && !echte ? " Ein steuerbares Schloss gibt es in Home Assistant noch nicht." : "") + (ruht && offen && l.s !== "locked" ? " Mach sie zum Abschließen zuerst zu." : ""), symKnopf("zahnrad", "Schloss und Türkontakt auswählen", "rund einst", tuerWahlBlatt), gruppe("", c.ha.tuer.kontakt && infoZeile("Tür", t.tuer, "tuer"), c.ha.tuer.schloss && infoZeile("Schloss", t.schloss, t.icon === "schlossauf" ? "schlossauf" : "schloss")),
     reihe(...tun.map((x, n) => knopf(TUER_TUN[x][0], n ? "" : TUER_TUN[x][1], () => {
       // Hat sich inzwischen etwas geändert, neu fragen statt einen überholten Befehl zu senden.
       const jetzt = tuerSchloss(), neu = tuerStand(); if (!jetzt || jetzt.s !== l.s || neu.tuer !== t.tuer) { tuerBlatt(tuer); return melde2("Der Zustand hat sich geändert. Bitte noch einmal wählen."); }
       zu(); schalteTuer(x, l.id);
-    })), ...(a ? [knopf("App öffnen", tun.length ? "" : "haupt", () => { zu(); oeffneApp(geraet(a.id), a.ziel); })] : []), knopf(tun.length ? "Abbrechen" : "Schließen", "leer", zu)));
+    })), ...(fehlt && echte ? [knopf("Schloss auswählen", "haupt", tuerWahlBlatt)] : []), ...(a ? [knopf("App öffnen", tun.length || (fehlt && echte) ? "" : "haupt", () => { zu(); oeffneApp(geraet(a.id), a.ziel); })] : []), knopf(tun.length ? "Abbrechen" : "Schließen", "leer", zu)));
 }
 // Sendet genau einmal und wartet, bis das Schloss den neuen Zustand selbst meldet.
 async function schalteTuer(dienst, id) {
@@ -1109,7 +1111,7 @@ async function schalteTuer(dienst, id) {
 async function tuerWahlBlatt() {
   const cfg = c; if (!(await haBereit())) return c === cfg && melde(HA_WEG, true);
   if (c !== cfg || !ha) return;
-  const alt = cfg.ha.tuer || {}, wahl = (was) => { const l = tuerListe(was), a = alt[was]; return auswahl([["", "Keins"], ...(a && !l.includes(a) ? [[a, a]] : []), ...l.map((id) => [id, haName(id)])], a || ""); }, schloss = wahl("schloss"), kontakt = wahl("kontakt");
+  const alt = cfg.ha.tuer || {}, wahl = (was) => { const l = tuerListe(was), a = alt[was]; return auswahl([["", "Keins"], ...(a && !l.includes(a) ? [[a, a]] : []), ...l.map((id) => [id, haName(id) + (was === "schloss" ? id.startsWith("lock.") ? " (steuerbar)" : " (nur Anzeige)" : "")])], a || ""); }, schloss = wahl("schloss"), kontakt = wahl("kontakt");
   if (schloss.options.length + kontakt.options.length < 3) return melde("In Home Assistant gibt es kein Schloss und keinen Türkontakt.");
   auf("Haustür", "Welches Schloss und welcher Türkontakt in Home Assistant gehören zur Haustür? Auf- und abschließen kann die App nur nach Rückfrage.", gruppe("", zeile("Schloss", schloss), zeile("Türkontakt", kontakt)), fertigReihe(() => {
     cfg.ha.tuer = { schloss: schloss.value, kontakt: kontakt.value }; zu(); speichere(); melde("Haustür gespeichert");
