@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUuD6LFfgzAHkM+fH3fh8mr59lzRxdnfJXOqIzdTeq8='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self' https://*.shelly.cloud wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ogc03seN+mYSUmW7UI64fYHvnVF0XKvTNf4fUIMJ4KA='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -598,7 +598,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "33";
+const VERSION = "34";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -687,7 +687,7 @@ async function oeffneMitCode(code) {
   const falsch = t.falsch + 1;
   schreib({ ...t, falsch, sperre: falsch >= 5 ? Date.now() + 30000 * (falsch - 4) : 0 });
   try { await oeffneMit(new Uint8Array(await entschluessle(await ausCode(code, unb64(t.code.salz)), t.code))); return ""; } catch (e) {
-    if (falsch >= 10) { localStorage.removeItem(TRESOR); await vergiss(); return "weg"; }
+    if (falsch >= 10) { localStorage.removeItem(TRESOR); await vergiss(); await pushAbmelden(); return "weg"; }
     return "Der Code stimmt nicht. Noch " + (10 - falsch) + " Versuche.";
   }
 }
@@ -954,7 +954,7 @@ function heimAnlegen(cfg) {
 // ---------- Home Assistant ----------
 // Eine ständige Verbindung ins eigene Tailscale-Netz. Andere Adressen sperrt auch connect-src ganz oben.
 // Fehlt sie, übernimmt für Shelly-Geräte die Cloud. Das Garagentor läuft immer über Shelly, weil nur dort der Kontakt sicher nach einer Sekunde wieder öffnet.
-const HA_WEG = "Home Assistant ist nicht erreichbar. Ist Tailscale eingeschaltet?", HA_ARTEN = ["cover", "light", "switch", "scene", "script", "automation", "lock", "binary_sensor"];
+const HA_WEG = "Home Assistant ist nicht erreichbar. Ist Tailscale eingeschaltet?", HA_ARTEN = ["cover", "light", "switch", "scene", "script", "automation", "lock", "binary_sensor", "notify"];
 const pruefeHa = (t) => { const h = t.trim().toLowerCase().replace(/^https:\/\//, "").replace(/\/.*$/, ""); return /^([a-z0-9-]+\.)+ts\.net$/.test(h) ? h : null; };
 let ha = null, haStart = null, haAbgelehnt = false, haNaechst = 0, haPause = 0, haNeu = false, haLauf = 0;
 
@@ -1004,7 +1004,7 @@ function haTakt() {
   if (!c || !c.heim || !c.ha || ha || haStart || haAbgelehnt || document.hidden || Date.now() < haNaechst) return;
   const meiner = ++haLauf, { host, token } = c.ha;
   haStart = haKanal(host, token, () => { haNeu = true; }, () => { if (meiner === haLauf) { ha = null; naechste = 0; male(); } }).then((k) => {
-    if (meiner !== haLauf) return k.zu(); ha = k; haPause = 0; naechste = 0; tuerFinden();
+    if (meiner !== haLauf) return k.zu(); ha = k; haPause = 0; naechste = 0; tuerFinden(); pushAbgleich();
   }, (f) => { if (meiner !== haLauf) return; haAbgelehnt = f.abgelehnt; haPause = Math.min(60000, (haPause || 2500) * 2); haNaechst = Date.now() + haPause; }).finally(() => { if (meiner === haLauf) { haStart = null; male(); } });
   male();
 }
@@ -1099,10 +1099,11 @@ function haBlatt() {
     melde2("Wird geprüft …");
     try { (await haKanal(h, t, () => {}, () => {})).zu(); } catch (e) { return blatt.open && melde2(e.message); }
     if (c !== cfg || !blatt.open) return;
-    haTrennen(); haAbgelehnt = false; cfg.ha = { host: h, token: t, paare: (alt && alt.paare) || {}, ...(alt && alt.tuer ? { tuer: alt.tuer } : {}) }; speichere(); paarBlatt();
+    haTrennen(); haAbgelehnt = false; cfg.ha = { host: h, token: t, paare: (alt && alt.paare) || {}, ...(alt && alt.tuer ? { tuer: alt.tuer } : {}), ...(alt && alt.push && alt.host === h ? { push: alt.push } : {}) }; speichere(); paarBlatt();
   }, ...(alt ? [knopf("Verbindung trennen", "", () => frage("Home Assistant trennen?", "Shelly-Geräte laufen dann wieder über die Cloud. Geräte, die nur über Home Assistant laufen, verschwinden aus der App. Lösche danach auch den Token in Home Assistant.", [["Trennen", "gefahr", haWeg]]))] : [])));
 }
-function haWeg() {
+async function haWeg() {
+  const cfg = c; if (cfg.ha.push) { await pushAus(cfg); if (c !== cfg) return; }
   haTrennen(); haAbgelehnt = false; delete c.ha;
   for (const g of c.rollladen.filter((x) => nurHa(x.id))) entferne(g.id);
   for (const g of c.heim.shelly.filter((x) => nurHa(x.id))) entferne(geraetKey(g));
@@ -1153,6 +1154,136 @@ function haAutomation() {
   const auto = haListe("automation").map((id) => schaltZeile(haName(id), ha.stand[id].s === "on", (an) => tu(id, an ? "turn_on" : "turn_off", an ? "eingeschaltet" : "ausgeschaltet")));
   const start = haListe("scene", "script").map((id) => infoZeile(haName(id), "", "zauber", () => frage(haName(id) + " starten?", "Was dabei passiert, legt Home Assistant fest.", [["Starten", "haupt", () => tu(id, "turn_on", "gestartet")]])));
   return [gruppe("Automationen in Home Assistant", ...(auto.length ? auto : [el("p", "text", "Noch keine. Du legst sie in Home Assistant an, sie laufen auch ohne dein iPhone.")]), infoZeile("Home Assistant öffnen", "", "app", () => springe("https://" + c.ha.host + "/config/automation/dashboard"))), ...(start.length ? [gruppe("Szenen und Skripte", ...start)] : [])];
+}
+
+// ---------- Mitteilungen ----------
+// Home Assistant schickt sie verschlüsselt über Apples Push-Dienst, dienst.js zeigt sie an. Wann etwas kommt, entscheiden zwei Automationen in Home Assistant.
+// c.ha.push: id (Kennung für die Automationen), name, sub (Anmeldung), wer (Gerät in Home Assistant), tuer und rollo (Auswahl), stand (zuletzt angelegte Automationen)
+const PUSH_NEU = "Lade in Home Assistant die Integration „HTML5 Push Notifications“ einmal neu: Einstellungen, Geräte & Dienste, HTML5, drei Punkte, Neu laden.";
+const pushGeht = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const pushOk = (p) => Notification.permission === "granted" && !!p.wer && (!ha || (!!ha.stand[p.wer] && ha.stand[p.wer].s !== "unavailable"));
+const pushText = () => { const p = c.ha.push; return !p ? "Aus" : !pushGeht() || !pushOk(p) ? "Prüfen" : "An"; };
+async function haWeb(cfg, methode, pfad, daten) {
+  let r;
+  try { r = await fetch("https://" + cfg.ha.host + pfad, { method: methode, headers: { Authorization: "Bearer " + cfg.ha.token, "Content-Type": "application/json" }, ...(daten ? { body: JSON.stringify(daten) } : {}), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: AbortSignal.timeout(10000) }); }
+  catch (e) { throw new Error(ha ? "Home Assistant lässt diese App noch nicht zu. Trage dort unter Einstellungen, System, Netzwerk bei den erlaubten CORS-Adressen ein: " + location.origin : HA_WEG); }
+  if (!r.ok) { const t = await r.json().catch(() => ({})); throw Object.assign(new Error("Home Assistant meldet: " + (t.message || "Fehler " + r.status)), { status: r.status }); }
+}
+// Abmelden beim Push-Dienst reicht, damit nichts mehr ankommt. Das geht auch ohne Home Assistant.
+async function pushAbmelden() {
+  try { const r = await navigator.serviceWorker.getRegistration(), a = r && await r.pushManager.getSubscription(); if (a) await a.unsubscribe(); } catch (e) { /* war nicht angemeldet */ }
+}
+// Räumt auch in Home Assistant auf, soweit es erreichbar ist.
+async function pushAus(cfg) {
+  const p = cfg.ha && cfg.ha.push; await pushAbmelden(); if (!p) return true;
+  const e = await Promise.allSettled([haWeb(cfg, "DELETE", "/api/notify.html5", { subscription: p.sub }), ...["tuer", "rollo"].filter((a) => p.stand[a]).map((a) => haWeb(cfg, "DELETE", "/api/config/automation/config/" + regelId(p, a)).catch((f) => { if (f.status !== 400) throw f; }))]);
+  delete cfg.ha.push; return e.every((x) => x.status === "fulfilled");
+}
+// Neue Geräte kennt die Integration erst, wenn sie neu geladen ist. Das darf nur ein Administrator.
+async function pushLaden() {
+  const l = await ha.ruf({ type: "config_entries/get", domain: "html5" });
+  for (const x of l) await ha.ruf({ type: "call_service", domain: "homeassistant", service: "reload_config_entry", service_data: { entry_id: x.entry_id } }, 15000);
+}
+const pushWer = async (name) => ((await ha.ruf({ type: "config/entity_registry/list" })).find((e) => e.platform === "html5" && e.entity_id.startsWith("notify.") && String(e.unique_id || "").endsWith("_" + name + "_device")) || {}).entity_id || "";
+async function pushSuchen(cfg) {
+  const p = cfg.ha.push; let wer = "";
+  for (let i = 0; i < 6 && ha && !wer; i++) { if (i) await warte(500); wer = await pushWer(p.name).catch(() => ""); if (wer && (!ha.stand[wer] || ha.stand[wer].s === "unavailable")) wer = ""; }
+  if (wer) { p.wer = wer; await speichere(cfg); } return !!wer;
+}
+async function pushAn(cfg, name) {
+  // Das iPhone fragt nur direkt nach dem Antippen, deshalb zuerst.
+  if (await Notification.requestPermission() !== "granted") throw new Error("Mitteilungen sind nicht erlaubt. Ändern kannst du das in den iPhone-Einstellungen unter Mitteilungen, Zuhause.");
+  if (!(await haBereit())) throw new Error(HA_WEG);
+  let key; try { key = await ha.ruf({ type: "notify/html5/appkey" }); } catch (e) { throw new Error(ha ? "In Home Assistant fehlt die Integration „HTML5 Push Notifications“. Füge sie unter Einstellungen, Geräte & Dienste hinzu." : HA_WEG); }
+  const da = await pushWer(name).catch(() => ""); if (da && ha.stand[da] && ha.stand[da].s !== "unavailable") throw new Error("Diesen Namen gibt es in Home Assistant schon. Bitte nimm einen anderen.");
+  await navigator.serviceWorker.register("dienst.js"); const r = await navigator.serviceWorker.ready;
+  await pushAbmelden(); // Immer frisch anmelden, sonst behielte Home Assistant einen alten Namen.
+  const roh = unb64(key.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(key.length / 4) * 4, "="));
+  const sub = (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: roh })).toJSON();
+  // Home Assistant kennt nur „chrome“ und „firefox“. Für die Zustellung ist das egal.
+  try { await haWeb(cfg, "POST", "/api/notify.html5", { subscription: sub, browser: "chrome", name }); } catch (e) { await pushAbmelden(); throw e; }
+  cfg.ha.push = { id: kennung().toLowerCase(), name, sub, wer: "", tuer: { auf: true, lange: 10, abend: "22:00" }, rollo: { fahrt: true, abend: "" }, stand: {} };
+  await speichere(cfg); await pushLaden().catch(() => {}); return pushSuchen(cfg);
+}
+
+const regelId = (p, art) => "zuhause_app_" + art + "_" + p.id;
+const regelName = (t) => t.replace(/[{}%#]/g, "").trim();
+// Ergebnis null: nichts ausgewählt oder kein passendes Gerät.
+function regel(cfg, art) {
+  const p = cfg.ha.push, aus = [], warten = []; let namen = {}, text = "";
+  if (art === "tuer") {
+    const { kontakt = "", schloss = "" } = cfg.ha.tuer || {}, w = p.tuer;
+    if (kontakt && w.auf) aus.push({ trigger: "state", entity_id: kontakt, from: "off", to: "on", id: "auf" });
+    if (kontakt && w.lange) aus.push({ trigger: "state", entity_id: kontakt, to: "on", for: { minutes: w.lange }, id: "lange" });
+    if ((kontakt || schloss) && w.abend) aus.push({ trigger: "time", at: w.abend + ":00", id: "abend" });
+    // Auch melden, wenn der Zustand unbekannt ist. Schweigen könnte falsch beruhigen.
+    const pruefe = (id, gut, sonst, was) => id ? "{% elif states('" + id + "') in ['unavailable', 'unknown'] %}" + was + " ist nicht erreichbar.{% elif not is_state('" + id + "', '" + gut + "') %}" + sonst : "";
+    text = "{% if art == 'auf' %}Die Haustür wurde geöffnet.{% elif art == 'lange' %}Die Haustür steht seit " + w.lange + " Minuten offen." + pruefe(kontakt, "off", "Die Haustür ist noch offen.", "Der Türkontakt") + pruefe(schloss, schloss.startsWith("binary_sensor.") ? "off" : "locked", "Die Haustür ist noch nicht verriegelt.", "Das Türschloss") + "{% endif %}";
+  } else {
+    const w = p.rollo; namen = Object.fromEntries(cfg.rollladen.map((g) => [haId(g.id), regelName(kurzName(g.name))]).filter(([id]) => id)); const ids = Object.keys(namen);
+    if (ids.length && w.fahrt) {
+      aus.push({ trigger: "state", entity_id: ids, from: ["opening", "closing", "open", "closed"], to: ["open", "closed"], id: "fahrt" });
+      // Mehrere Rollläden ergeben nur eine Mitteilung: Jeder weitere startet das Warten neu (mode: restart).
+      warten.push({ if: [{ condition: "template", value_template: "{{ art == 'fahrt' }}" }], then: [{ delay: { seconds: 10 } }, { wait_template: "{{ namen.keys() | select('is_state', ['opening', 'closing']) | list | count == 0 }}", timeout: { minutes: 2 }, continue_on_timeout: true }] });
+    }
+    if (ids.length && w.abend) aus.push({ trigger: "time", at: w.abend + ":00", id: "abend" });
+    text = "{% set x = namespace(offen=[], weg=[]) %}{% for id, name in namen.items() %}{% if states(id) in ['unavailable', 'unknown'] %}{% set x.weg = x.weg + [name] %}{% elif not is_state(id, 'closed') %}{% set x.offen = x.offen + [name] %}{% endif %}{% endfor %}"
+      + "{% if x.offen and art == 'fahrt' and x.offen | count == namen | count and namen | count > 1 %}Alle Rollläden sind offen.{% elif x.offen %}{{ 'Noch offen: ' if art == 'abend' else 'Offen: ' }}{{ x.offen | join(', ') }}.{% elif art == 'fahrt' and not x.weg %}{{ 'Alle Rollläden sind zu.' if namen | count > 1 else 'Der Rollladen ist zu.' }}{% endif %}{% if x.weg %} Nicht erreichbar: {{ x.weg | join(', ') }}.{% endif %}";
+  }
+  if (!aus.length) return null;
+  return { alias: "Zuhause-App: " + (art === "tuer" ? "Haustür" : "Rollläden") + " (" + regelName(p.name) + ")", description: "Von der App „Zuhause“ angelegt. Änderungen hier überschreibt die App beim nächsten Speichern.", mode: art === "tuer" ? "queued" : "restart",
+    variables: { art: "{{ trigger.id | default('') }}", ...(art === "rollo" ? { namen } : {}) }, triggers: aus, conditions: [],
+    actions: [...warten, { variables: { meldung: text } }, { condition: "template", value_template: "{{ meldung | trim | length > 0 }}" }, { action: "notify.send_message", target: { entity_id: p.wer }, data: { title: art === "tuer" ? "Haustür" : "Rollläden", message: "{{ meldung | trim }}" } }] };
+}
+// Legt die Automation an, ändert oder löscht sie. Ohne Administratorrechte kommt sie zum Kopieren.
+async function regelSpeichern(cfg, art) {
+  const p = cfg.ha.push, r = regel(cfg, art), pfad = "/api/config/automation/config/" + regelId(p, art);
+  if (r) await haWeb(cfg, "POST", pfad, r); else if (p.stand[art]) await haWeb(cfg, "DELETE", pfad).catch((e) => { if (e.status !== 400) throw e; });
+  p.stand[art] = r ? JSON.stringify(r) : ""; await speichere(cfg);
+}
+// Nach jedem Verbinden: Hat sich an den Geräten etwas geändert, die Automationen nachziehen.
+async function pushAbgleich() {
+  const cfg = c, p = cfg && cfg.ha && cfg.ha.push; if (!ha || !p || !p.wer) return;
+  for (const art of ["tuer", "rollo"]) if (p.stand[art] && p.stand[art] !== "hand" && p.stand[art] !== JSON.stringify(regel(cfg, art))) try { await regelSpeichern(cfg, art); } catch (e) { return; }
+}
+function regelKopieren(r) {
+  const f = el("textarea"); f.value = JSON.stringify(r, null, 2); f.readOnly = true; f.setAttribute("aria-label", "Automation");
+  auf("Automation selbst anlegen", "Der Benutzer dieser App darf in Home Assistant keine Automationen anlegen. Kopiere den Text. Öffne dort Einstellungen, Automationen, lege eine neue an, wähle über die drei Punkte „In YAML bearbeiten“ und ersetze alles.", f, reihe(knopf("Kopieren", "haupt", async () => { try { await navigator.clipboard.writeText(f.value); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
+}
+function pushWahlBlatt(art) {
+  const cfg = c, p = cfg.ha.push, w = p[art], t = cfg.ha.tuer || {}, zeiten = [["", "Aus"], ...["20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30"].map((z) => [z, "Um " + z + " Uhr"])];
+  const erst = schalter(art === "tuer" ? w.auf : w.fahrt), lange = auswahl([[0, "Aus"], ...[2, 5, 10, 15, 30, 60].map((m) => [m, "Nach " + m + " Minuten"])], w.lange), abend = auswahl(zeiten, w.abend);
+  if (art === "tuer" ? !t.kontakt && !t.schloss : !cfg.rollladen.some((g) => haId(g.id))) return frage(art === "tuer" ? "Haustür" : "Rollläden", art === "tuer" ? "Wähle zuerst das Schloss und den Türkontakt aus Home Assistant." : "Ordne zuerst deine Rollläden in Home Assistant zu.", [["Auswählen", "haupt", art === "tuer" ? tuerWahlBlatt : paarBlatt]]);
+  const ohne = art === "rollo" ? cfg.rollladen.filter((g) => !haId(g.id)).map((g) => kurzName(g.name)) : [];
+  auf(art === "tuer" ? "Mitteilungen zur Haustür" : "Mitteilungen zu Rollläden", art === "tuer" ? t.kontakt ? "" : "Ohne Türkontakt geht nur die Prüfung am Abend." : "Fahren mehrere zusammen, kommt nur eine Mitteilung." + (ohne.length ? " Nicht dabei, weil nicht zugeordnet: " + aufzaehlen(ohne) + "." : ""),
+    gruppe("", ...(art === "tuer" ? [t.kontakt && zeile("Tür wird geöffnet", erst), t.kontakt && zeile("Tür bleibt offen", lange), zeile(t.schloss ? "Abends nicht verriegelt" : "Abends noch offen", abend)] : [zeile("Nach jeder Fahrt", erst), zeile("Abends noch offen", abend)])),
+    reihe(tuKnopf("Speichern", "haupt", async () => {
+      p[art] = art === "tuer" ? { auf: erst.checked, lange: +lange.value, abend: abend.value } : { fahrt: erst.checked, abend: abend.value }; melde2("Wird gespeichert …");
+      try { await regelSpeichern(cfg, art); } catch (e) { if (c !== cfg || !blatt.open) return; const r = regel(cfg, art); if (e.status !== 401 && e.status !== 403) return melde2(e.message); if (!r) return melde2("Lösche die Automation „Zuhause-App“ bitte selbst in Home Assistant."); p.stand[art] = "hand"; speichere(cfg).catch(() => {}); return regelKopieren(r); }
+      if (c === cfg && blatt.open) { zu(); melde("Mitteilungen gespeichert"); }
+    }), knopf("Abbrechen", "leer", zu)));
+}
+async function pushTest(cfg) {
+  const p = cfg.ha.push;
+  try {
+    if (!(await haBereit())) throw new Error(HA_WEG);
+    if (!p.wer || !ha.stand[p.wer] || ha.stand[p.wer].s === "unavailable") { await pushLaden().catch(() => {}); if (!(await pushSuchen(cfg))) throw new Error(PUSH_NEU); }
+    await ha.ruf({ type: "call_service", domain: "notify", service: "send_message", service_data: { title: "Zuhause", message: "Die Mitteilungen funktionieren." }, target: { entity_id: p.wer } }, 15000);
+    if (c === cfg && blatt.open) melde2("Gesendet. Die Mitteilung sollte gleich erscheinen.");
+  } catch (e) { if (c === cfg && blatt.open) melde2(e.message + (/meldet/.test(e.message) ? " Kommt das wieder, schalte die Mitteilungen aus und neu ein." : "")); }
+}
+function pushBlatt() {
+  const cfg = c, p = cfg.ha.push; if (!pushGeht()) return melde("Mitteilungen brauchen iOS 16.4 oder neuer.", true);
+  if (!p) {
+    const name = eingabe("", "z. B. iPhone Küche"); name.maxLength = 40;
+    return auf("Mitteilungen", "Home Assistant meldet sich auf diesem Gerät, auch wenn die App zu ist. Die Texte stehen auch auf dem Sperrbildschirm. Gib dem Gerät einen Namen, den es nur einmal gibt.", gruppe("", zeile("Gerätename", name)), reihe(tuKnopf("Einschalten", "haupt", async () => {
+      const n = regelName(name.value); if (!n) return melde2("Bitte einen Namen eingeben."); melde2("Wird eingerichtet …");
+      try { const ok = await pushAn(cfg, n); if (c !== cfg || !blatt.open) return; pushBlatt(); melde2(ok ? "Eingeschaltet. Wähle jetzt bei Haustür und Rollläden, was du wissen möchtest." : "Fast fertig. " + PUSH_NEU + " Tippe danach auf Testmitteilung."); } catch (e) { if (c === cfg && blatt.open) melde2(e.message); }
+    }), knopf("Abbrechen", "leer", zu)));
+  }
+  const kurz = (art) => p.stand[art] === "hand" ? "Von Hand" : p.stand[art] ? "An" : "Aus", bereit = (f) => () => p.wer ? f() : melde2("Zuerst muss die Testmitteilung ankommen.");
+  auf("Mitteilungen", "Eingeschaltet für „" + p.name + "“." + (Notification.permission === "granted" ? "" : " Das iPhone erlaubt sie aber nicht. Ändere das in den iPhone-Einstellungen unter Mitteilungen, Zuhause."), gruppe("", infoZeile("Haustür", kurz("tuer"), "tuer", bereit(() => pushWahlBlatt("tuer"))), infoZeile("Rollläden", kurz("rollo"), "rollo", bereit(() => pushWahlBlatt("rollo")))),
+    reihe(tuKnopf("Testmitteilung", "haupt", () => pushTest(cfg)), tuKnopf("Ausschalten", "", async () => { const ok = await pushAus(cfg); await speichere(cfg).catch(() => {}); if (c !== cfg) return; zu(); melde(ok ? "Mitteilungen sind aus." : "Mitteilungen sind aus. Lösche in Home Assistant noch die Automationen „Zuhause-App“."); }), knopf("Schließen", "leer", zu)));
 }
 
 // ---------- Geräte, Zustand ----------
@@ -1475,7 +1606,7 @@ const ANSICHT = {
       gruppe("Bedienung", c.rollladen.length && infoZeile("Start nach dem Loslassen", String((h.warten || 700) / 1000).replace(".", ",") + " s", "rollo", () => wahlBlatt("Start nach dem Loslassen", "So lange wartet der Rollladen, bevor er losfährt.", [[300, "0,3 Sekunden"], [500, "0,5 Sekunden"], [700, "0,7 Sekunden"], [1000, "1 Sekunde"], [2000, "2 Sekunden"]], h.warten || 700, (w) => { h.warten = +w; })), c.garage && infoZeile("Fahrzeit des Garagentors", (h.fahrzeit || 28) + " s", "garage", () => textBlatt("Fahrzeit des Garagentors", "In Sekunden. Löst du währenddessen noch einmal aus, zeigt die App „Unklar“.", String(h.fahrzeit || 28), (x) => { h.fahrzeit = +x; }, (x) => /^\d{1,3}$/.test(x) && +x >= 5 && +x <= 120)), schaltZeile("Aktivität aufzeichnen", h.verlauf.an, verlaufAn)),
       gruppe("Assistent", infoZeile("Name des Assistenten", helfer().name || "Keiner", "funkeln", nameBlatt), schaltZeile("Antworten vorlesen", helfer().an, (x) => setzHelfer({ an: x })), Erkennung() && schaltZeile("Auf den Namen hören", helfer().rufen && !!helfer().name, rufenUm), Erkennung() && schaltZeile("Begrüßen und nachfragen", helfer().plaudern, (x) => setzHelfer({ plaudern: x })), Erkennung() && schaltZeile("Beim Öffnen zuhören", helfer().hoeren, (x) => setzHelfer({ hoeren: x })), infoZeile("Stimme", helfer().art === "butler" ? "Butler" : "iPhone", "musik", stimmeBlatt), infoZeile("Trockener Humor", HUMOR[helfer().humor][0], "zauber", () => wahlBlatt("Trockener Humor", "Wie oft der Assistent sarkastisch antwortet. Die Rückfrage beim Garagentor bleibt immer sachlich.", Object.entries(HUMOR).map(([k, x]) => [k, x[0]]), helfer().humor, (x) => { c.heim.helfer = { ...helfer(), humor: x }; }))),
       gruppe("Sicherheit", infoZeile("Wie oft entsperren?", DAUER[c.sperren || ""], "uhr", dauerBlatt), window.PublicKeyCredential && schaltZeile("Face ID", !!t.gesicht, gesichtUm), infoZeile("Code ändern", "", "schluessel", codeBlatt), infoZeile("Jetzt sperren", "", "schloss", sperre)),
-      c.ha ? gruppe("Home Assistant", infoZeile("Verbindung", haText(), "haus", haBlatt), infoZeile("Geräte zuordnen", String(Object.keys(c.ha.paare).length), "bereiche", paarBlatt), infoZeile("Haustür", (tuerStand() || { text: "Auswählen" }).text, "tuer", tuerWahlBlatt), infoZeile("Home-Assistant-Geräte hinzufügen", "", "plus", haDazuBlatt)) : gruppe("Home Assistant", infoZeile("Home Assistant verbinden", "", "haus", haBlatt)),
+      c.ha ? gruppe("Home Assistant", infoZeile("Verbindung", haText(), "haus", haBlatt), infoZeile("Geräte zuordnen", String(Object.keys(c.ha.paare).length), "bereiche", paarBlatt), infoZeile("Haustür", (tuerStand() || { text: "Auswählen" }).text, "tuer", tuerWahlBlatt), infoZeile("Mitteilungen", pushText(), "klingel", pushBlatt), infoZeile("Home-Assistant-Geräte hinzufügen", "", "plus", haDazuBlatt)) : gruppe("Home Assistant", infoZeile("Home Assistant verbinden", "", "haus", haBlatt)),
       gruppe("Shelly", infoZeile("Server und Schlüssel", c.server.replace("https://", ""), "wind", zugangBlatt), infoZeile("Letzter Stand", s ? uhrzeit(s.zeit) : "Lädt …", "verlauf", () => { naechste = 0; melde("Wird aktualisiert"); })),
       gruppe("App", infoZeile("Nach Updates suchen", "Version " + VERSION, "neu", sucheUpdate), infoZeile("Einrichtung sichern", "", "teilen", sichernBlatt), infoZeile("Einrichtung laden", "", "buch", ladenBlatt), infoZeile("Neu einrichten", "", "muell", () => frage("Neu einrichten?", "Schlüssel, Geräte, Räume, Szenen und Code werden von diesem Gerät gelöscht.", [["Löschen und neu einrichten", "gefahr", allesWeg]]))),
       el("p", "leer-text", "Symbole: Phosphor Icons, MIT-Lizenz. Butler-Stimme: vom Computer erzeugt mit Supertonic 3.")];
@@ -1496,7 +1627,7 @@ function male(sofort) {
   ausstehend = false;
   if (sicht.t !== "design") vorschau = "";
   zeigStil();
-  const l = geraete(), h = c.heim, fehler = (s && s.fehler[0]) || "", stand = JSON.stringify([sicht, bearbeiten, h, l, fehler, c.sperren, c.server, c.tor, sicht.t === "einst" && [s && uhrzeit(s.zeit), !!(lies() || {}).gesicht], haText(), tuerStand(), sicht.t === "auto" && haListe("automation", "scene", "script").map((id) => [id, haName(id), id.startsWith("automation.") && ha.stand[id].s])]);
+  const l = geraete(), h = c.heim, fehler = (s && s.fehler[0]) || "", stand = JSON.stringify([sicht, bearbeiten, h, l, fehler, c.sperren, c.server, c.tor, sicht.t === "einst" && [s && uhrzeit(s.zeit), !!(lies() || {}).gesicht, c.ha && pushText()], haText(), tuerStand(), sicht.t === "auto" && haListe("automation", "scene", "script").map((id) => [id, haName(id), id.startsWith("automation.") && ha.stand[id].s])]);
   if (stand === letzte) return;
   letzte = stand;
   const start = sicht.t === "start", tor = c.garage && torAnsicht(c), tuer = tuerStand();
@@ -1584,7 +1715,7 @@ function verstehe(satz) {
 }
 
 // Alles, was man finden kann. Die Einstellungen kommen direkt aus ihrer Ansicht, neue Punkte sind damit automatisch dabei.
-const SYNONYME = { "Haustür": "schloss tuerkontakt verriegelt abgeschlossen offen home assistant ha", "Home Assistant verbinden": "ha token tailscale server", "Verbindung": "home assistant ha token tailscale", "Geräte zuordnen": "home assistant ha", "Design": "reaktor visier hud technik aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Auf den Namen hören": "rufen wecken aktivierungswort mikrofon dauerhaft", "Begrüßen und nachfragen": "gespraech unterhaltung dialog rueckfragen interaktion", "Beim Öffnen zuhören": "mikrofon sprechen automatisch start hoeren", "Stimme": "sprache vorlesen maennlich butler", "Trockener Humor": "witz witze sarkasmus sarkastisch lustig frech" };
+const SYNONYME = { "Haustür": "schloss tuerkontakt verriegelt abgeschlossen offen home assistant ha", "Home Assistant verbinden": "ha token tailscale server", "Verbindung": "home assistant ha token tailscale", "Geräte zuordnen": "home assistant ha", "Mitteilungen": "push benachrichtigung benachrichtigungen melden nachricht hinweis", "Design": "reaktor visier hud technik aussehen farbe farben thema hintergrund akzent dunkel hell effekte cockpit glas architekt hologramm nachtlicht pur klassisch ecken", "Wie oft entsperren?": "sperre face id passwort", "Face ID": "gesicht entsperren", "Code ändern": "pin passwort", "Jetzt sperren": "abmelden", "Nach Updates suchen": "version aktualisieren neu", "Einrichtung sichern": "backup export kopie", "Einrichtung laden": "backup import wiederherstellen", "Server und Schlüssel": "shelly cloud zugang key", "Fahrzeit des Garagentors": "tor sekunden dauer", "Neu einrichten": "loeschen zuruecksetzen reset", "Start nach dem Loslassen": "verzoegerung warten", "Auf den Namen hören": "rufen wecken aktivierungswort mikrofon dauerhaft", "Begrüßen und nachfragen": "gespraech unterhaltung dialog rueckfragen interaktion", "Beim Öffnen zuhören": "mikrofon sprechen automatisch start hoeren", "Stimme": "sprache vorlesen maennlich butler", "Trockener Humor": "witz witze sarkasmus sarkastisch lustig frech" };
 function funde() {
   const h = c.heim, l = geraete(), aus = [], dazu = (art, name, unter, icon, los, mehr = "") => aus.push({ art, name, unter, icon, los, voll: glatt([name, unter, mehr, SYNONYME[name] || ""].join(" ")), kurz: glatt(name) });
   for (const g of l) dazu("Geräte", g.name, [g.text, g.raum && raumVon(g.raum).name].filter(Boolean).join(", "), g.icon, () => tippInfo(g), KATEGORIEN[g.kat][0] + (g.art === "rollo" ? " rollo rollladen jalousie" : ""));
@@ -2060,7 +2191,7 @@ function ladenBlatt() {
 // ---------- Sperren, Starten ----------
 function raeumeAuf() { vergiss(); haTrennen(); haAbgelehnt = false; c = haupt = rohKopie = s = null; runde++; letzte = ""; sendet.clear(); for (const k in fahrten) delete fahrten[k]; bearbeiten = false; if (blatt.open) blatt.close(); if (popup.open) popup.close(); if (suche.open) sucheZu(); wacheAus(); still(); $("sicht").replaceChildren(); $("fenster").replaceChildren(); $("stand").textContent = ""; $("hausName").textContent = "Zuhause"; }
 function sperre() { raeumeAuf(); seiteSperre(); kette.then(ladeNeu); }
-async function allesWeg() { raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
+async function allesWeg() { const cfg = c; if (cfg && cfg.ha && cfg.ha.push) await pushAus(cfg); raeumeAuf(); await kette; localStorage.removeItem(TRESOR); seiteEinrichten(); }
 function start() {
   wand.hidden = true; wand.replaceChildren(); innenGesperrt(false);
   if (!c.heim) { heimAnlegen(c); speichere().catch(() => {}); }
