@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jf23aQ4D5NEJ1ur/DwP5rDsnkpJwgzlnq/7Z47hG+5I='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2hujWyi2G6Xod7aKhsxd5D3ycdS1N4NQ6NcITgp8gWA='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -598,7 +598,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "34";
+const VERSION = "35";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1176,7 +1176,7 @@ async function pushAbmelden() {
 // Räumt auch in Home Assistant auf, soweit es erreichbar ist.
 async function pushAus(cfg) {
   const p = cfg.ha && cfg.ha.push; await pushAbmelden(); if (!p) return true;
-  const e = await Promise.allSettled([haWeb(cfg, "DELETE", "/api/notify.html5", { subscription: p.sub }), ...["tuer", "rollo"].filter((a) => p.stand[a]).map((a) => haWeb(cfg, "DELETE", "/api/config/automation/config/" + regelId(p, a)).catch((f) => { if (f.status !== 400) throw f; }))]);
+  const e = await Promise.allSettled([haWeb(cfg, "DELETE", "/api/notify.html5", { subscription: p.sub }), ...["tuer", "rollo"].filter((a) => p.stand[a]).map((a) => p.stand[a] === "hand" ? Promise.reject(new Error("von Hand angelegt")) : haWeb(cfg, "DELETE", "/api/config/automation/config/" + regelId(p, a)).catch((f) => { if (f.status !== 400) throw f; }))]);
   delete cfg.ha.push; return e.every((x) => x.status === "fulfilled");
 }
 // Neue Geräte kennt die Integration erst, wenn sie neu geladen ist. Das darf nur ein Administrator.
@@ -1235,9 +1235,15 @@ function regel(cfg, art) {
     variables: { art: "{{ trigger.id | default('') }}", ...(art === "rollo" ? { namen } : {}) }, triggers: aus, conditions: [],
     actions: [...warten, { variables: { meldung: text } }, { condition: "template", value_template: "{{ meldung | trim | length > 0 }}" }, { action: "notify.send_message", target: { entity_id: p.wer }, data: { title: art === "tuer" ? "Haustür" : "Rollläden", message: "{{ meldung | trim }}" } }] };
 }
+// Vorher fragen: Einen Versuch ohne Administratorrechte meldet Home Assistant als fehlgeschlagene Anmeldung.
+async function regelRecht() {
+  if (!(await haBereit())) throw new Error(HA_WEG);
+  if (!(await ha.ruf({ type: "auth/current_user" })).is_admin) throw Object.assign(new Error("Dafür sind Administratorrechte nötig."), { status: 403 });
+}
 // Legt die Automation an, ändert oder löscht sie. Ohne Administratorrechte kommt sie zum Kopieren.
 async function regelSpeichern(cfg, art) {
   const p = cfg.ha.push, r = regel(cfg, art), pfad = "/api/config/automation/config/" + regelId(p, art);
+  if (r || p.stand[art]) await regelRecht();
   if (r) await haWeb(cfg, "POST", pfad, r); else if (p.stand[art]) await haWeb(cfg, "DELETE", pfad).catch((e) => { if (e.status !== 400) throw e; });
   p.stand[art] = r ? JSON.stringify(r) : ""; await speichere(cfg);
 }
@@ -1248,7 +1254,7 @@ async function pushAbgleich() {
 }
 function regelKopieren(r) {
   const f = el("textarea"); f.value = JSON.stringify(r, null, 2); f.readOnly = true; f.setAttribute("aria-label", "Automation");
-  auf("Automation selbst anlegen", "Der Benutzer dieser App darf in Home Assistant keine Automationen anlegen. Kopiere den Text. Öffne dort Einstellungen, Automationen, lege eine neue an, wähle über die drei Punkte „In YAML bearbeiten“ und ersetze alles.", f, reihe(knopf("Kopieren", "haupt", async () => { try { await navigator.clipboard.writeText(f.value); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
+  auf("Automation selbst anlegen", "Der Benutzer dieser App darf in Home Assistant keine Automationen anlegen. Kopiere den Text. Öffne dort Einstellungen, Automationen, lege eine neue an, wähle über die drei Punkte „In YAML bearbeiten“ und ersetze alles. Gibt es die Automation schon, ersetze den Text dort.", f, reihe(knopf("Kopieren", "haupt", async () => { try { await navigator.clipboard.writeText(f.value); melde2("Kopiert."); } catch (e) { f.select(); melde2("Bitte den Text markieren und kopieren."); } }), knopf("Schließen", "leer", zu)));
 }
 function pushWahlBlatt(art) {
   const cfg = c, p = cfg.ha.push, w = p[art], t = cfg.ha.tuer || {}, zeiten = [["", "Aus"], ...["20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30"].map((z) => [z, "Um " + z + " Uhr"])];
@@ -1259,7 +1265,7 @@ function pushWahlBlatt(art) {
     gruppe("", ...(art === "tuer" ? [t.kontakt && zeile("Tür wird geöffnet", erst), t.kontakt && zeile("Tür bleibt offen", lange), zeile(t.schloss ? "Abends nicht verriegelt" : "Abends noch offen", abend)] : [zeile("Nach jeder Fahrt", erst), zeile("Abends noch offen", abend)])),
     reihe(tuKnopf("Speichern", "haupt", async () => {
       p[art] = art === "tuer" ? { auf: erst.checked, lange: +lange.value, abend: abend.value } : { fahrt: erst.checked, abend: abend.value }; melde2("Wird gespeichert …");
-      try { await regelSpeichern(cfg, art); } catch (e) { if (c !== cfg || !blatt.open) return; const r = regel(cfg, art); if (e.status !== 401 && e.status !== 403) return melde2(e.message); if (!r) return melde2("Lösche die Automation „Zuhause-App“ bitte selbst in Home Assistant."); p.stand[art] = "hand"; speichere(cfg).catch(() => {}); return regelKopieren(r); }
+      try { await regelSpeichern(cfg, art); } catch (e) { if (c !== cfg || !blatt.open) return; const r = regel(cfg, art); if (e.status !== 401 && e.status !== 403) return melde2(e.message); if (!r) { p.stand[art] = ""; speichere(cfg).catch(() => {}); return melde2("Lösche die Automation „Zuhause-App“ bitte selbst in Home Assistant."); } p.stand[art] = "hand"; speichere(cfg).catch(() => {}); return regelKopieren(r); }
       if (c === cfg && blatt.open) { zu(); melde("Mitteilungen gespeichert"); }
     }), knopf("Abbrechen", "leer", zu)));
 }
