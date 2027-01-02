@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ue0kJdcUZ4qGCKXHCu4kJD3UxiY97DpiAl1/p3utPdo='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tPMzxU/pig9G4PIQ9vr4wXnef63/KwMYGvpjByzBt+U='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.shelly.cloud https://*.ts.net wss://*.ts.net; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zuhause">
 <link rel="apple-touch-icon" href="symbol.png"><link rel="icon" href="symbol.png"><link rel="manifest" href="manifest.webmanifest">
@@ -200,6 +200,10 @@ dialog:focus{outline:none}#blatt::backdrop{background:#0009;opacity:var(--dunkel
 .gross .fenster i{transition:none;background:repeating-linear-gradient(var(--rollo1) 0 14px,var(--rollo2) 14px 16px);box-shadow:inset 0 -8px var(--rollo3)}.gross input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.gross:focus-within{outline:3px solid #7cc0ff;outline-offset:4px;border-radius:8px}
 output{display:block;text-align:center;font:var(--titel-dicke) var(--zahl)/1.1 var(--titel);font-variant-numeric:tabular-nums}#blatt>.hinweis{text-align:center;margin:2px 0 18px}
 .akt{display:grid;gap:10px}.akt button{min-height:54px;padding:8px 12px;border-radius:calc(var(--r)*.83);background:rgba(var(--w),.13);font-weight:600}.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.schieber.rot{--sf:var(--rot)}.schieber.gruen{--sf:#43cf7c}.schieber.gruen b{color:#0c2016}.schieber{--z:0px;position:relative;height:64px;border-radius:32px;background:rgba(var(--w),.13);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.schieber:has(:focus-visible){outline:3px solid var(--akzent);outline-offset:2px}
+.schieber i{position:absolute;inset:0 auto 0 0;width:calc(64px + var(--z));border-radius:32px;background:var(--sf);opacity:.38}.schieber span{position:absolute;inset:0 20px 0 72px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2}
+.schieber b{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sf);color:var(--tinte);transform:translateX(var(--z))}.schieber b svg{width:24px;height:24px}.schieber:not(.zieht) :is(i,b){transition:transform .28s,width .28s}.schieber.da b{box-shadow:0 0 0 4px rgba(var(--w),.35)}
+.akt .schieber button{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
 .akt button:not(.leer){box-shadow:none}.akt .haupt{background:var(--hell);color:var(--tinte)}.akt .gefahr{background:var(--rot);color:var(--tinte)}.akt .leer{background:none;color:var(--leise)}
 #toast{position:fixed;z-index:9;left:20px;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:480px;margin:auto;padding:14px 20px;border-radius:var(--r);background:var(--hell);color:var(--tinte);font-weight:500;opacity:0;transform:translateY(16px);transition:.25s;pointer-events:none;box-shadow:0 8px 30px #0007}#toast.an{opacity:1;transform:none}#toast.f{background:var(--rot)}
 #wand{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--himmel);color:var(--schrift)}
@@ -337,7 +341,7 @@ blatt.addEventListener("click", (e) => { if (e.target === blatt && e.clientY < b
 // Nach unten wischen schließt. Regler, Felder und der große Rollladen behalten ihre eigene Ziehbewegung.
 blatt.addEventListener("touchstart", (e) => {
   const t = e.touches[0]; if (e.touches.length > 1) { if (zug && lageY && !geht) feder(0, 0, ruhe); if (!geht) zug = null; return; }
-  zug = null; if ((geht && !greifbar) || e.target.closest(".gross,.griff,select,input,textarea") || t.clientY < blatt.getBoundingClientRect().top) return;
+  zug = null; if ((geht && !greifbar) || e.target.closest(".gross,.griff,.schieber,select,input,textarea") || t.clientY < blatt.getBoundingClientRect().top) return;
   const lief = !!federBild; if (lief) { halt(); clearTimeout(zuUhr); }
   zug = { x: t.clientX, y: t.clientY, von: lageY, lief, an: false, spur: [] };
 }, { passive: true });
@@ -598,7 +602,7 @@ function pruefeServer(text) {
   return /^[a-z0-9-]+\.shelly\.cloud$/.test(h) ? "https://" + h : null;
 }
 const kurzName = (name) => { const k = name.replace(/^roll?laden\s+/i, "") || name; return k[0].toUpperCase() + k.slice(1); };
-const VERSION = "38";
+const VERSION = "39";
 // Läuft nur in der Web-App. Alles, was dich betrifft, liegt verschlüsselt auf dem Gerät.
 const TRESOR = "zuhause.tresor.v1";
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1078,7 +1082,7 @@ function zeigTuer(t) {
 }
 // Steuern geht nur mit einem echten Schloss, nicht mit einem Sensor.
 const tuerSchloss = () => { const id = (c.ha && c.ha.tuer && c.ha.tuer.schloss) || "", x = ha && id.startsWith("lock.") && ha.stand[id]; return x && x.s !== "unavailable" ? { id, s: x.s, falle: !!(x.a.supported_features & 1) } : null; };
-const TUER_TUN = { lock: ["Abschließen", "haupt", "Haustür abschließen?", "abgeschlossen", ["locked"]], unlock: ["Aufschließen", "gefahr", "Haustür aufschließen?", "aufgeschlossen", ["unlocked", "open"]], open: ["Tür öffnen", "gefahr", "Haustür öffnen?", "geöffnet", ["open", "opening", "unlocked"]] };
+const TUER_TUN = { lock: ["Abschließen", "rot", "Haustür abschließen?", "abgeschlossen", ["locked"]], unlock: ["Aufschließen", "gruen", "Haustür aufschließen?", "aufgeschlossen", ["unlocked", "open"]], open: ["Tür öffnen", "gruen", "Haustür öffnen?", "geöffnet", ["open", "opening", "unlocked"]] };
 let tuerLaeuft = false;
 // Fragt immer nach. Zwei getrennte Blätter: Schild und Kachel schließen nur auf oder ab, die Tür im Bild (tuer) öffnet nur.
 function tuerBlatt(tuer) {
@@ -1090,7 +1094,7 @@ function tuerBlatt(tuer) {
   // Ohne Knöpfe immer sagen, woran es liegt.
   const wahl = c.ha.tuer.schloss || "", echte = haListe("lock").length, grund = !ha ? "" : l && !tuerLaeuft ? tuer !== true ? "" : offen ? " Die Tür ist schon offen." : l.falle ? "" : " Dein Schloss kann laut Home Assistant nur auf- und abschließen, nicht die Tür öffnen." : l ? " Ein Befehl läuft noch." : !wahl ? " Zum Steuern fehlt noch das Schloss." : wahl.startsWith("binary_sensor.") ? " Ausgewählt ist ein Sensor. Er zeigt den Zustand nur an." : " Das Schloss ist gerade nicht erreichbar.", fehlt = !!ha && !l && !wahl.startsWith("lock.");
   auf(tun.length ? TUER_TUN[tun[0]][2] : "Haustür", "Jetzt: " + t.text + seit + "." + grund + (fehlt && !echte ? " Ein steuerbares Schloss gibt es in Home Assistant noch nicht." : "") + (tuer !== true && ruht && offen && l.s !== "locked" ? " Mach sie zum Abschließen zuerst zu." : ""), symKnopf("zahnrad", "Schloss und Türkontakt auswählen", "rund einst", tuerWahlBlatt), gruppe("", c.ha.tuer.kontakt && (tuer === true || !tun.length) && infoZeile("Tür", t.tuer, "tuer"), c.ha.tuer.schloss && (tuer !== true || !tun.length) && infoZeile("Schloss", t.schloss, t.icon === "schlossauf" ? "schlossauf" : "schloss")),
-    reihe(...tun.map((x, n) => knopf(TUER_TUN[x][0], n ? "" : TUER_TUN[x][1], () => {
+    reihe(...tun.map((x) => schieber({ lock: "Zum Abschließen schieben", unlock: "Zum Aufschließen schieben", open: "Zum Öffnen schieben" }[x], TUER_TUN[x][0], TUER_TUN[x][1], { lock: "schloss", unlock: "schlossauf", open: "tuer" }[x], () => {
       // Hat sich inzwischen etwas geändert, neu fragen statt einen überholten Befehl zu senden.
       const jetzt = tuerSchloss(), neu = tuerStand(); if (!jetzt || jetzt.s !== l.s || neu.tuer !== t.tuer) { tuerBlatt(tuer); return melde2("Der Zustand hat sich geändert. Bitte noch einmal wählen."); }
       zu(); schalteTuer(x, l.id);
@@ -1492,6 +1496,18 @@ function geraetBlatt(g) {
 function regler(name, wert, min, f) {
   const d = el("div", "regler"), l = el("label", "", name), o = el("span", "", wert + " %"), r = el("input"); r.type = "range"; r.min = min; r.max = 100; r.step = min ? 1 : 5; r.value = wert; r.setAttribute("aria-label", name);
   r.oninput = () => { o.textContent = r.value + " %"; }; if (f) r.onchange = () => f(+r.value); l.append(o); d.append(l, r); d.wert = () => +r.value; return d;
+}
+
+// Löst erst aus, wenn der Griff ganz rechts losgelassen wird. Antippen allein bewirkt nichts.
+function schieber(text, name, art, icon, f) {
+  const d = el("div", "schieber " + art), fuell = el("i"), t = el("span", "", text), g = el("b"), b = knopf(name, "", () => los());
+  let zeiger = null, x0 = 0, weg = 0, fertig = false; const weite = () => d.clientWidth - 64, setz = (x) => { weg = Math.max(0, Math.min(weite(), x)); d.style.setProperty("--z", weg + "px"); t.style.opacity = Math.max(0, 1 - weg / weite() * 1.6); d.classList.toggle("da", weg >= weite() * .92); };
+  const los = () => { if (fertig) return; fertig = true; f(); };
+  for (const x of [fuell, t, g]) x.setAttribute("aria-hidden", "true"); g.append(sym(icon)); d.append(fuell, t, g, b); // Der unsichtbare Knopf ist für VoiceOver und Tastatur.
+  d.onpointerdown = (e) => { if (zeiger !== null || fertig || !e.isPrimary || e.clientX - d.getBoundingClientRect().left > 80) return; zeiger = e.pointerId; x0 = e.clientX; d.setPointerCapture(zeiger); d.classList.add("zieht"); };
+  d.onpointermove = (e) => { if (e.pointerId === zeiger) setz(e.clientX - x0); };
+  const ende = (e) => { if (e.pointerId !== zeiger) return; zeiger = null; d.classList.remove("zieht"); if (e.type === "pointerup" && weg >= weite() * .92) { setz(weite()); los(); } else setz(0); };
+  d.onpointerup = d.onpointercancel = d.onlostpointercapture = ende; return d;
 }
 
 // ---------- Kacheln ----------
